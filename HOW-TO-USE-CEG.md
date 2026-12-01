@@ -1,6 +1,6 @@
 # How to Build and Query a Context–Evidence Graph in Any Field
 
-A **Context–Evidence Graph (CEG)** turns primary papers into an auditable, canonical-JSON evidence graph without stripping away the experimental details that explain why studies differ. Measured canonical-JSON (`RFC 8785`) sizes span `38.4 kB` for the 12-study / 31-atom PubMed evaluation slice (§6.8), `3.2`–`9.6 MB` for three single-window views of a 1,151-study production corpus, and `20.4 MB` for the full settled production corpus (§6.9); actual token counts depend on the tokenizer, and in-context reasoning performance at large graph sizes was not experimentally tested (§7.3).
+A **Context–Evidence Graph (CEG)** turns primary papers into an auditable, canonical-JSON evidence graph without stripping away the experimental details that explain why studies differ. Measured canonical-JSON (`RFC 8785`) sizes span `41.8 kB` for the 12-study / 34-atom PubMed evaluation slice (§6.8), `3.2`–`9.6 MB` for three single-window views of a 1,151-study production corpus, and `20.4 MB` for the full settled production corpus (§6.9); actual token counts depend on the tokenizer, and in-context reasoning performance at large graph sizes was not experimentally tested (§7.3).
 
 Nothing in the method is tied to biology or medicine. The same structure applies to clinical trials, oncology, ecology, materials science, chemistry, social science or machine-learning benchmarks.
 
@@ -272,7 +272,7 @@ After the model proposes candidate JSON records matching the template above, run
 Sections 6.8, 6.9 and 7.3 (item 2) of the paper measure canonical `RFC 8785` JSON sizes on two corpora and document what is — and is not — established at scale:
 
 - **Measured serialized sizes (token count and reasoning quality remain tokenizer- and model-dependent):**
-  - The 12-study / 31-atom PubMed slice (§6.8) serializes to `38,397 bytes` (`38.4 kB`, median `1,264` bytes per atom, range `942`–`1,497`; about `3.2 kB` per study with 1–4 curated outcomes).
+  - The 12-study / 34-atom PubMed slice (§6.8) serializes to `41,820 bytes` (`41.8 kB`, median `1,240` bytes per atom, range `942`–`1,497`; about `3.5 kB` per study with 1–4 curated outcomes).
   - The settled production corpus (§6.9: `1,151` primary studies, `7,659` arms, `14,105` structured outcomes, averaging ~`12.3` outcomes per study) serializes to `20.4 MB` (`17.7 kB` per study on average), while its three compact single-window production views occupy `3.2`–`9.6 MB` each (at a rough rule of thumb of `3`–`4` bytes per token, roughly `0.8`–`1.1` million tokens for the smallest view and `2.4`–`3.2` million tokens for the largest).
   - These numbers measure serialized canonical JSON byte size only: actual token counts depend on the model's tokenizer, and in-context reasoning performance as graph size grows was not experimentally tested (§7.3).
 - **Corrections never erase history:** When an extraction mistake is caught later, record a state-guarded reversible `JSONPatch` event (`verify_bijective_patch_replay`) rather than silently overwriting old numbers. Anyone can replay the corpus forward or backward and verify every digest.

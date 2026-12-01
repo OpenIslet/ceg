@@ -274,6 +274,170 @@ class TestCEGCliJsonVerifier(unittest.TestCase):
             msg=decision["violations"],
         )
 
+    def test_ratio_statistic_percent_unit_rejected_and_ratio_unit_accepted(self) -> None:
+        base = json.loads(VALID_FIXTURE.read_text(encoding="utf-8"))
+
+        # Reject every ratio-scale statistic paired with a percentage unit via verify_ceg_package_json and CLI.
+        for stat in ("odds_ratio", "hazard_ratio", "risk_ratio", "rate_ratio"):
+            for unit in ("%", "percent", "percentage"):
+                with self.subTest(statistic=stat, unit=unit):
+                    pkg = copy.deepcopy(base)
+                    if unit == "%":
+                        q = {
+                            "kind": "relative_change",
+                            "relation": "=",
+                            "value": "37",
+                            "unit": "%",
+                            "change_direction": "decrease",
+                        }
+                    else:
+                        q = {
+                            "kind": "point_level",
+                            "relation": "=",
+                            "value": "37",
+                            "unit": unit,
+                            "unit_dimension": "proportion",
+                        }
+                    pkg["atoms"][0]["focal_quantity"] = q
+                    pkg["atoms"][0]["comparator_quantity"] = None
+                    pkg["atoms"][0]["statistic_kind"] = stat
+                    pkg["claims"][0]["prose_sentences"] = []
+                    pkg["claims"][0]["typed_propositions"] = []
+                    pkg["claims"][0]["requests_direct_quantitative_promotion"] = False
+                    pkg["claims"][0]["attestation_sha256"] = None
+
+                    decision = ceg.verify_ceg_package_json(pkg)
+                    self.assertFalse(decision["passed"])
+                    self.assertTrue(
+                        any("RATIO_STATISTIC_PERCENT_UNIT_MISMATCH" in v for v in decision["violations"]),
+                        msg=decision["violations"],
+                    )
+
+        # CLI end-to-end check: odds_ratio + '%' fails with exit 1; odds_ratio + 'ratio' passes with exit 0.
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_pkg = copy.deepcopy(base)
+            bad_pkg["atoms"][0]["focal_quantity"] = {
+                "kind": "relative_change",
+                "relation": "=",
+                "value": "37",
+                "unit": "%",
+                "change_direction": "decrease",
+            }
+            bad_pkg["atoms"][0]["comparator_quantity"] = None
+            bad_pkg["atoms"][0]["statistic_kind"] = "odds_ratio"
+            bad_pkg["claims"][0]["prose_sentences"] = [
+                "In S1:O1 the endpoint Serum biomarker concentration showed a relative decrease of 37 % (n = 120)."
+            ]
+            bad_pkg["claims"][0]["typed_propositions"] = []
+            bad_pkg["claims"][0]["requests_direct_quantitative_promotion"] = False
+            bad_pkg["claims"][0]["attestation_sha256"] = None
+
+            bad_path = Path(tmp) / "bad_odds_percent.json"
+            bad_path.write_text(json.dumps(bad_pkg), encoding="utf-8")
+            proc_bad = _run_cli("verify", str(bad_path))
+            self.assertEqual(proc_bad.returncode, 1, msg=proc_bad.stderr)
+            dec_bad = json.loads(proc_bad.stdout)
+            self.assertFalse(dec_bad["passed"])
+            self.assertTrue(
+                any("RATIO_STATISTIC_PERCENT_UNIT_MISMATCH" in v for v in dec_bad["violations"]),
+                msg=dec_bad["violations"],
+            )
+
+            good_pkg = copy.deepcopy(bad_pkg)
+            good_pkg["atoms"][0]["focal_quantity"] = {
+                "kind": "relative_change",
+                "relation": "=",
+                "value": "0.62",
+                "unit": "ratio",
+                "change_direction": "decrease",
+            }
+            good_pkg["atoms"][0]["p_value_or_interval"] = "95% CI 0.53 to 0.72"
+            good_pkg["claims"][0]["prose_sentences"] = [
+                "In S1:O1 the endpoint Serum biomarker concentration showed a relative decrease of 0.62 ratio (n = 120)."
+            ]
+            good_pkg["claims"][0]["typed_propositions"] = [
+                {
+                    "proposition_id": "P1_OR",
+                    "outcome_tuple": "S1:O1",
+                    "claimed_endpoint": good_pkg["atoms"][0]["endpoint"],
+                    "claimed_focal_arms": ["VAR:S1:drug_x"],
+                    "claimed_comparator_arms": ["VAR:S1:placebo"],
+                    "claimed_quantity": good_pkg["atoms"][0]["focal_quantity"],
+                    "claimed_statistic": "odds_ratio",
+                    "claimed_sample_size": 120,
+                    "claimed_comparator_quantity": None,
+                }
+            ]
+            good_pkg["claims"][0]["requests_direct_quantitative_promotion"] = True
+
+            good_path = Path(tmp) / "good_odds_ratio.json"
+            good_path.write_text(json.dumps(good_pkg), encoding="utf-8")
+            proc_good = _run_cli("verify", str(good_path))
+            self.assertEqual(proc_good.returncode, 0, msg=proc_good.stdout + proc_good.stderr)
+            dec_good = json.loads(proc_good.stdout)
+            self.assertTrue(dec_good["passed"], msg=dec_good["violations"])
+            self.assertEqual(dec_good["claim_decisions"][0]["promotion_decision"], "PROMOTE_QUANTITATIVE_PARAMETER")
+
+    def test_v33_real_text_safety_stratum_and_hazard_ratio_atoms(self) -> None:
+        import ceg_real_text_evaluation as rte
+
+        graph, _, _, _ = rte.build_real_text_corpus()
+        self.assertEqual(len(graph.atoms), 34)
+        self.assertEqual(graph.verify_graph_integrity(), [])
+
+        # ASTRA-30: treated safety populations are safety_as_treated, not overall_itt, and never DIRECT_MATCH.
+        for tup, expected_n in (("R203:O3", 5034), ("R301:O3", 304), ("R302:O4", 415)):
+            atom = graph.atoms[tup]
+            self.assertEqual(atom.sample_size, expected_n)
+            self.assertEqual(atom.context.get("population_stratum"), "safety_as_treated")
+            t_cls, unres = graph.lattice.evaluate_transfer(atom.context, graph.studies[atom.study_id])
+            self.assertEqual(t_cls, "BOUNDED_BRIDGE")
+            self.assertEqual(unres, ("population_stratum",))
+            # Direct promotion into overall_itt must be refused.
+            prom_rec = ceg.SynthesisClaimRecord(
+                record_id=f"REC-PROM-{tup.replace(':', '-')}",
+                polarity="SUPPORTS",
+                target_context=graph.studies[atom.study_id],
+                supporting_tuples=(tup,),
+                counterevidence_tuples=(),
+                prose_sentences=(ceg.render_atom_sentence(atom),),
+                typed_propositions=(ceg.proposition_from_atom(atom, f"P-{tup.replace(':', '-')}"),),
+                requests_direct_quantitative_promotion=True,
+            )
+            rep = graph.verify_synthesis_record(prom_rec)
+            self.assertFalse(rep.passed_all_invariants)
+            self.assertTrue(
+                any("I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP" in v for v in rep.violations),
+                msg=rep.violations,
+            )
+
+        # ASTRA-31: landmark survival rates carry no whole-curve p value; dedicated HR atoms carry HR + CI + p.
+        for tup in ("R301:O2", "R303:O1", "R303:O2"):
+            self.assertIsNone(graph.atoms[tup].p_value_or_interval)
+        for tup, expected_val, expected_n in (("R301:O4", "0.60", 305), ("R303:O3", "0.17", 470), ("R303:O4", "0.20", 682)):
+            atom = graph.atoms[tup]
+            self.assertEqual(atom.statistic_kind, "hazard_ratio")
+            self.assertEqual(atom.focal_quantity.value, expected_val)
+            self.assertEqual(atom.focal_quantity.unit, "ratio")
+            self.assertEqual(atom.sample_size, expected_n)
+            self.assertIsNotNone(atom.p_value_or_interval)
+
+    def test_v33_t1d_r1_0340_o2_encodes_typed_odds_ratio(self) -> None:
+        import domain_vignettes as dv
+
+        bundle = dv.build_t1d_vignette()
+        atom = bundle.graph.atoms["R1_0340:O2"]
+        self.assertEqual(atom.statistic_kind, "odds_ratio")
+        self.assertEqual(atom.focal_quantity.kind, "relative_change")
+        self.assertEqual(atom.focal_quantity.value, "0.62")
+        self.assertEqual(atom.focal_quantity.unit, "ratio")
+        self.assertEqual(atom.focal_quantity.change_direction, "decrease")
+        self.assertEqual(atom.p_value_or_interval, "95% CI 0.53 to 0.72; p = 1.1e-9")
+        self.assertEqual(bundle.graph.verify_graph_integrity(), [])
+        checks = bundle.run_all_checks()
+        self.assertTrue(checks["atoms_bound_to_settled_corpus"])
+        self.assertTrue(checks["patch_replay"]["bijective_replay_verified"])
+
 
 if __name__ == "__main__":
     unittest.main()

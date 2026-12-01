@@ -86,6 +86,7 @@ from ceg_reference import (
     ProspectiveFalsifierGate,
     ProvenancePin,
     QuantitySpec,
+    RATIO_STATISTIC_KINDS,
     record_to_envelope,
     REFERENCE_VERSION,
     render_atom_sentence,
@@ -106,7 +107,7 @@ from ceg_reference import (
 )
 from domain_vignettes import build_drug_development_vignette, build_sport_exercise_vignette
 
-BENCHMARK_VERSION = "ceg-synthetic-benchmark-3.2"
+BENCHMARK_VERSION = "ceg-synthetic-benchmark-3.3"
 
 ASCII_NUM_RE = re.compile(r"(?<![A-Za-z0-9.])[-+]?\d+(?:\.\d+)?")
 MASK_ID_RE = IDENTIFIER_MASK_RE
@@ -2772,6 +2773,96 @@ def _summarize(cases: list[BenchmarkCase], outcomes: dict[str, dict[str, bool]])
     return summary
 
 
+def selftest_ratio_statistic_unit_guard() -> dict[str, Any]:
+    """Deterministic I1 and I3_typed guard against pairing ratio-scale statistics with percentage units."""
+    bundle = build_drug_development_vignette()
+    base_atom = bundle.graph.atoms["S104:O1"]
+    percent_units = ("%", "percent", "per cent", "percentage")
+
+    invalid_atoms_tried = invalid_atoms_rejected = 0
+    for stat in RATIO_STATISTIC_KINDS:
+        for u in percent_units:
+            invalid_atoms_tried += 1
+            if u == "%":
+                q = QuantitySpec("relative_change", "=", "37", unit=u, change_direction="decrease")
+            else:
+                q = QuantitySpec("point_level", "=", "37", unit=u, unit_dimension="proportion")
+            bad_atom = dataclasses.replace(
+                base_atom,
+                focal_quantity=q,
+                comparator_quantity=None,
+                statistic_kind=stat,  # type: ignore[arg-type]
+            )
+            g_bad = dataclasses.replace(bundle.graph, atoms={**bundle.graph.atoms, "S104:O1": bad_atom})
+            errs = g_bad.verify_graph_integrity()
+            if any("RATIO_STATISTIC_PERCENT_UNIT_MISMATCH" in e for e in errs):
+                invalid_atoms_rejected += 1
+    _require(
+        invalid_atoms_rejected == invalid_atoms_tried,
+        f"Ratio-vs-percent atom guard missed {invalid_atoms_tried - invalid_atoms_rejected} cases",
+    )
+
+    valid_atoms_tried = valid_atoms_accepted = valid_renderings_accepted = 0
+    invalid_props_tried = invalid_props_rejected = 0
+    for stat in RATIO_STATISTIC_KINDS:
+        for q_valid in (
+            QuantitySpec("relative_change", "=", "0.62", unit="ratio", change_direction="decrease"),
+            QuantitySpec("point_level", "=", "0.62", unit="ratio", unit_dimension="ratio"),
+        ):
+            valid_atoms_tried += 1
+            ok_atom = dataclasses.replace(
+                base_atom,
+                focal_quantity=q_valid,
+                comparator_quantity=None,
+                statistic_kind=stat,  # type: ignore[arg-type]
+            )
+            g_ok = dataclasses.replace(bundle.graph, atoms={**bundle.graph.atoms, "S104:O1": ok_atom})
+            if not g_ok.verify_graph_integrity():
+                valid_atoms_accepted += 1
+            sent = render_atom_sentence(ok_atom)
+            if not verify_prose_sentence(sent, g_ok.atoms, g_ok.arm_aliases, pooled_numeral_policy="reject"):
+                valid_renderings_accepted += 1
+
+        # TypedProposition carrying a ratio-scale statistic with '%' must fail explicitly.
+        invalid_props_tried += 1
+        ref_atom = dataclasses.replace(
+            base_atom,
+            focal_quantity=QuantitySpec("relative_change", "=", "0.62", unit="ratio", change_direction="decrease"),
+            comparator_quantity=None,
+            statistic_kind=stat,  # type: ignore[arg-type]
+        )
+        bad_prop = TypedProposition(
+            proposition_id=f"PROP:BAD-RATIO-{stat}",
+            outcome_tuple="S104:O1",
+            claimed_endpoint=ref_atom.endpoint,
+            claimed_focal_arms=ref_atom.contrast.focal_arms,
+            claimed_comparator_arms=ref_atom.contrast.comparator_arms,
+            claimed_quantity=QuantitySpec("relative_change", "=", "37", unit="%", change_direction="decrease"),
+            claimed_statistic=stat,
+            claimed_sample_size=ref_atom.sample_size,
+            claimed_comparator_quantity=None,
+        )
+        p_errs = verify_typed_proposition_homomorphism(bad_prop, {"S104:O1": ref_atom})
+        if any("I3_TYPED_RATIO_STATISTIC_PERCENT_UNIT_MISMATCH" in e for e in p_errs):
+            invalid_props_rejected += 1
+
+    _require(valid_atoms_accepted == valid_atoms_tried, "Valid ratio-unit atoms failed validation")
+    _require(valid_renderings_accepted == valid_atoms_tried, "Valid ratio-unit canonical renderings failed lint")
+    _require(invalid_props_rejected == invalid_props_tried, "Ratio-vs-percent typed proposition guard missed a case")
+
+    return {
+        "ratio_statistics_tested": list(RATIO_STATISTIC_KINDS),
+        "percent_units_tested": list(percent_units),
+        "invalid_ratio_percent_atoms_tried": invalid_atoms_tried,
+        "invalid_ratio_percent_atoms_rejected": invalid_atoms_rejected,
+        "valid_ratio_unit_atoms_tried": valid_atoms_tried,
+        "valid_ratio_unit_atoms_accepted": valid_atoms_accepted,
+        "valid_ratio_unit_renderings_accepted": valid_renderings_accepted,
+        "invalid_ratio_percent_propositions_tried": invalid_props_tried,
+        "invalid_ratio_percent_propositions_rejected": invalid_props_rejected,
+    }
+
+
 def run_benchmark(write_json: bool = True) -> dict[str, Any]:
     vignettes = {
         "drug_development": build_drug_development_vignette().run_all_checks(),
@@ -2851,6 +2942,7 @@ def run_benchmark(write_json: bool = True) -> dict[str, Any]:
             "tamper_and_reattest": selftest_tamper_and_reattest(),
             "structure_only_and_colon_ids": selftest_structure_only_and_colon_ids(),
             "source_pinned_pyc_and_hygiene": selftest_source_pinned_pyc_and_hygiene(),
+            "ratio_statistic_percent_unit_guard": selftest_ratio_statistic_unit_guard(),
         },
     }
 

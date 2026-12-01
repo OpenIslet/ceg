@@ -66,7 +66,7 @@ from ceg_reference import (
     verify_prose_sentence,
 )
 
-REAL_TEXT_EVAL_VERSION = "3.2"
+REAL_TEXT_EVAL_VERSION = "3.3"
 ASCII_NUM_RE = re.compile(r"(?<![A-Za-z0-9.])[-+]?\d+(?:\.\d+)?")
 MASK_ID_RE = IDENTIFIER_MASK_RE
 
@@ -173,11 +173,13 @@ def build_clinical_translational_lattice() -> ContextLatticeSpec:
             "background_antifibrotic_subgroup": frozenset({"background_antifibrotic_subgroup"}),
             "cns_metastases_subgroup": frozenset({"cns_metastases_subgroup"}),
             "stage_ii_iiia_subgroup": frozenset({"stage_ii_iiia_subgroup"}),
+            "safety_as_treated": frozenset({"safety_as_treated"}),
             "overall_itt": frozenset({"overall_itt"}),
             "any_population": frozenset(
                 {
                     "any_population",
                     "overall_itt",
+                    "safety_as_treated",
                     "antifibrotic_naive_subgroup",
                     "background_antifibrotic_subgroup",
                     "cns_metastases_subgroup",
@@ -363,7 +365,7 @@ def build_real_text_corpus() -> tuple[
     dict[str, Any],
     list[ReversiblePatchEvent],
 ]:
-    """Construct the 12-study, 31-atom CEG curated from PubMed abstracts, and its curation ledger."""
+    """Construct the 12-study, 34-atom CEG curated from PubMed abstracts, and its curation ledger."""
     lattice = build_clinical_translational_lattice()
 
     studies: dict[str, ContextSignature] = {
@@ -423,7 +425,10 @@ def build_real_text_corpus() -> tuple[
 
     c_r103_naive = _ctx("phase2_rct", "ipf", "antifibrotic_naive_subgroup", "short_term_4_to_12w", "clinical_efficacy_or_safety", "bi_1015550")
     c_r103_bg = _ctx("phase2_rct", "ipf", "background_antifibrotic_subgroup", "short_term_4_to_12w", "clinical_efficacy_or_safety", "bi_1015550")
+    c_r203_safety = _ctx("phase3_rct", "hfref", "safety_as_treated", "chronic_6m_plus", "clinical_efficacy_or_safety", "vericiguat")
+    c_r301_safety = _ctx("phase3_rct", "nsclc_pd_l1_high_1l", "safety_as_treated", "chronic_6m_plus", "clinical_efficacy_or_safety", "pembrolizumab")
     c_r302_cns = _ctx("phase3_rct", "nsclc_egfr_t790m_2l", "cns_metastases_subgroup", "chronic_6m_plus", "clinical_efficacy_or_safety", "osimertinib")
+    c_r302_safety = _ctx("phase3_rct", "nsclc_egfr_t790m_2l", "safety_as_treated", "chronic_6m_plus", "clinical_efficacy_or_safety", "osimertinib")
     c_r303_st2 = _ctx("phase3_rct", "nsclc_egfr_adjuvant", "stage_ii_iiia_subgroup", "chronic_6m_plus", "clinical_efficacy_or_safety", "osimertinib")
 
     atoms_list: list[EvidenceAtom] = [
@@ -709,7 +714,7 @@ def build_real_text_corpus() -> tuple[
             outcome_tuple="R203:O3",
             study_id="R203",
             endpoint="Symptomatic hypotension adverse event incidence",
-            context=studies["R203"],
+            context=c_r203_safety,
             contrast=MultiArmContrast(("VAR:R203:Vericiguat_10mg",), ("VAR:R203:Placebo",), "pairwise"),
             focal_quantity=QuantitySpec("point_level", "=", "9.1", unit="%", unit_dimension="proportion"),
             comparator_quantity=QuantitySpec("point_level", "=", "7.9", unit="%", unit_dimension="proportion"),
@@ -777,7 +782,7 @@ def build_real_text_corpus() -> tuple[
             comparator_quantity=QuantitySpec("point_level", "=", "72.4", unit="%", unit_dimension="proportion"),
             statistic_kind="proportion",
             sample_size=305,
-            p_value_or_interval="P=0.005",
+            p_value_or_interval=None,
             polarity="favorable",
             provenance=ProvenancePin("PMID:27718847", "Abstract Results; sample size 305: Abstract Methods", "80.2% in the pembrolizumab group versus 72.4% in the chemotherapy group", False, True),
         ),
@@ -786,7 +791,7 @@ def build_real_text_corpus() -> tuple[
             outcome_tuple="R301:O3",
             study_id="R301",
             endpoint="Grade 3 to 5 treatment-related adverse event incidence",
-            context=studies["R301"],
+            context=c_r301_safety,
             contrast=MultiArmContrast(("VAR:R301:Pembrolizumab_200mg",), ("VAR:R301:Platinum_Chemotherapy",), "pairwise"),
             focal_quantity=QuantitySpec("point_level", "=", "26.6", unit="%", unit_dimension="proportion"),
             comparator_quantity=QuantitySpec("point_level", "=", "53.3", unit="%", unit_dimension="proportion"),
@@ -795,6 +800,21 @@ def build_real_text_corpus() -> tuple[
             p_value_or_interval=None,
             polarity="favorable",
             provenance=ProvenancePin("PMID:27718847", "Abstract Results; sample size 304 (154 + 150, as treated): ClinicalTrials.gov NCT02142738", "grade 3, 4, or 5 treatment-related adverse events (26.6% vs. 53.3%)", False, True),
+        ),
+        EvidenceAtom(
+            atom_id="ATOM:R301:O4",
+            outcome_tuple="R301:O4",
+            study_id="R301",
+            endpoint="Overall survival hazard ratio for death",
+            context=studies["R301"],
+            contrast=MultiArmContrast(("VAR:R301:Pembrolizumab_200mg",), ("VAR:R301:Platinum_Chemotherapy",), "pairwise"),
+            focal_quantity=QuantitySpec("relative_change", "=", "0.60", unit="ratio", change_direction="decrease"),
+            comparator_quantity=None,
+            statistic_kind="hazard_ratio",
+            sample_size=305,
+            p_value_or_interval="95% CI, 0.41 to 0.89; P=0.005",
+            polarity="favorable",
+            provenance=ProvenancePin("PMID:27718847", "Abstract Results; sample size 305: Abstract Methods", "hazard ratio for death, 0.60; 95% CI, 0.41 to 0.89; P=0.005", False, True),
         ),
         # --- R302: AURA3 (PMID:27959700) ---
         EvidenceAtom(
@@ -847,7 +867,7 @@ def build_real_text_corpus() -> tuple[
             outcome_tuple="R302:O4",
             study_id="R302",
             endpoint="adverse events of grade 3 or higher",
-            context=studies["R302"],
+            context=c_r302_safety,
             contrast=MultiArmContrast(("VAR:R302:Osimertinib_80mg",), ("VAR:R302:Platinum_Pemetrexed",), "pairwise"),
             focal_quantity=QuantitySpec("point_level", "=", "23", unit="%", unit_dimension="proportion"),
             comparator_quantity=QuantitySpec("point_level", "=", "47", unit="%", unit_dimension="proportion"),
@@ -869,7 +889,7 @@ def build_real_text_corpus() -> tuple[
             comparator_quantity=QuantitySpec("point_level", "=", "44", unit="%", unit_dimension="proportion"),
             statistic_kind="proportion",
             sample_size=470,
-            p_value_or_interval="P<0.001",
+            p_value_or_interval=None,
             polarity="favorable",
             provenance=ProvenancePin("PMID:32955177", "Abstract Results; sample size 470 (233 + 237, stage II to IIIA): ClinicalTrials.gov NCT02511106", "90% of the patients with stage II to IIIA disease in the osimertinib group (95% confidence interval [CI], 84 to 93) and 44% of those in the placebo group (95% CI, 37 to 51)", False, True),
         ),
@@ -884,9 +904,39 @@ def build_real_text_corpus() -> tuple[
             comparator_quantity=QuantitySpec("point_level", "=", "52", unit="%", unit_dimension="proportion"),
             statistic_kind="proportion",
             sample_size=682,
-            p_value_or_interval="P<0.001",
+            p_value_or_interval=None,
             polarity="favorable",
             provenance=ProvenancePin("PMID:32955177", "Abstract Results; sample size 682: Abstract Results", "In the overall population, 89% of the patients in the osimertinib group (95% CI, 85 to 92) and 52% of those in the placebo group (95% CI, 46 to 58)", False, True),
+        ),
+        EvidenceAtom(
+            atom_id="ATOM:R303:O3",
+            outcome_tuple="R303:O3",
+            study_id="R303",
+            endpoint="Stage II to IIIA overall disease-free survival hazard ratio",
+            context=c_r303_st2,
+            contrast=MultiArmContrast(("VAR:R303:Adjuvant_Osimertinib_80mg",), ("VAR:R303:Placebo",), "pairwise"),
+            focal_quantity=QuantitySpec("relative_change", "=", "0.17", unit="ratio", change_direction="decrease"),
+            comparator_quantity=None,
+            statistic_kind="hazard_ratio",
+            sample_size=470,
+            p_value_or_interval="99.06% CI, 0.11 to 0.26; P<0.001",
+            polarity="favorable",
+            provenance=ProvenancePin("PMID:32955177", "Abstract Results; sample size 470 (233 + 237, stage II to IIIA): ClinicalTrials.gov NCT02511106", "overall hazard ratio for disease recurrence or death, 0.17; 99.06% CI, 0.11 to 0.26; P<0.001", False, True),
+        ),
+        EvidenceAtom(
+            atom_id="ATOM:R303:O4",
+            outcome_tuple="R303:O4",
+            study_id="R303",
+            endpoint="Overall stage IB to IIIA disease-free survival hazard ratio",
+            context=studies["R303"],
+            contrast=MultiArmContrast(("VAR:R303:Adjuvant_Osimertinib_80mg",), ("VAR:R303:Placebo",), "pairwise"),
+            focal_quantity=QuantitySpec("relative_change", "=", "0.20", unit="ratio", change_direction="decrease"),
+            comparator_quantity=None,
+            statistic_kind="hazard_ratio",
+            sample_size=682,
+            p_value_or_interval="99.12% CI, 0.14 to 0.30; P<0.001",
+            polarity="favorable",
+            provenance=ProvenancePin("PMID:32955177", "Abstract Results; sample size 682: Abstract Results", "overall hazard ratio for disease recurrence or death, 0.20; 99.12% CI, 0.14 to 0.30; P<0.001", False, True),
         ),
         # --- R304: Preclinical EGFR Exon 20 Insertion Osimertinib (PMID:31108249) ---
         EvidenceAtom(
@@ -1221,7 +1271,7 @@ def build_track_a_verbatim_cases() -> list[VerbatimSentenceCase]:
             "R301",
             "27718847",
             "The estimated rate of overall survival at 6 months was 80.2% in the pembrolizumab group versus 72.4% in the chemotherapy group (hazard ratio for death, 0.60; 95% CI, 0.41 to 0.89; P=0.005).",
-            ("R301:O2",),
+            ("R301:O2", "R301:O4"),
             "inline_ci_and_hazard_ratio",
         ),
         VerbatimSentenceCase(
@@ -1277,7 +1327,7 @@ def build_track_a_verbatim_cases() -> list[VerbatimSentenceCase]:
             "R303",
             "32955177",
             "At 24 months, 90% of the patients with stage II to IIIA disease in the osimertinib group (95% confidence interval [CI], 84 to 93) and 44% of those in the placebo group (95% CI, 37 to 51) were alive and disease-free (overall hazard ratio for disease recurrence or death, 0.17; 99.06% CI, 0.11 to 0.26; P<0.001).",
-            ("R303:O1",),
+            ("R303:O1", "R303:O3"),
             "inline_ci_and_hazard_ratio",
         ),
         VerbatimSentenceCase(
@@ -1286,7 +1336,7 @@ def build_track_a_verbatim_cases() -> list[VerbatimSentenceCase]:
             "R303",
             "32955177",
             "In the overall population, 89% of the patients in the osimertinib group (95% CI, 85 to 92) and 52% of those in the placebo group (95% CI, 46 to 58) were alive and disease-free at 24 months (overall hazard ratio for disease recurrence or death, 0.20; 99.12% CI, 0.14 to 0.30; P<0.001).",
-            ("R303:O2",),
+            ("R303:O2", "R303:O4"),
             "inline_ci_and_hazard_ratio",
         ),
         # ONC: R304 (PMID:31108249)
@@ -3217,6 +3267,43 @@ def run_real_text_evaluation() -> dict[str, Any]:
     if quotes_missing_a_value:
         raise RuntimeError(f"Verbatim quote does not contain every atom value: {quotes_missing_a_value}")
 
+    # Release 3.3 invariants:
+    # (1) Treated safety populations never inherit overall_itt or receive DIRECT_MATCH against it.
+    safety_transfer_checks: dict[str, dict[str, Any]] = {}
+    for tup in ("R203:O3", "R301:O3", "R302:O4"):
+        atom = graph.atoms[tup]
+        t_cls, unres = graph.lattice.evaluate_transfer(atom.context, graph.studies[atom.study_id])
+        if atom.context.get("population_stratum") != "safety_as_treated" or t_cls == "DIRECT_MATCH" or unres != ("population_stratum",):
+            raise RuntimeError(f"Safety population stratum check failed on {tup}: stratum={atom.context.get('population_stratum')!r}, transfer={t_cls!r}, unresolved={unres!r}")
+        safety_transfer_checks[tup] = {
+            "sample_size": atom.sample_size,
+            "population_stratum": atom.context.get("population_stratum"),
+            "transfer_to_overall_itt": t_cls,
+            "unresolved_axes": list(unres),
+        }
+
+    # (2) Landmark survival rates carry no whole-curve log-rank p value; dedicated HR atoms carry HR + CI + p.
+    for tup in ("R301:O2", "R303:O1", "R303:O2"):
+        if graph.atoms[tup].p_value_or_interval is not None:
+            raise RuntimeError(f"Landmark survival atom {tup} should not inherit whole-curve p_value_or_interval")
+    hr_atoms: dict[str, dict[str, Any]] = {}
+    for tup in ("R301:O4", "R303:O3", "R303:O4"):
+        atom = graph.atoms[tup]
+        if atom.statistic_kind != "hazard_ratio" or atom.focal_quantity.unit != "ratio" or not atom.p_value_or_interval:
+            raise RuntimeError(f"Dedicated hazard_ratio atom {tup} is malformed")
+        hr_atoms[tup] = {
+            "value": atom.focal_quantity.value,
+            "unit": atom.focal_quantity.unit,
+            "population_stratum": atom.context.get("population_stratum"),
+            "sample_size": atom.sample_size,
+            "p_value_or_interval": atom.p_value_or_interval,
+        }
+
+    population_stratum_counts: dict[str, int] = {}
+    for atom in graph.atoms.values():
+        s_key = atom.context.get("population_stratum")
+        population_stratum_counts[s_key] = population_stratum_counts.get(s_key, 0) + 1
+
     track_a_cases = build_track_a_verbatim_cases()
     track_b_cases = build_track_b_cases(graph)
 
@@ -3236,6 +3323,9 @@ def run_real_text_evaluation() -> dict[str, Any]:
                 k: sum(1 for a in graph.atoms.values() if a.focal_quantity.kind == k)
                 for k in ("point_level", "relative_change", "interval_bound", "censored_observation")
             },
+            "population_stratum_counts": dict(sorted(population_stratum_counts.items())),
+            "safety_population_transfer_checks": safety_transfer_checks,
+            "dedicated_hazard_ratio_atoms": hr_atoms,
             "atoms_flagged_primary_source_verified": sum(
                 1 for a in graph.atoms.values() if a.provenance.primary_pdf_verified
             ),

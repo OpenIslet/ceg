@@ -1197,10 +1197,10 @@ _T1D_FINDINGS: tuple[dict[str, Any], ...] = (
         "focal": ["A2_LoF_heterozygotes"],
         "comparator": ["A1_noncarriers"],
         "contrast_kind": "pairwise",
-        "quantity": {"kind": "relative_change", "relation": "=", "value": "37", "unit": "%", "change_direction": "decrease"},
+        "quantity": {"kind": "relative_change", "relation": "=", "value": "0.62", "unit": "ratio", "change_direction": "decrease"},
         "statistic": "odds_ratio",
         "n": None,
-        "p": "OR 0.62; 95% CI 0.53 to 0.72; p = 1.1e-9",
+        "p": "95% CI 0.53 to 0.72; p = 1.1e-9",
         "polarity": "favorable",
         "section": "results_text; Fig 2a",
         "figure": False,
@@ -1574,7 +1574,7 @@ def build_t1d_vignette() -> DomainVignetteBundle:
             position["R1_0340"],
             "/outcomes/0/quantity_kind",
             "relative_change",
-            "Retype the 37% decrease in type 2 diabetes risk in R1_0340:O2 from a level to a relative change.",
+            "Retype the additive-model odds ratio 0.62 for type 2 diabetes risk in R1_0340:O2 from a level to a relative change.",
         ),
         _make_patch_event(
             work_doc,
@@ -1711,7 +1711,7 @@ def build_t1d_vignette() -> DomainVignetteBundle:
             "I4_MISSING_PROSPECTIVE_FALSIFIER_GATE",
         ),
         (
-            # The odds ratio 0.62 misread as a 62% decrease; the source reports a 37% decrease.
+            # The odds ratio 0.62 misread as a 62% decrease; the source reports OR 0.62 (95% CI 0.53-0.72; authors gloss as a 37% decrease).
             "PROBE_ODDS_RATIO_READ_AS_PERCENT_DECREASE",
             record(
                 "T1D-BAD-03",

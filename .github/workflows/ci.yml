@@ -64,7 +64,10 @@ jobs:
           sha256sum -c SHA256SUMS
 
       - name: Verify T1D vignette against manuscript
-        run: python -B t1d/check_t1d_vignette.py --check CEG-JOURNAL-MANUSCRIPT-V3.2.md
+        run: python -B t1d/check_t1d_vignette.py --check CEG-JOURNAL-MANUSCRIPT-V3.3.md
+          python -B t1d/t1d_corpus_metrics.py --check CEG-JOURNAL-MANUSCRIPT-V3.3.md
+          python -B t1d/replay_production_ledger.py --check CEG-JOURNAL-MANUSCRIPT-V3.3.md
+          python -B publication/measure_record_size.py --check CEG-JOURNAL-MANUSCRIPT-V3.3.md
 
       - name: Verify no bytecode artifacts were created
         run: test -z "$(find . -name '*.pyc' -o -name '__pycache__')"

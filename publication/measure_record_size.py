@@ -4,7 +4,7 @@
 Run from this folder:
 
     PYTHONDONTWRITEBYTECODE=1 python3 -B measure_record_size.py
-    PYTHONDONTWRITEBYTECODE=1 python3 -B measure_record_size.py --check ../CEG-JOURNAL-MANUSCRIPT-V3.2.md
+    PYTHONDONTWRITEBYTECODE=1 python3 -B measure_record_size.py --check ../CEG-JOURNAL-MANUSCRIPT-V3.3.md
 
 The first form writes record_size.json. The second form recomputes the figures and
 verifies that the record-size sentences of section 7.3 of the manuscript state them.
@@ -39,6 +39,9 @@ def measure() -> dict:
     studies = sorted({a.study_id for a in atoms})
     per_study = [sum(1 for a in atoms if a.study_id == s) for s in studies]
     total = sum(sizes)
+    med = statistics.median(sizes)
+    if isinstance(med, float) and med.is_integer():
+        med = int(med)
     return {
         "source": "ceg_real_text_evaluation.build_real_text_corpus",
         "serialization": "RFC 8785 canonical JSON of each atom (ceg_reference.canonical_json_bytes)",
@@ -48,7 +51,7 @@ def measure() -> dict:
         "atoms_per_study_min": min(per_study),
         "atoms_per_study_max": max(per_study),
         "total_bytes": total,
-        "median_bytes_per_atom": statistics.median(sizes),
+        "median_bytes_per_atom": med,
         "min_bytes_per_atom": min(sizes),
         "max_bytes_per_atom": max(sizes),
         "mean_bytes_per_study": round(total / len(studies), 1),

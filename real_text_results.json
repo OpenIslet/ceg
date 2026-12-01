@@ -1,6 +1,6 @@
 {
-  "evaluation_version": "3.2",
-  "reference_version": "3.2",
+  "evaluation_version": "3.3",
+  "reference_version": "3.3",
   "corpus_summary": {
     "studies": 12,
     "domains": {
@@ -10,23 +10,81 @@
     },
     "clinical_rcts": 9,
     "preclinical_studies": 3,
-    "atoms": 31,
+    "atoms": 34,
     "quantity_kinds": {
       "point_level": 25,
-      "relative_change": 2,
+      "relative_change": 5,
       "interval_bound": 2,
       "censored_observation": 2
     },
-    "atoms_flagged_primary_source_verified": 26,
-    "quotes_containing_every_atom_value": 31,
+    "population_stratum_counts": {
+      "antifibrotic_naive_subgroup": 1,
+      "background_antifibrotic_subgroup": 1,
+      "cns_metastases_subgroup": 1,
+      "overall_itt": 21,
+      "preclinical_model": 5,
+      "safety_as_treated": 3,
+      "stage_ii_iiia_subgroup": 2
+    },
+    "safety_population_transfer_checks": {
+      "R203:O3": {
+        "sample_size": 5034,
+        "population_stratum": "safety_as_treated",
+        "transfer_to_overall_itt": "BOUNDED_BRIDGE",
+        "unresolved_axes": [
+          "population_stratum"
+        ]
+      },
+      "R301:O3": {
+        "sample_size": 304,
+        "population_stratum": "safety_as_treated",
+        "transfer_to_overall_itt": "BOUNDED_BRIDGE",
+        "unresolved_axes": [
+          "population_stratum"
+        ]
+      },
+      "R302:O4": {
+        "sample_size": 415,
+        "population_stratum": "safety_as_treated",
+        "transfer_to_overall_itt": "BOUNDED_BRIDGE",
+        "unresolved_axes": [
+          "population_stratum"
+        ]
+      }
+    },
+    "dedicated_hazard_ratio_atoms": {
+      "R301:O4": {
+        "value": "0.60",
+        "unit": "ratio",
+        "population_stratum": "overall_itt",
+        "sample_size": 305,
+        "p_value_or_interval": "95% CI, 0.41 to 0.89; P=0.005"
+      },
+      "R303:O3": {
+        "value": "0.17",
+        "unit": "ratio",
+        "population_stratum": "stage_ii_iiia_subgroup",
+        "sample_size": 470,
+        "p_value_or_interval": "99.06% CI, 0.11 to 0.26; P<0.001"
+      },
+      "R303:O4": {
+        "value": "0.20",
+        "unit": "ratio",
+        "population_stratum": "overall_itt",
+        "sample_size": 682,
+        "p_value_or_interval": "99.12% CI, 0.14 to 0.30; P<0.001"
+      }
+    },
+    "atoms_flagged_primary_source_verified": 29,
+    "quotes_containing_every_atom_value": 34,
     "graph_integrity_errors": 0,
     "atom_corpus_binding_errors": 0,
     "curation_ledger": {
       "events_replayed": 4,
       "distinct_patched_studies": 3,
-      "initial_sha256": "001588b4ed60f4711fc2b3ff5ad42ccb35e0090d073f527456b6196921bb5255",
-      "settled_sha256": "08eca4963b27a66c69e43ca5ecb2076febd33e4be30eedcd4968152720088405",
-      "ledger_sha256": "95409d4eb589d6d1124bcd9931db360d6ac14d8acd197419481646d284dc8c92",
+      "initial_sha256": "f2c05b9d740226d14f4fa1e3e0308073874c6dbfc6a4a70089602114b1b75145",
+      "settled_sha256": "636202cc2350cd903c07d57745ea4e2484ab5daa65188f911e934dd613ec0746",
+      "ledger_sha256": "15c02a3834620195f3cbdfbb9f5248b98e8bff085b4a01020a3a6ec7e2177b7f",
       "step_digests_checked": true,
       "bijective_replay_verified": true
     },
@@ -154,16 +212,16 @@
         "refused_pct": 0.0
       },
       "V1_study_pool_numeric": {
+        "accepted": 9,
+        "refused": 27,
+        "accepted_pct": 25.0,
+        "refused_pct": 75.0
+      },
+      "V2_prose_pooled_permitted": {
         "accepted": 8,
         "refused": 28,
         "accepted_pct": 22.22,
         "refused_pct": 77.78
-      },
-      "V2_prose_pooled_permitted": {
-        "accepted": 7,
-        "refused": 29,
-        "accepted_pct": 19.44,
-        "refused_pct": 80.56
       },
       "V2s_prose_pooled_rejected": {
         "accepted": 6,
@@ -198,17 +256,17 @@
       "ONC": {
         "n": 12,
         "V0_accepted": 12,
-        "V1_accepted": 3,
-        "V2_accepted": 2,
+        "V1_accepted": 4,
+        "V2_accepted": 3,
         "V2s_accepted": 2,
         "V3_accepted": 2
       }
     },
     "v3_primary_outcome_codes": {
-      "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION": 5,
+      "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION": 8,
       "I3_TOK_FORBIDDEN_UNICODE": 4,
       "I3_TOK_NONCANONICAL_NUMERAL": 2,
-      "I3_TOK_UNGROUNDED_VALUE": 19,
+      "I3_TOK_UNGROUNDED_VALUE": 16,
       "accepted": 6
     },
     "phenomenon_breakdown": {
@@ -903,22 +961,20 @@
         "study_id": "R301",
         "pmid": "27718847",
         "true_tuples": [
-          "R301:O2"
+          "R301:O2",
+          "R301:O4"
         ],
         "primary_phenomenon": "inline_ci_and_hazard_ratio",
         "anchored_verdicts": {
           "V0_citation_presence": true,
-          "V1_study_pool_numeric": false,
-          "V2_prose_pooled_permitted": false,
+          "V1_study_pool_numeric": true,
+          "V2_prose_pooled_permitted": true,
           "V2s_prose_pooled_rejected": false,
           "V3_full_ceg": false
         },
-        "v3_primary_code": "I3_TOK_UNGROUNDED_VALUE",
+        "v3_primary_code": "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION",
         "v3_violations": [
-          "I3_TOK_UNGROUNDED_VALUE (R301:O2): '0.6' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R301:O2): '95 %' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R301:O2): '0.41' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R301:O2): '0.89' is not licensed by the cited atom"
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION (['R301:O2', 'R301:O4']): numerals ['6', '80.2', '72.4', '0.6', '95', '0.41', '0.89', '0.005'] cannot be bound to one cited outcome"
         ]
       },
       {
@@ -1048,7 +1104,8 @@
         "study_id": "R303",
         "pmid": "32955177",
         "true_tuples": [
-          "R303:O1"
+          "R303:O1",
+          "R303:O3"
         ],
         "primary_phenomenon": "inline_ci_and_hazard_ratio",
         "anchored_verdicts": {
@@ -1058,19 +1115,9 @@
           "V2s_prose_pooled_rejected": false,
           "V3_full_ceg": false
         },
-        "v3_primary_code": "I3_TOK_UNGROUNDED_VALUE",
+        "v3_primary_code": "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION",
         "v3_violations": [
-          "I3_TOK_UNGROUNDED_VALUE (R303:O1): '95 %' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R303:O1): '84' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R303:O1): '93' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R303:O1): '95 %' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R303:O1): '37' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R303:O1): '51' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R303:O1): '0.17' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R303:O1): '99.06 %' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R303:O1): '0.11' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R303:O1): '0.26' is not licensed by the cited atom",
-          "I3_CLAUSE_NON_CONTRAST_MULTI_ARM (R303:O1): multi-arm binding requires an explicit contrast connector"
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION (['R303:O1', 'R303:O3']): numerals ['24', '90', '95', '84', '93', '44', '95', '37', '51', '0.17', '99.06', '0.11', '0.26', '0.001'] cannot be bound to one cited outcome"
         ]
       },
       {
@@ -1079,7 +1126,8 @@
         "study_id": "R303",
         "pmid": "32955177",
         "true_tuples": [
-          "R303:O2"
+          "R303:O2",
+          "R303:O4"
         ],
         "primary_phenomenon": "inline_ci_and_hazard_ratio",
         "anchored_verdicts": {
@@ -1089,19 +1137,9 @@
           "V2s_prose_pooled_rejected": false,
           "V3_full_ceg": false
         },
-        "v3_primary_code": "I3_TOK_UNGROUNDED_VALUE",
+        "v3_primary_code": "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION",
         "v3_violations": [
-          "I3_TOK_UNGROUNDED_VALUE (R303:O2): '95 %' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R303:O2): '85' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R303:O2): '92' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R303:O2): '95 %' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R303:O2): '46' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R303:O2): '58' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R303:O2): '0.2' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R303:O2): '99.12 %' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R303:O2): '0.14' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R303:O2): '0.3' is not licensed by the cited atom",
-          "I3_CLAUSE_NON_CONTRAST_MULTI_ARM (R303:O2): multi-arm binding requires an explicit contrast connector"
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION (['R303:O2', 'R303:O4']): numerals ['89', '95', '85', '92', '52', '95', '46', '58', '24', '0.2', '99.12', '0.14', '0.3', '0.001'] cannot be bound to one cited outcome"
         ]
       },
       {

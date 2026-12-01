@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reference implementation of Context-Evidence Graphs (CEGs), version 3.2.
+"""Reference implementation of Context-Evidence Graphs (CEGs), version 3.3.
 
 Zero-dependency Python 3 (3.9+) implementation of the structures and checks
 defined in the accompanying manuscript:
@@ -40,7 +40,7 @@ import types
 from typing import Any, Literal, Mapping, Sequence
 import unicodedata
 
-REFERENCE_VERSION = "3.2"
+REFERENCE_VERSION = "3.3"
 
 
 # ---------------------------------------------------------------------------
@@ -699,13 +699,24 @@ STATISTIC_KINDS = (
     "rate_ratio",
     "hazard_ratio",
     "odds_ratio",
+    "risk_ratio",
     "difference",
     "fold_change",
     "qualitative",
 )
+RATIO_STATISTIC_KINDS = ("rate_ratio", "hazard_ratio", "odds_ratio", "risk_ratio")
+_PERCENT_UNIT_STRINGS = frozenset({"%", "percent", "per cent", "percentage"})
 ATOM_POLARITIES = ("favorable", "unfavorable", "neutral_or_mixed", "unresolved")
 CONTRAST_KINDS = ("single_arm", "pairwise", "multi_arm_joint")
 EPISTEMIC_ROLES = ("SUPPORTS", "CONTRADICTS", "SCOPING_QUALIFICATION", "CANDIDATE_UPGRADE", "FALSIFIED_GRAVEYARD")
+
+
+def _is_percent_unit(unit: str | None) -> bool:
+    """True iff `unit` denotes a percentage unit (`%`, `percent`, `per cent`, `percentage`)."""
+    if not isinstance(unit, str):
+        return False
+    u = unit.strip().lower()
+    return u in _PERCENT_UNIT_STRINGS or canonical_unit(unit) == "%"
 
 
 def _parse_decimal_strict(val: str) -> Decimal:
@@ -883,7 +894,19 @@ class EvidenceAtom:
     contrast: MultiArmContrast
     focal_quantity: QuantitySpec
     comparator_quantity: QuantitySpec | None
-    statistic_kind: Literal["mean", "median", "proportion", "rate", "hazard_ratio", "fold_change", "qualitative"]
+    statistic_kind: Literal[
+        "mean",
+        "median",
+        "proportion",
+        "rate",
+        "rate_ratio",
+        "hazard_ratio",
+        "odds_ratio",
+        "risk_ratio",
+        "difference",
+        "fold_change",
+        "qualitative",
+    ]
     sample_size: int | None
     p_value_or_interval: str | None
     polarity: Literal["favorable", "unfavorable", "neutral_or_mixed", "unresolved"]
@@ -981,6 +1004,13 @@ class EvidenceAtom:
             or (self.comparator_quantity is not None and self.comparator_quantity.kind != "missing_numeric")
         ):
             raise ValueError(f"QUALITATIVE_OUTCOME_CANNOT_EMIT_NUMERIC_ATOM: {self.atom_id}")
+        if self.statistic_kind in RATIO_STATISTIC_KINDS:
+            for q in (self.focal_quantity, self.comparator_quantity):
+                if q is not None and _is_percent_unit(q.unit):
+                    raise ValueError(
+                        f"RATIO_STATISTIC_PERCENT_UNIT_MISMATCH: {self.atom_id} "
+                        f"({self.statistic_kind} cannot carry percentage unit {q.unit!r})"
+                    )
         if self.provenance.requires_figure_digitization and (
             self.focal_quantity.kind == "point_level"
             or (self.comparator_quantity is not None and self.comparator_quantity.kind == "point_level")
@@ -2720,6 +2750,11 @@ def verify_typed_proposition_homomorphism(
         except ValueError as exc:
             errs.append(f"I3_TYPED_INVALID_QUANTITY ({pid}, {label}): {exc}")
             return errs
+        if prop.claimed_statistic in RATIO_STATISTIC_KINDS and _is_percent_unit(q.unit):
+            errs.append(
+                f"I3_TYPED_RATIO_STATISTIC_PERCENT_UNIT_MISMATCH ({pid}, {label}): "
+                f"{prop.claimed_statistic} cannot carry percentage unit {q.unit!r}"
+            )
     if prop.claimed_quantity != atom.focal_quantity:
         errs.append(f"I3_TYPED_QUANTITY_MISMATCH ({pid}): {prop.claimed_quantity} != {atom.focal_quantity}")
     if prop.claimed_comparator_quantity != atom.comparator_quantity:

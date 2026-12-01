@@ -337,7 +337,7 @@
       "pmid": "41020949",
       "primary_pdf_verified": false,
       "quantity_kind": "relative_change",
-      "rendered_sentence": "In R1_0340:O2 the endpoint Type 2 diabetes risk in SLC30A8 LoF heterozygotes (additive model) showed a relative decrease of 37 %.",
+      "rendered_sentence": "In R1_0340:O2 the endpoint Type 2 diabetes risk in SLC30A8 LoF heterozygotes (additive model) showed a relative decrease of 0.62 ratio.",
       "requires_figure_digitization": false,
       "sample_size": null,
       "transfer_class": "INADMISSIBLE_TRANSFER",
@@ -390,9 +390,9 @@
     "bijective_replay_verified": true,
     "distinct_patched_studies": 3,
     "events_replayed": 3,
-    "initial_sha256": "96de790a10c8595fdea32d22316236d94e5e0c7d42c1a733e4f9dcde968c3c07",
-    "ledger_sha256": "89590700aedc7501a8da04ee6552ceb3e56e9e4c12c8a44332285c6766a1e25e",
-    "settled_sha256": "01abcbd0090500b2fc4e778b5a63552b955b62531c82017a680855809064512b",
+    "initial_sha256": "7f38bccf190fe2fb0bffa80aa44b7c5be211e1aa37a764c53fa451e6dad341bb",
+    "ledger_sha256": "e6b3b9eb6325dfed1893a7c63cac2c6c4d6316f27728b8e2feecf96863d69d2f",
+    "settled_sha256": "00c07825ef8fbaf6e6c062e985c2cff0d7c153e088d543eaabe7d498c2e1d187",
     "step_digests_checked": true
   },
   "probes": {
@@ -523,8 +523,8 @@
       "unresolved_axes": []
     }
   },
-  "reference_release": "3.2",
-  "run_digest": "c80ed4cd4de4da53a1b7f5c5b42039e7f7fd4bd4439b1a2a22304df9119938a1",
+  "reference_release": "3.3",
+  "run_digest": "2b446fb28ce463f70ff66ef3ed3a1fc4087c54109ee67d0c231c516a36d6385b",
   "studies": 8,
   "target_context": {
     "engraftment_microenvironment": "vascularized_marginal_mass_graft",

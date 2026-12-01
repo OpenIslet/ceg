@@ -3,7 +3,7 @@
 
 Run from this folder:
 
-    PYTHONDONTWRITEBYTECODE=1 python3 -B check_t1d_vignette.py --check ../CEG-JOURNAL-MANUSCRIPT-V3.2.md
+    PYTHONDONTWRITEBYTECODE=1 python3 -B check_t1d_vignette.py --check ../CEG-JOURNAL-MANUSCRIPT-V3.3.md
     PYTHONDONTWRITEBYTECODE=1 python3 -B check_t1d_vignette.py --recompute OPENISLET_DIR [--write]
     PYTHONDONTWRITEBYTECODE=1 python3 -B check_t1d_vignette.py --quotes OPENISLET_DIR [--write]
     PYTHONDONTWRITEBYTECODE=1 python3 -B check_t1d_vignette.py --table
@@ -48,7 +48,7 @@ WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "sev
 
 # Reader-facing wording for Table 1: (reference number, setting, endpoint, result as recorded).
 TABLE = {
-    "R1_0340:O2": (46, "Human population genetics, type 2 diabetes", "Type 2 diabetes risk, *SLC30A8* loss-of-function carriers vs non-carriers", "$37\\%$ decrease; odds ratio $0.62$"),
+    "R1_0340:O2": (46, "Human population genetics, type 2 diabetes", "Type 2 diabetes risk, *SLC30A8* loss-of-function carriers vs non-carriers", "Odds ratio $0.62$ ($95\\%$ CI $0.53$–$0.72$; authors report $37\\%$ decrease)"),
     "R1_0141:O9": (47, "Human iPSC-derived beta-like cells in vitro", "Number of *INS*- and *SLC30A8*-expressing cells, two mutant-genotype groups (four clones) vs grouped controls", "Fewer cells; no number"),
     "R1_0116:O1": (48, "Immunosuppressed clinical islet allograft recipients with type 1 diabetes", "Risk factors for failure to reach insulin independence", "HLA-A\\*24, *SLC30A8* CT or TT genotype, and BMI at or above the group median; no effect size"),
     "R1_0214:O4": (49, "Stem-cell-derived islets grafted in humanized mice", "Guide-RNA enrichment in grafts of mice given human immune cells vs control mice, genome-wide screen", "*B2M*, *HLA-A*, *TAP1/2*, *STAT1*, *JAK1/2*, *CXCL10* enriched; no number"),

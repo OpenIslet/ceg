@@ -1,6 +1,6 @@
 {
-  "benchmark_version": "ceg-synthetic-benchmark-3.2",
-  "reference_version": "3.2",
+  "benchmark_version": "ceg-synthetic-benchmark-3.3",
+  "reference_version": "3.3",
   "total_cases": 1931,
   "adversarial_cases": 1521,
   "valid_cases": 410,
@@ -4079,6 +4079,27 @@
       "nonfinite_json_constants_rejected": 3,
       "hygiene_adversarial_cases_tried": 13,
       "hygiene_adversarial_cases_rejected": 13
+    },
+    "ratio_statistic_percent_unit_guard": {
+      "ratio_statistics_tested": [
+        "rate_ratio",
+        "hazard_ratio",
+        "odds_ratio",
+        "risk_ratio"
+      ],
+      "percent_units_tested": [
+        "%",
+        "percent",
+        "per cent",
+        "percentage"
+      ],
+      "invalid_ratio_percent_atoms_tried": 16,
+      "invalid_ratio_percent_atoms_rejected": 16,
+      "valid_ratio_unit_atoms_tried": 8,
+      "valid_ratio_unit_atoms_accepted": 8,
+      "valid_ratio_unit_renderings_accepted": 8,
+      "invalid_ratio_percent_propositions_tried": 4,
+      "invalid_ratio_percent_propositions_rejected": 4
     }
   }
 }

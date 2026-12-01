@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Vector figures for the CEG V3.2 publication PDF.
+"""Vector figures for the CEG V3.3 publication PDF.
 
 Run from this directory:
     PYTHONDONTWRITEBYTECODE=1 python3 -B make_figures.py
 
 Figures 1 and 2 are schematics transcribed node-for-node from the two Mermaid
-blocks of CEG-JOURNAL-MANUSCRIPT-V3.2.md (sections 3.1 and 4.1).  Figure 3 is
+blocks of CEG-JOURNAL-MANUSCRIPT-V3.3.md (sections 3.1 and 4.1).  Figure 3 is
 plotted from ../benchmark_results.json and ../real_text_results.json only; no
 count is typed into this file.  Each figure is written to ./figures/ as PDF
 (embedded in the article), SVG, and a PNG preview.

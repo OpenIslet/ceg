@@ -3,7 +3,7 @@
 An open method, reference Python verifier, benchmark suite and worked examples for reading and synthesising scientific studies with large language models without losing experimental context.
 
 - **Plain-English overview:** https://openislet.org/ceg
-- **Typeset paper (PDF):** [`context-evidence-graph.pdf`](context-evidence-graph.pdf) (`CEG-JOURNAL-MANUSCRIPT-V3.2.pdf`, 36 pages)
+- **Typeset paper (PDF):** [`context-evidence-graph.pdf`](context-evidence-graph.pdf) (`CEG-JOURNAL-MANUSCRIPT-V3.3.pdf`, 37 pages)
 - **Practical guide for any field:** [`HOW-TO-USE-CEG.md`](HOW-TO-USE-CEG.md)
 
 ---
@@ -178,10 +178,10 @@ See [`HOW-TO-USE-CEG.md`](HOW-TO-USE-CEG.md) for the full walk-through, CLI flag
 
 | Path | Description |
 | :--- | :--- |
-| [`context-evidence-graph.pdf`](context-evidence-graph.pdf) | Typeset manuscript PDF (`36` pages; identical to `CEG-JOURNAL-MANUSCRIPT-V3.2.pdf`). |
-| [`CEG-JOURNAL-MANUSCRIPT-V3.2.md`](CEG-JOURNAL-MANUSCRIPT-V3.2.md) | Markdown source (`v3.2`) of *Context–Evidence Graph (CEG): In-Context Multi-Study Scientific Synthesis with Large Language Models*. |
+| [`context-evidence-graph.pdf`](context-evidence-graph.pdf) | Typeset manuscript PDF (`37` pages; identical to `CEG-JOURNAL-MANUSCRIPT-V3.3.pdf`). |
+| [`CEG-JOURNAL-MANUSCRIPT-V3.3.md`](CEG-JOURNAL-MANUSCRIPT-V3.3.md) | Markdown source (`v3.3`) of *Context–Evidence Graph (CEG): In-Context Multi-Study Scientific Synthesis with Large Language Models*. |
 | [`HOW-TO-USE-CEG.md`](HOW-TO-USE-CEG.md) | Step-by-step practical guide, minimal JSON template, runnable CLI walkthrough and AI prompt patterns for building or querying a Context–Evidence Graph in any field. |
-| [`ceg_reference.py`](ceg_reference.py) | Zero-dependency Python 3 reference verifier (`v3.2`) and standalone JSON CLI: invariants `I1`–`I6`, bijective `JSONPatch` ledger replay, partial-order context transfer classifier, Unicode-screen / SI-case / negated-bound prose lint, 7-coordinate typed layer, non-prose surface locks, two-layer package verifier and JSON package loader (`load_ceg_package_from_json`). |
+| [`ceg_reference.py`](ceg_reference.py) | Zero-dependency Python 3 reference verifier (`v3.3`) and standalone JSON CLI: invariants `I1`–`I6`, bijective `JSONPatch` ledger replay, partial-order context transfer classifier, Unicode-screen / SI-case / negated-bound prose lint, 7-coordinate typed layer, non-prose surface locks, two-layer package verifier and JSON package loader (`load_ceg_package_from_json`). |
 | [`examples/`](examples/) | Minimal standalone JSON fixtures for the CLI verifier (`minimal_valid_package.json` passing with exit `0`; `minimal_invalid_package.json` triggering `I4_INADMISSIBLE_CONTEXT_TRANSFER` with exit `1`). |
 | [`tests/`](tests/) | Standard-library `unittest` suite (`test_cli_json_verifier.py`) covering CLI usage, valid/invalid fixtures, malformed JSON/schema errors, bounded-bridge gates, reversible patches and Layer-2 digest locks. |
 | [`domain_vignettes.py`](domain_vignettes.py) | Three worked examples: translational antifibrotic drug development (`NX-410`), exercise physiology (`sport_science`), and type 1 diabetes islet replacement (`t1d_islet_replacement`, built from peer-reviewed studies in the OpenIslet corpus). |

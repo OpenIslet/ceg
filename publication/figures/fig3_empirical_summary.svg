@@ -3939,33 +3939,33 @@ z
    </g>
    <g id="patch_118">
     <path d="M 105.12 359.568 
-L 146.72 359.568 
-L 146.72 369.072 
+L 151.92 359.568 
+L 151.92 369.072 
 L 105.12 369.072 
 z
 " clip-path="url(#p5c27ed0b79)" style="fill: #0072b2"/>
    </g>
    <g id="patch_119">
-    <path d="M 146.72 359.568 
+    <path d="M 151.92 359.568 
 L 292.32 359.568 
 L 292.32 369.072 
-L 146.72 369.072 
+L 151.92 369.072 
 z
 " clip-path="url(#p5c27ed0b79)" style="fill: #b9b9b9"/>
    </g>
    <g id="patch_120">
     <path d="M 105.12 373.968 
-L 141.52 373.968 
-L 141.52 383.472 
+L 146.72 373.968 
+L 146.72 383.472 
 L 105.12 383.472 
 z
 " clip-path="url(#p5c27ed0b79)" style="fill: #0072b2"/>
    </g>
    <g id="patch_121">
-    <path d="M 141.52 373.968 
+    <path d="M 146.72 373.968 
 L 292.32 373.968 
 L 292.32 383.472 
-L 141.52 383.472 
+L 146.72 383.472 
 z
 " clip-path="url(#p5c27ed0b79)" style="fill: #b9b9b9"/>
    </g>
@@ -3995,17 +3995,17 @@ z
    </g>
    <g id="patch_125">
     <path d="M 136.32 402.768 
-L 235.12 402.768 
-L 235.12 412.272 
+L 219.52 402.768 
+L 219.52 412.272 
 L 136.32 412.272 
 z
 " clip-path="url(#p5c27ed0b79)" style="fill: #e69f00; stroke: #ffffff; stroke-width: 0.4; stroke-linejoin: miter"/>
    </g>
    <g id="patch_126">
-    <path d="M 235.12 402.768 
+    <path d="M 219.52 402.768 
 L 261.12 402.768 
 L 261.12 412.272 
-L 235.12 412.272 
+L 219.52 412.272 
 z
 " clip-path="url(#p5c27ed0b79)" style="fill: #d55e00; stroke: #ffffff; stroke-width: 0.4; stroke-linejoin: miter"/>
    </g>
@@ -4038,21 +4038,14 @@ L 292.32 414.72
     </g>
    </g>
    <g id="text_140">
-    <!-- 8 -->
-    <g style="fill: #ffffff" transform="translate(124.01125 365.878594) scale(0.06 -0.06)">
-     <use xlink:href="#DejaVuSans-1b"/>
+    <!-- 9 -->
+    <g style="fill: #ffffff" transform="translate(126.61125 365.878594) scale(0.06 -0.06)">
+     <use xlink:href="#DejaVuSans-1c"/>
     </g>
    </g>
    <g id="text_141">
-    <!-- 28 -->
-    <g style="fill: #1a1a1a" transform="translate(215.7025 365.878594) scale(0.06 -0.06)">
-     <use xlink:href="#DejaVuSans-15"/>
-     <use xlink:href="#DejaVuSans-1b" transform="translate(63.625 0)"/>
-    </g>
-   </g>
-   <g id="text_142">
-    <!-- 7 -->
-    <g style="fill: #ffffff" transform="translate(121.41125 380.278594) scale(0.06 -0.06)">
+    <!-- 27 -->
+    <g style="fill: #1a1a1a" transform="translate(218.3025 365.878594) scale(0.06 -0.06)">
      <defs>
       <path id="DejaVuSans-1a" d="M 525 4666 
 L 3525 4666 
@@ -4065,14 +4058,21 @@ L 525 4666
 z
 " transform="scale(0.015625)"/>
      </defs>
-     <use xlink:href="#DejaVuSans-1a"/>
+     <use xlink:href="#DejaVuSans-15"/>
+     <use xlink:href="#DejaVuSans-1a" transform="translate(63.625 0)"/>
+    </g>
+   </g>
+   <g id="text_142">
+    <!-- 8 -->
+    <g style="fill: #ffffff" transform="translate(124.01125 380.278594) scale(0.06 -0.06)">
+     <use xlink:href="#DejaVuSans-1b"/>
     </g>
    </g>
    <g id="text_143">
-    <!-- 29 -->
-    <g style="fill: #1a1a1a" transform="translate(213.1025 380.278594) scale(0.06 -0.06)">
+    <!-- 28 -->
+    <g style="fill: #1a1a1a" transform="translate(215.7025 380.278594) scale(0.06 -0.06)">
      <use xlink:href="#DejaVuSans-15"/>
-     <use xlink:href="#DejaVuSans-1c" transform="translate(63.625 0)"/>
+     <use xlink:href="#DejaVuSans-1b" transform="translate(63.625 0)"/>
     </g>
    </g>
    <g id="text_144">
@@ -5254,10 +5254,10 @@ z
    </g>
   </g>
   <g id="text_161">
-   <!-- 19 -->
+   <!-- 16 -->
    <g style="fill: #1a1a1a" transform="translate(318.96 384.166594) scale(0.06 -0.06)">
     <use xlink:href="#DejaVuSans-14"/>
-    <use xlink:href="#DejaVuSans-1c" transform="translate(63.625 0)"/>
+    <use xlink:href="#DejaVuSans-19" transform="translate(63.625 0)"/>
    </g>
   </g>
   <g id="text_162">
@@ -5552,9 +5552,9 @@ z
    </g>
   </g>
   <g id="text_163">
-   <!-- 5 -->
+   <!-- 8 -->
    <g style="fill: #1a1a1a" transform="translate(318.96 394.822594) scale(0.06 -0.06)">
-    <use xlink:href="#DejaVuSans-18"/>
+    <use xlink:href="#DejaVuSans-1b"/>
    </g>
   </g>
   <g id="text_164">
