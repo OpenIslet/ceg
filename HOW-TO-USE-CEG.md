@@ -1,6 +1,6 @@
 # How to Build and Query a Context–Evidence Graph in Any Field
 
-A **Context–Evidence Graph (CEG)** turns a pile of primary papers into an auditable evidence graph that fits cleanly inside a modern AI context window — without stripping away the experimental details that explain why studies differ.
+A **Context–Evidence Graph (CEG)** turns primary papers into an auditable, canonical-JSON evidence graph without stripping away the experimental details that explain why studies differ. Measured canonical-JSON (`RFC 8785`) sizes span `38.4 kB` for the 12-study / 31-atom PubMed evaluation slice (§6.8), `3.2`–`9.6 MB` for three single-window views of a 1,151-study production corpus, and `20.4 MB` for the full settled production corpus (§6.9); actual token counts depend on the tokenizer, and in-context reasoning performance at large graph sizes was not experimentally tested (§7.3).
 
 Nothing in the method is tied to biology or medicine. The same structure applies to clinical trials, oncology, ecology, materials science, chemistry, social science or machine-learning benchmarks.
 
@@ -15,7 +15,7 @@ Most literature tools fail in one of two ways:
 
 CEG separates **exploration** from **saving**:
 
-- **Regime 1 — Explore freely in context:** Load the structured graph into an AI assistant's context window. Ask open-ended questions, compare mechanisms across fields, look for hidden trade-offs, and draft candidate hypotheses without rigid templates blocking creative reasoning.
+- **Regime 1 — Explore freely in context:** Load a structured graph or focused subgraph slice into an AI assistant's context window. Ask open-ended questions, compare mechanisms across fields, look for hidden trade-offs, and draft candidate hypotheses without rigid templates blocking creative reasoning.
 - **Regime 2 — Verify strictly at commit:** Whenever a new study extraction, correction or synthesis claim is saved back to the shared graph, pass it through `ceg_reference.py`. Deterministic checks enforce arm structure, unit compatibility, context transfer rules, source pointers and reversible edit-log history.
 
 ---
@@ -48,18 +48,168 @@ Neither setting dominates the other. In CEG, each context axis is a **partially 
 
 ---
 
-## 4. Minimal Python Example (`ceg_reference.py`)
+## 4. Minimal Standalone JSON Template & CLI (`ceg_reference.py`)
 
-Create a script in the repository folder (requires only Python 3.9+):
+`ceg_reference.py` includes a zero-dependency JSON package loader (`load_ceg_package_from_json`) and command-line verifier (requires only Python 3.9+):
+
+```bash
+# Verify the bundled valid minimal package (exits 0; PROMOTE_QUANTITATIVE_PARAMETER)
+python3 ceg_reference.py verify examples/minimal_valid_package.json
+
+# Shorthand without 'verify' subcommand (equivalent)
+python3 ceg_reference.py examples/minimal_valid_package.json
+
+# Verify the bundled invalid fixture (exits 1; flags I4_INADMISSIBLE_CONTEXT_TRANSFER)
+python3 ceg_reference.py verify examples/minimal_invalid_package.json
+
+# Full CLI usage, flags (--structure-only, --pooled-policy, --compact) and exit codes
+python3 ceg_reference.py --help
+```
+
+The CLI prints a structured JSON decision (`passed`, `violation_count`, `violations`, `claim_decisions`, `graph_digest`) and exits `0` when all invariants pass, `1` when verification violations occur, and `2` on malformed JSON or schema errors.
+
+Below is the exact minimal JSON template shipped in [`examples/minimal_valid_package.json`](examples/minimal_valid_package.json). Per CEG's float-free `RFC 8785` canonical JSON subset, non-integer measurements are encoded as decimal strings (`"12.4"` rather than `12.4`). Optional fields (`patch_events`, `initial_corpus`, `settled_corpus`, `prospective_gate`, `section_digests`, `attestation_sha256`) can be added whenever replaying curation logs or enforcing Layer-2 cryptographic digest locks:
+
+```json
+{
+  "schema_version": "ceg-package-v1",
+  "description": "Minimal valid standalone CEG package demonstrating direct clinical evidence promotion (DIRECT_MATCH -> PROMOTE_QUANTITATIVE_PARAMETER).",
+  "corpus_id": "minimal_valid_demo",
+  "lattice": {
+    "axis_posets": {
+      "system": {
+        "cell_free_assay": ["cell_free_assay"],
+        "cell_line_dish": ["cell_line_dish", "cell_free_assay"],
+        "mouse_in_vivo": ["mouse_in_vivo", "cell_line_dish", "cell_free_assay"],
+        "human_primary_dish": ["human_primary_dish", "cell_line_dish", "cell_free_assay"],
+        "human_clinical": [
+          "human_clinical",
+          "mouse_in_vivo",
+          "human_primary_dish",
+          "cell_line_dish",
+          "cell_free_assay"
+        ]
+      }
+    },
+    "bridge_floor": {
+      "system": "cell_line_dish"
+    }
+  },
+  "studies": {
+    "S1": {
+      "context": {
+        "system": "human_clinical"
+      },
+      "variables": [
+        "VAR:S1:drug_x",
+        "VAR:S1:placebo"
+      ],
+      "arm_aliases": {
+        "VAR:S1:drug_x": ["Drug X"],
+        "VAR:S1:placebo": ["placebo"]
+      }
+    }
+  },
+  "atoms": [
+    {
+      "outcome_tuple": "S1:O1",
+      "study_id": "S1",
+      "endpoint": "Serum biomarker concentration",
+      "context": {
+        "system": "human_clinical"
+      },
+      "contrast": {
+        "focal_arms": ["VAR:S1:drug_x"],
+        "comparator_arms": ["VAR:S1:placebo"],
+        "contrast_kind": "pairwise"
+      },
+      "focal_quantity": {
+        "kind": "point_level",
+        "relation": "=",
+        "value": "12.4",
+        "unit": "ng/mL",
+        "unit_dimension": "mass_concentration"
+      },
+      "comparator_quantity": {
+        "kind": "point_level",
+        "relation": "=",
+        "value": "24.8",
+        "unit": "ng/mL",
+        "unit_dimension": "mass_concentration"
+      },
+      "statistic_kind": "mean",
+      "sample_size": 120,
+      "p_value_or_interval": "p < 0.001",
+      "polarity": "favorable",
+      "provenance": {
+        "document_id": "DEMO:S1",
+        "section_pointer": "Table 2",
+        "verbatim_quote": "Mean serum biomarker concentration was 12.4 ng/mL with Drug X versus 24.8 ng/mL with placebo (n = 120, p < 0.001).",
+        "requires_figure_digitization": false,
+        "primary_pdf_verified": true
+      }
+    }
+  ],
+  "claims": [
+    {
+      "record_id": "C1_DIRECT_CLINICAL",
+      "polarity": "SUPPORTS",
+      "target_context": {
+        "system": "human_clinical"
+      },
+      "supporting_tuples": ["S1:O1"],
+      "counterevidence_tuples": [],
+      "prose_sentences": [
+        "In S1:O1 the endpoint Serum biomarker concentration was 12.4 ng/mL versus 24.8 ng/mL (n = 120)."
+      ],
+      "typed_propositions": [
+        {
+          "proposition_id": "P1",
+          "outcome_tuple": "S1:O1",
+          "claimed_endpoint": "Serum biomarker concentration",
+          "claimed_focal_arms": ["VAR:S1:drug_x"],
+          "claimed_comparator_arms": ["VAR:S1:placebo"],
+          "claimed_quantity": {
+            "kind": "point_level",
+            "relation": "=",
+            "value": "12.4",
+            "unit": "ng/mL",
+            "unit_dimension": "mass_concentration"
+          },
+          "claimed_comparator_quantity": {
+            "kind": "point_level",
+            "relation": "=",
+            "value": "24.8",
+            "unit": "ng/mL",
+            "unit_dimension": "mass_concentration"
+          },
+          "claimed_statistic": "mean",
+          "claimed_sample_size": 120
+        }
+      ],
+      "requests_direct_quantitative_promotion": true
+    }
+  ]
+}
+```
+
+### Minimal Python API Example
+
+You can also construct posets or load JSON packages directly from Python:
 
 ```python
 from ceg_reference import (
     ContextAxisPoset,
     ContextLatticeSpec,
     ContextSignature,
+    verify_ceg_package_json,
 )
 
-# 1. Define a partial order over experimental settings for your domain.
+# 1. Verify a standalone JSON package programmatically
+decision = verify_ceg_package_json("examples/minimal_valid_package.json")
+print("Passed:", decision["passed"], "Graph digest:", decision["graph_digest"][:12])
+
+# 2. Define a partial order over experimental settings for your domain.
 #    dominates[x] holds every setting y with y <= x (including x itself).
 system_poset = ContextAxisPoset(
     name="system",
@@ -83,7 +233,7 @@ lattice = ContextLatticeSpec(
 )
 lattice.validate()
 
-# 2. Compare contexts: mouse_in_vivo and human_primary_dish each refine cell_line_dish,
+# 3. Compare contexts: mouse_in_vivo and human_primary_dish each refine cell_line_dish,
 #    remain incomparable with each other, and share human_clinical as a common upper bound.
 cell_free = ContextSignature({"system": "cell_free_assay"})
 dish_human = ContextSignature({"system": "human_primary_dish"})
@@ -113,14 +263,17 @@ When using Claude, ChatGPT, Gemini or another long-context model to extract prim
 3. **Exact units and timepoints:** Preserve case-sensitive units (`µM`, `mmHg`, `ng/mL`, `days`) and assay horizon (`24 h` vs `14 d`).
 4. **Source pin on every outcome:** Require the exact table/figure coordinates (`Fig. 2C`, `Table 1`) and, where licence terms permit, an exact verbatim quote checked against the source text; never guess or paraphrase numbers.
 
-After the model proposes candidate JSON records, run them through `ceg_reference.py` before committing them to the corpus. Any unit mismatch, missing comparator arm, confusable Unicode homoglyph, negated safety bound or broken hash link is flagged deterministically with an explicit violation code.
+After the model proposes candidate JSON records matching the template above, run `python3 ceg_reference.py verify <package.json>` before committing them to the corpus. Any unit mismatch, missing comparator arm, inadmissible context transfer, confusable Unicode homoglyph, negated safety bound or broken hash link is flagged deterministically with an explicit violation code.
 
 ---
 
-## 6. Scaling Up: Lessons from a 1,151-Study Corpus
+## 6. Scaling Up: Measured Serialized Sizes and Lessons from a 1,151-Study Corpus
 
-Section 6.9 of the paper documents how a production Context–Evidence Graph behaves at corpus scale (`1,151` primary studies, `7,659` arms, `14,105` structured outcomes; `20.4 MB` of canonical `RFC 8785` JSON across the full settled corpus, with compact single-window views from `3.2` to `9.6 MB`):
+Sections 6.8, 6.9 and 7.3 (item 2) of the paper measure canonical `RFC 8785` JSON sizes on two corpora and document what is — and is not — established at scale:
 
-- **Fits in long context or modular slices:** Focused subgraphs for a specific mechanism or design question typically span tens to a few hundred kilobytes, fitting comfortably inside a single prompt window with full arm and unit provenance intact.
+- **Measured serialized sizes (token count and reasoning quality remain tokenizer- and model-dependent):**
+  - The 12-study / 31-atom PubMed slice (§6.8) serializes to `38,397 bytes` (`38.4 kB`, median `1,264` bytes per atom, range `942`–`1,497`; about `3.2 kB` per study with 1–4 curated outcomes).
+  - The settled production corpus (§6.9: `1,151` primary studies, `7,659` arms, `14,105` structured outcomes, averaging ~`12.3` outcomes per study) serializes to `20.4 MB` (`17.7 kB` per study on average), while its three compact single-window production views occupy `3.2`–`9.6 MB` each (at a rough rule of thumb of `3`–`4` bytes per token, roughly `0.8`–`1.1` million tokens for the smallest view and `2.4`–`3.2` million tokens for the largest).
+  - These numbers measure serialized canonical JSON byte size only: actual token counts depend on the model's tokenizer, and in-context reasoning performance as graph size grows was not experimentally tested (§7.3).
 - **Corrections never erase history:** When an extraction mistake is caught later, record a state-guarded reversible `JSONPatch` event (`verify_bijective_patch_replay`) rather than silently overwriting old numbers. Anyone can replay the corpus forward or backward and verify every digest.
 - **Separate public rights from verification:** Keep SHA-256 digests and figure/table pointers on every outcome so public releases can cap or redact non-open-access quotes while remaining auditable against PubMed and DOI sources.

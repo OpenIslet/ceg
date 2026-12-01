@@ -1,0 +1,120 @@
+{
+  "schema_version": "ceg-package-v1",
+  "description": "Minimal invalid standalone CEG package demonstrating an inadmissible context transfer below bridge_floor (cell_free_assay -> human_clinical => I4_INADMISSIBLE_CONTEXT_TRANSFER).",
+  "corpus_id": "minimal_invalid_demo",
+  "lattice": {
+    "axis_posets": {
+      "system": {
+        "cell_free_assay": ["cell_free_assay"],
+        "cell_line_dish": ["cell_line_dish", "cell_free_assay"],
+        "mouse_in_vivo": ["mouse_in_vivo", "cell_line_dish", "cell_free_assay"],
+        "human_primary_dish": ["human_primary_dish", "cell_line_dish", "cell_free_assay"],
+        "human_clinical": [
+          "human_clinical",
+          "mouse_in_vivo",
+          "human_primary_dish",
+          "cell_line_dish",
+          "cell_free_assay"
+        ]
+      }
+    },
+    "bridge_floor": {
+      "system": "cell_line_dish"
+    }
+  },
+  "studies": {
+    "S1": {
+      "context": {
+        "system": "cell_free_assay"
+      },
+      "variables": [
+        "VAR:S1:drug_x",
+        "VAR:S1:vehicle"
+      ],
+      "arm_aliases": {
+        "VAR:S1:drug_x": ["Drug X"],
+        "VAR:S1:vehicle": ["vehicle"]
+      }
+    }
+  },
+  "atoms": [
+    {
+      "outcome_tuple": "S1:O1",
+      "study_id": "S1",
+      "endpoint": "Target enzyme activity",
+      "context": {
+        "system": "cell_free_assay"
+      },
+      "contrast": {
+        "focal_arms": ["VAR:S1:drug_x"],
+        "comparator_arms": ["VAR:S1:vehicle"],
+        "contrast_kind": "pairwise"
+      },
+      "focal_quantity": {
+        "kind": "point_level",
+        "relation": "=",
+        "value": "12.4",
+        "unit": "ng/mL",
+        "unit_dimension": "mass_concentration"
+      },
+      "comparator_quantity": {
+        "kind": "point_level",
+        "relation": "=",
+        "value": "24.8",
+        "unit": "ng/mL",
+        "unit_dimension": "mass_concentration"
+      },
+      "statistic_kind": "mean",
+      "sample_size": 12,
+      "p_value_or_interval": "p < 0.01",
+      "polarity": "favorable",
+      "provenance": {
+        "document_id": "DEMO:S1_CELLFREE",
+        "section_pointer": "Table 1",
+        "verbatim_quote": "Mean target enzyme activity was 12.4 ng/mL with Drug X versus 24.8 ng/mL with vehicle (n = 12, p < 0.01).",
+        "requires_figure_digitization": false,
+        "primary_pdf_verified": true
+      }
+    }
+  ],
+  "claims": [
+    {
+      "record_id": "C1_INADMISSIBLE_CLINICAL_CLAIM",
+      "polarity": "SUPPORTS",
+      "target_context": {
+        "system": "human_clinical"
+      },
+      "supporting_tuples": ["S1:O1"],
+      "counterevidence_tuples": [],
+      "prose_sentences": [
+        "In S1:O1 the endpoint Target enzyme activity was 12.4 ng/mL versus 24.8 ng/mL (n = 12)."
+      ],
+      "typed_propositions": [
+        {
+          "proposition_id": "P1",
+          "outcome_tuple": "S1:O1",
+          "claimed_endpoint": "Target enzyme activity",
+          "claimed_focal_arms": ["VAR:S1:drug_x"],
+          "claimed_comparator_arms": ["VAR:S1:vehicle"],
+          "claimed_quantity": {
+            "kind": "point_level",
+            "relation": "=",
+            "value": "12.4",
+            "unit": "ng/mL",
+            "unit_dimension": "mass_concentration"
+          },
+          "claimed_comparator_quantity": {
+            "kind": "point_level",
+            "relation": "=",
+            "value": "24.8",
+            "unit": "ng/mL",
+            "unit_dimension": "mass_concentration"
+          },
+          "claimed_statistic": "mean",
+          "claimed_sample_size": 12
+        }
+      ],
+      "requests_direct_quantitative_promotion": false
+    }
+  ]
+}

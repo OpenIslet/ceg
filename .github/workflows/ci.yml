@@ -1,0 +1,70 @@
+name: CEG Verification CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Verify SHA-256 manifests
+        run: |
+          sha256sum -c SHA256SUMS
+          (cd t1d && sha256sum -c SHA256SUMS)
+          (cd publication && sha256sum -c SHA256SUMS)
+
+      - name: Run CLI and JSON verifier unit tests
+        env:
+          PYTHONWARNINGS: "error"
+        run: |
+          python -B -m unittest discover -s tests -v
+          python -B -O -m unittest discover -s tests -v
+
+      - name: Verify standalone JSON CLI fixtures
+        env:
+          PYTHONWARNINGS: "error"
+        run: |
+          python -B ceg_reference.py --help > /dev/null
+          python -B ceg_reference.py verify examples/minimal_valid_package.json
+          set +e
+          python -B ceg_reference.py verify examples/minimal_invalid_package.json
+          rc=$?
+          set -e
+          if [ "$rc" -ne 1 ]; then
+            echo "Expected exit code 1 for examples/minimal_invalid_package.json, got $rc" >&2
+            exit 1
+          fi
+
+      - name: Run synthetic benchmark and real-text evaluation with byte-parity check
+        env:
+          PYTHONWARNINGS: "error"
+        run: |
+          python -B ceg_synthetic_benchmark.py
+          python -B ceg_real_text_evaluation.py
+          git diff --exit-code benchmark_results.json real_text_results.json
+          sha256sum -c SHA256SUMS
+
+      - name: Verify T1D vignette against manuscript
+        run: python -B t1d/check_t1d_vignette.py --check CEG-JOURNAL-MANUSCRIPT-V3.2.md
+
+      - name: Verify no bytecode artifacts were created
+        run: test -z "$(find . -name '*.pyc' -o -name '__pycache__')"

@@ -27,6 +27,7 @@ Guarantees attach to the typed layer and to the ledger, not to free prose.
 """
 from __future__ import annotations
 
+import argparse
 from dataclasses import dataclass, field, replace
 from decimal import Decimal, InvalidOperation
 from functools import lru_cache
@@ -3877,3 +3878,865 @@ def verify_ceg_package(
         "violations": violations,
         "record_reports": reports,
     }
+
+
+# ---------------------------------------------------------------------------
+# Standalone JSON CEG package loader and CLI verifier
+# ---------------------------------------------------------------------------
+
+class CEGPackageSchemaError(ValueError):
+    """Raised when a standalone CEG JSON package is unreadable or violates the package schema."""
+
+
+_TOP_LEVEL_PACKAGE_KEYS: frozenset[str] = frozenset(
+    {
+        "schema_version",
+        "description",
+        "corpus_id",
+        "lattice",
+        "graph",
+        "studies",
+        "study_variables",
+        "arm_aliases",
+        "atoms",
+        "raw_mentioned_arms_by_tuple",
+        "initial_corpus",
+        "settled_corpus",
+        "patch_events",
+        "patches",
+        "claims",
+        "records",
+        "section_digests",
+        "record_envelopes",
+        "check_top_digests",
+        "pooled_numeral_policy",
+    }
+)
+_GRAPH_SECTION_KEYS: frozenset[str] = frozenset(
+    {
+        "lattice",
+        "studies",
+        "study_variables",
+        "arm_aliases",
+        "atoms",
+        "raw_mentioned_arms_by_tuple",
+    }
+)
+_LATTICE_KEYS: frozenset[str] = frozenset({"axis_posets", "bridge_floor"})
+_STUDY_OBJECT_KEYS: frozenset[str] = frozenset({"context", "variables", "study_variables", "arm_aliases"})
+_QUANTITY_KEYS: frozenset[str] = frozenset(
+    {
+        "kind",
+        "relation",
+        "value",
+        "lower",
+        "upper",
+        "unit",
+        "unit_dimension",
+        "change_direction",
+        "missing_reason",
+    }
+)
+_CONTRAST_KEYS: frozenset[str] = frozenset({"focal_arms", "comparator_arms", "contrast_kind"})
+_PROVENANCE_KEYS: frozenset[str] = frozenset(
+    {
+        "document_id",
+        "section_pointer",
+        "verbatim_quote",
+        "requires_figure_digitization",
+        "primary_pdf_verified",
+    }
+)
+_ATOM_KEYS: frozenset[str] = frozenset(
+    {
+        "atom_id",
+        "outcome_tuple",
+        "study_id",
+        "endpoint",
+        "context",
+        "contrast",
+        "focal_quantity",
+        "comparator_quantity",
+        "statistic_kind",
+        "sample_size",
+        "p_value_or_interval",
+        "polarity",
+        "provenance",
+        "raw_mentioned_arms",
+    }
+)
+_PATCH_EVENT_KEYS: frozenset[str] = frozenset(
+    {
+        "event_id",
+        "study_id",
+        "json_pointer",
+        "old_value",
+        "new_value",
+        "rationale",
+        "study_sha256_before",
+        "study_sha256_after",
+    }
+)
+_TYPED_PROP_KEYS: frozenset[str] = frozenset(
+    {
+        "proposition_id",
+        "outcome_tuple",
+        "claimed_endpoint",
+        "claimed_focal_arms",
+        "claimed_comparator_arms",
+        "claimed_quantity",
+        "claimed_statistic",
+        "claimed_sample_size",
+        "claimed_comparator_quantity",
+    }
+)
+_GATE_KEYS: frozenset[str] = frozenset(
+    {
+        "gate_id",
+        "unresolved_context_axes",
+        "head_to_head_arms",
+        "primary_readout_and_unit",
+        "quantitative_pass_threshold",
+    }
+)
+_CLAIM_KEYS: frozenset[str] = frozenset(
+    {
+        "record_id",
+        "polarity",
+        "target_context",
+        "supporting_tuples",
+        "counterevidence_tuples",
+        "prose_sentences",
+        "typed_propositions",
+        "prospective_gate",
+        "requests_direct_quantitative_promotion",
+        "attestation_sha256",
+    }
+)
+
+
+def _reject_json_floats(node: Any, path: str = "") -> None:
+    if isinstance(node, float):
+        raise CEGPackageSchemaError(
+            f"JSON float at {path or '/'} is forbidden by CEG's float-free RFC 8785 subset; "
+            "encode non-integer numbers as decimal strings"
+        )
+    if type(node) is int and abs(node) > _MAX_SAFE_INTEGER:
+        raise CEGPackageSchemaError(
+            f"JSON integer out of RFC 8785 safe range at {path or '/'}: {node}"
+        )
+    if isinstance(node, str):
+        for ch in node:
+            cp = ord(ch)
+            if 0xD800 <= cp <= 0xDFFF:
+                raise CEGPackageSchemaError(f"JSON lone surrogate at {path or '/'}")
+    elif isinstance(node, Mapping):
+        for k, v in node.items():
+            if not isinstance(k, str):
+                raise CEGPackageSchemaError(f"Non-string JSON object key at {path or '/'}: {k!r}")
+            _reject_json_floats(k, f"{path}/<key>")
+            _reject_json_floats(v, f"{path}/{k}")
+    elif isinstance(node, (list, tuple)):
+        for i, item in enumerate(node):
+            _reject_json_floats(item, f"{path}/{i}")
+
+
+def _schema_mapping(obj: Any, ctx: str) -> Mapping[str, Any]:
+    if not isinstance(obj, Mapping):
+        raise CEGPackageSchemaError(f"{ctx}: expected JSON object, got {type(obj).__name__}")
+    return obj
+
+
+def _schema_list(obj: Any, ctx: str) -> list[Any]:
+    if not isinstance(obj, list):
+        raise CEGPackageSchemaError(f"{ctx}: expected JSON array, got {type(obj).__name__}")
+    return obj
+
+
+def _schema_str(obj: Any, ctx: str) -> str:
+    if not isinstance(obj, str):
+        raise CEGPackageSchemaError(f"{ctx}: expected string, got {type(obj).__name__}")
+    return obj
+
+
+def _schema_optional_str(obj: Any, ctx: str) -> str | None:
+    if obj is None:
+        return None
+    return _schema_str(obj, ctx)
+
+
+def _schema_bool(obj: Any, ctx: str) -> bool:
+    if type(obj) is not bool:
+        raise CEGPackageSchemaError(f"{ctx}: expected boolean, got {type(obj).__name__}")
+    return obj
+
+
+def _schema_optional_int(obj: Any, ctx: str) -> int | None:
+    if obj is None:
+        return None
+    if type(obj) is not int:
+        raise CEGPackageSchemaError(f"{ctx}: expected integer or null, got {type(obj).__name__}")
+    return obj
+
+
+def _schema_str_tuple(obj: Any, ctx: str) -> tuple[str, ...]:
+    items = _schema_list(obj, ctx)
+    return tuple(_schema_str(x, f"{ctx}[{i}]") for i, x in enumerate(items))
+
+
+def _schema_check_keys(
+    mapping: Mapping[str, Any],
+    allowed: frozenset[str],
+    ctx: str,
+    required: Sequence[str] = (),
+) -> None:
+    unknown = sorted(set(mapping.keys()) - allowed)
+    if unknown:
+        raise CEGPackageSchemaError(f"{ctx}: unknown key(s) {unknown}")
+    missing = [k for k in required if k not in mapping]
+    if missing:
+        raise CEGPackageSchemaError(f"{ctx}: missing required key(s) {missing}")
+
+
+def _schema_context_signature(obj: Any, ctx: str) -> ContextSignature:
+    raw = _schema_mapping(obj, ctx)
+    axes: dict[str, str] = {}
+    for k, v in raw.items():
+        axes[_schema_str(k, f"{ctx} key")] = _schema_str(v, f"{ctx}.{k}")
+    return ContextSignature(axes=axes)
+
+
+def _parse_lattice_json(raw: Any, ctx: str = "lattice") -> ContextLatticeSpec:
+    lat = _schema_mapping(raw, ctx)
+    _schema_check_keys(lat, _LATTICE_KEYS, ctx, required=("axis_posets",))
+    raw_posets = _schema_mapping(lat["axis_posets"], f"{ctx}.axis_posets")
+    axis_posets: dict[str, ContextAxisPoset] = {}
+    for ax_name, raw_poset in raw_posets.items():
+        ax_key = _schema_str(ax_name, f"{ctx}.axis_posets key")
+        p_map = _schema_mapping(raw_poset, f"{ctx}.axis_posets.{ax_key}")
+        if (
+            "dominates" in p_map
+            and isinstance(p_map["dominates"], Mapping)
+            and set(p_map.keys()) <= {"name", "dominates"}
+        ):
+            poset_name = _schema_str(p_map.get("name", ax_key), f"{ctx}.axis_posets.{ax_key}.name")
+            raw_dom = p_map["dominates"]
+            dom_ctx = f"{ctx}.axis_posets.{ax_key}.dominates"
+        else:
+            poset_name = ax_key
+            raw_dom = p_map
+            dom_ctx = f"{ctx}.axis_posets.{ax_key}"
+        dominates: dict[str, frozenset[str]] = {}
+        for elem, down in raw_dom.items():
+            elem_s = _schema_str(elem, f"{dom_ctx} key")
+            dominates[elem_s] = frozenset(_schema_str_tuple(down, f"{dom_ctx}.{elem_s}"))
+        axis_posets[ax_key] = ContextAxisPoset(name=poset_name, dominates=dominates)
+
+    bridge_floor: dict[str, str] = {}
+    if "bridge_floor" in lat and lat["bridge_floor"] is not None:
+        raw_floor = _schema_mapping(lat["bridge_floor"], f"{ctx}.bridge_floor")
+        for ax, floor_val in raw_floor.items():
+            bridge_floor[_schema_str(ax, f"{ctx}.bridge_floor key")] = _schema_str(
+                floor_val, f"{ctx}.bridge_floor.{ax}"
+            )
+    return ContextLatticeSpec(axis_posets=axis_posets, bridge_floor=bridge_floor)
+
+
+def _parse_quantity_json(raw: Any, ctx: str) -> QuantitySpec:
+    q = _schema_mapping(raw, ctx)
+    _schema_check_keys(q, _QUANTITY_KEYS, ctx, required=("kind",))
+    return QuantitySpec(
+        kind=_schema_str(q["kind"], f"{ctx}.kind"),  # type: ignore[arg-type]
+        relation=_schema_optional_str(q.get("relation"), f"{ctx}.relation"),  # type: ignore[arg-type]
+        value=_schema_optional_str(q.get("value"), f"{ctx}.value"),
+        lower=_schema_optional_str(q.get("lower"), f"{ctx}.lower"),
+        upper=_schema_optional_str(q.get("upper"), f"{ctx}.upper"),
+        unit=_schema_optional_str(q.get("unit"), f"{ctx}.unit"),
+        unit_dimension=_schema_optional_str(q.get("unit_dimension"), f"{ctx}.unit_dimension"),
+        change_direction=_schema_optional_str(q.get("change_direction"), f"{ctx}.change_direction"),  # type: ignore[arg-type]
+        missing_reason=_schema_optional_str(q.get("missing_reason"), f"{ctx}.missing_reason"),
+    )
+
+
+def _parse_atom_json(raw: Any, ctx: str, *, key_tuple: str | None = None) -> tuple[str, EvidenceAtom, tuple[str, ...]]:
+    a = _schema_mapping(raw, ctx)
+    req_fields = ["endpoint", "context", "contrast", "focal_quantity", "statistic_kind", "polarity", "provenance"]
+    if key_tuple is None:
+        req_fields.append("outcome_tuple")
+    _schema_check_keys(a, _ATOM_KEYS, ctx, required=req_fields)
+
+    outcome_tuple = (
+        _schema_str(a["outcome_tuple"], f"{ctx}.outcome_tuple")
+        if "outcome_tuple" in a
+        else str(key_tuple)
+    )
+    map_key = key_tuple if key_tuple is not None else outcome_tuple
+    atom_id = (
+        _schema_str(a["atom_id"], f"{ctx}.atom_id")
+        if "atom_id" in a
+        else f"ATOM:{outcome_tuple}"
+    )
+    if "study_id" in a:
+        study_id = _schema_str(a["study_id"], f"{ctx}.study_id")
+    elif ":" in outcome_tuple:
+        study_id = outcome_tuple.rsplit(":", 1)[0]
+    else:
+        raise CEGPackageSchemaError(f"{ctx}: missing required key 'study_id'")
+
+    raw_contrast = _schema_mapping(a["contrast"], f"{ctx}.contrast")
+    _schema_check_keys(raw_contrast, _CONTRAST_KEYS, f"{ctx}.contrast", required=("focal_arms", "contrast_kind"))
+    contrast = MultiArmContrast(
+        focal_arms=_schema_str_tuple(raw_contrast["focal_arms"], f"{ctx}.contrast.focal_arms"),
+        comparator_arms=_schema_str_tuple(
+            raw_contrast.get("comparator_arms", []), f"{ctx}.contrast.comparator_arms"
+        ),
+        contrast_kind=_schema_str(raw_contrast["contrast_kind"], f"{ctx}.contrast.contrast_kind"),  # type: ignore[arg-type]
+    )
+
+    focal_q = _parse_quantity_json(a["focal_quantity"], f"{ctx}.focal_quantity")
+    comp_raw = a.get("comparator_quantity")
+    comp_q = None if comp_raw is None else _parse_quantity_json(comp_raw, f"{ctx}.comparator_quantity")
+
+    raw_prov = _schema_mapping(a["provenance"], f"{ctx}.provenance")
+    _schema_check_keys(
+        raw_prov,
+        _PROVENANCE_KEYS,
+        f"{ctx}.provenance",
+        required=(
+            "document_id",
+            "section_pointer",
+            "verbatim_quote",
+            "requires_figure_digitization",
+            "primary_pdf_verified",
+        ),
+    )
+    provenance = ProvenancePin(
+        document_id=_schema_str(raw_prov["document_id"], f"{ctx}.provenance.document_id"),
+        section_pointer=_schema_str(raw_prov["section_pointer"], f"{ctx}.provenance.section_pointer"),
+        verbatim_quote=_schema_str(raw_prov["verbatim_quote"], f"{ctx}.provenance.verbatim_quote"),
+        requires_figure_digitization=_schema_bool(
+            raw_prov["requires_figure_digitization"], f"{ctx}.provenance.requires_figure_digitization"
+        ),
+        primary_pdf_verified=_schema_bool(
+            raw_prov["primary_pdf_verified"], f"{ctx}.provenance.primary_pdf_verified"
+        ),
+    )
+
+    atom = EvidenceAtom(
+        atom_id=atom_id,
+        outcome_tuple=outcome_tuple,
+        study_id=study_id,
+        endpoint=_schema_str(a["endpoint"], f"{ctx}.endpoint"),
+        context=_schema_context_signature(a["context"], f"{ctx}.context"),
+        contrast=contrast,
+        focal_quantity=focal_q,
+        comparator_quantity=comp_q,
+        statistic_kind=_schema_str(a["statistic_kind"], f"{ctx}.statistic_kind"),  # type: ignore[arg-type]
+        sample_size=_schema_optional_int(a.get("sample_size"), f"{ctx}.sample_size"),
+        p_value_or_interval=_schema_optional_str(a.get("p_value_or_interval"), f"{ctx}.p_value_or_interval"),
+        polarity=_schema_str(a["polarity"], f"{ctx}.polarity"),  # type: ignore[arg-type]
+        provenance=provenance,
+    )
+    if "raw_mentioned_arms" in a and a["raw_mentioned_arms"] is not None:
+        mentioned = _schema_str_tuple(a["raw_mentioned_arms"], f"{ctx}.raw_mentioned_arms")
+    else:
+        mentioned = contrast.focal_arms + contrast.comparator_arms
+    return map_key, atom, mentioned
+
+
+def _parse_patch_event_json(raw: Any, ctx: str) -> ReversiblePatchEvent:
+    ev = _schema_mapping(raw, ctx)
+    _schema_check_keys(
+        ev,
+        _PATCH_EVENT_KEYS,
+        ctx,
+        required=(
+            "event_id",
+            "study_id",
+            "json_pointer",
+            "old_value",
+            "new_value",
+            "rationale",
+            "study_sha256_before",
+            "study_sha256_after",
+        ),
+    )
+    return ReversiblePatchEvent(
+        event_id=_schema_str(ev["event_id"], f"{ctx}.event_id"),
+        study_id=_schema_str(ev["study_id"], f"{ctx}.study_id"),
+        json_pointer=_schema_str(ev["json_pointer"], f"{ctx}.json_pointer"),
+        old_value=_json_clone(ev["old_value"]),
+        new_value=_json_clone(ev["new_value"]),
+        rationale=_schema_str(ev["rationale"], f"{ctx}.rationale"),
+        study_sha256_before=_schema_str(ev["study_sha256_before"], f"{ctx}.study_sha256_before"),
+        study_sha256_after=_schema_str(ev["study_sha256_after"], f"{ctx}.study_sha256_after"),
+    )
+
+
+def _parse_claim_json(raw: Any, ctx: str) -> SynthesisClaimRecord:
+    rec = _schema_mapping(raw, ctx)
+    _schema_check_keys(
+        rec,
+        _CLAIM_KEYS,
+        ctx,
+        required=("record_id", "polarity", "target_context"),
+    )
+    raw_props = _schema_list(rec.get("typed_propositions", []), f"{ctx}.typed_propositions")
+    props: list[TypedProposition] = []
+    for idx, rp in enumerate(raw_props):
+        p_ctx = f"{ctx}.typed_propositions[{idx}]"
+        pm = _schema_mapping(rp, p_ctx)
+        _schema_check_keys(
+            pm,
+            _TYPED_PROP_KEYS,
+            p_ctx,
+            required=(
+                "proposition_id",
+                "outcome_tuple",
+                "claimed_endpoint",
+                "claimed_focal_arms",
+                "claimed_quantity",
+                "claimed_statistic",
+            ),
+        )
+        comp_q_raw = pm.get("claimed_comparator_quantity")
+        props.append(
+            TypedProposition(
+                proposition_id=_schema_str(pm["proposition_id"], f"{p_ctx}.proposition_id"),
+                outcome_tuple=_schema_str(pm["outcome_tuple"], f"{p_ctx}.outcome_tuple"),
+                claimed_endpoint=_schema_str(pm["claimed_endpoint"], f"{p_ctx}.claimed_endpoint"),
+                claimed_focal_arms=_schema_str_tuple(pm["claimed_focal_arms"], f"{p_ctx}.claimed_focal_arms"),
+                claimed_comparator_arms=_schema_str_tuple(
+                    pm.get("claimed_comparator_arms", []), f"{p_ctx}.claimed_comparator_arms"
+                ),
+                claimed_quantity=_parse_quantity_json(pm["claimed_quantity"], f"{p_ctx}.claimed_quantity"),
+                claimed_statistic=_schema_str(pm["claimed_statistic"], f"{p_ctx}.claimed_statistic"),
+                claimed_sample_size=_schema_optional_int(
+                    pm.get("claimed_sample_size"), f"{p_ctx}.claimed_sample_size"
+                ),
+                claimed_comparator_quantity=(
+                    None
+                    if comp_q_raw is None
+                    else _parse_quantity_json(comp_q_raw, f"{p_ctx}.claimed_comparator_quantity")
+                ),
+            )
+        )
+
+    gate_raw = rec.get("prospective_gate")
+    gate: ProspectiveFalsifierGate | None = None
+    if gate_raw is not None:
+        g_ctx = f"{ctx}.prospective_gate"
+        gm = _schema_mapping(gate_raw, g_ctx)
+        _schema_check_keys(
+            gm,
+            _GATE_KEYS,
+            g_ctx,
+            required=(
+                "gate_id",
+                "unresolved_context_axes",
+                "head_to_head_arms",
+                "primary_readout_and_unit",
+                "quantitative_pass_threshold",
+            ),
+        )
+        arms = _schema_str_tuple(gm["head_to_head_arms"], f"{g_ctx}.head_to_head_arms")
+        gate = ProspectiveFalsifierGate(
+            gate_id=_schema_str(gm["gate_id"], f"{g_ctx}.gate_id"),
+            unresolved_context_axes=_schema_str_tuple(
+                gm["unresolved_context_axes"], f"{g_ctx}.unresolved_context_axes"
+            ),
+            head_to_head_arms=arms,  # type: ignore[arg-type]
+            primary_readout_and_unit=_schema_str(
+                gm["primary_readout_and_unit"], f"{g_ctx}.primary_readout_and_unit"
+            ),
+            quantitative_pass_threshold=_schema_str(
+                gm["quantitative_pass_threshold"], f"{g_ctx}.quantitative_pass_threshold"
+            ),
+        )
+
+    return SynthesisClaimRecord(
+        record_id=_schema_str(rec["record_id"], f"{ctx}.record_id"),
+        polarity=_schema_str(rec["polarity"], f"{ctx}.polarity"),  # type: ignore[arg-type]
+        target_context=_schema_context_signature(rec["target_context"], f"{ctx}.target_context"),
+        supporting_tuples=_schema_str_tuple(rec.get("supporting_tuples", []), f"{ctx}.supporting_tuples"),
+        counterevidence_tuples=_schema_str_tuple(
+            rec.get("counterevidence_tuples", []), f"{ctx}.counterevidence_tuples"
+        ),
+        prose_sentences=_schema_str_tuple(rec.get("prose_sentences", []), f"{ctx}.prose_sentences"),
+        typed_propositions=tuple(props),
+        prospective_gate=gate,
+        requests_direct_quantitative_promotion=_schema_bool(
+            rec.get("requests_direct_quantitative_promotion", False),
+            f"{ctx}.requests_direct_quantitative_promotion",
+        ),
+        attestation_sha256=_schema_optional_str(rec.get("attestation_sha256"), f"{ctx}.attestation_sha256"),
+    )
+
+
+def compute_graph_digest(graph: ContextEvidenceGraph) -> str:
+    """Compute a deterministic RFC 8785 SHA-256 digest of a ContextEvidenceGraph."""
+    payload = {
+        "lattice": {
+            "axis_posets": {
+                ax: {elem: sorted(down) for elem, down in sorted(poset.dominates.items())}
+                for ax, poset in sorted(graph.lattice.axis_posets.items())
+            },
+            "bridge_floor": dict(sorted(graph.lattice.bridge_floor.items())),
+        },
+        "studies": {sid: dict(sig.axes) for sid, sig in sorted(graph.studies.items())},
+        "study_variables": {sid: sorted(vs) for sid, vs in sorted(graph.study_variables.items())},
+        "arm_aliases": {arm: list(aliases) for arm, aliases in sorted(graph.arm_aliases.items())},
+        "atoms": {tup: _atom_to_dict(atom) for tup, atom in sorted(graph.atoms.items())},
+        "raw_mentioned_arms_by_tuple": {
+            tup: list(arms) for tup, arms in sorted(graph.raw_mentioned_arms_by_tuple.items())
+        },
+    }
+    return sha256_canonical(payload)
+
+
+def load_ceg_package_from_json(path_or_dict: str | Path | Mapping[str, Any]) -> dict[str, Any]:
+    """Load a standalone CEG JSON package into keyword arguments for `verify_ceg_package`.
+
+    Accepts either a file path (`str` or `Path`, read via `load_json_single_read`)
+    or an already-parsed mapping. Raises `CEGPackageSchemaError` on unreadable files,
+    malformed JSON, duplicate keys, non-finite constants, raw JSON floats, or schema
+    violations; semantic invariant failures are left to `verify_ceg_package`.
+    """
+    if isinstance(path_or_dict, (str, Path)):
+        try:
+            raw_obj, _, _ = load_json_single_read(path_or_dict)
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            raise CEGPackageSchemaError(f"Failed to load CEG JSON package {str(path_or_dict)!r}: {exc}") from exc
+    elif isinstance(path_or_dict, Mapping):
+        raw_obj = path_or_dict
+    else:
+        raise CEGPackageSchemaError(
+            f"Expected file path or JSON object mapping, got {type(path_or_dict).__name__}"
+        )
+
+    pkg = _schema_mapping(raw_obj, "package")
+    _reject_json_floats(pkg)
+    _schema_check_keys(pkg, _TOP_LEVEL_PACKAGE_KEYS, "package")
+
+    if "schema_version" in pkg and pkg["schema_version"] is not None:
+        _schema_str(pkg["schema_version"], "package.schema_version")
+    if "description" in pkg and pkg["description"] is not None:
+        _schema_str(pkg["description"], "package.description")
+    corpus_id = _schema_str(pkg.get("corpus_id", "ceg_package"), "package.corpus_id")
+
+    graph_section: Mapping[str, Any]
+    graph_ctx: str
+    if "graph" in pkg:
+        top_graph_keys = sorted(
+            k for k in ("studies", "study_variables", "arm_aliases", "atoms", "raw_mentioned_arms_by_tuple") if k in pkg
+        )
+        if top_graph_keys:
+            raise CEGPackageSchemaError(
+                f"package: specify graph fields either under 'graph' or at top level, not both ({top_graph_keys})"
+            )
+        graph_section = _schema_mapping(pkg["graph"], "package.graph")
+        _schema_check_keys(graph_section, _GRAPH_SECTION_KEYS, "package.graph")
+        graph_ctx = "package.graph"
+    else:
+        graph_section = pkg
+        graph_ctx = "package"
+
+    if "lattice" in pkg and "graph" in pkg and "lattice" in graph_section:
+        raise CEGPackageSchemaError("package: specify 'lattice' either at top level or under 'graph', not both")
+    if "lattice" in pkg:
+        lattice = _parse_lattice_json(pkg["lattice"], "package.lattice")
+    elif "lattice" in graph_section:
+        lattice = _parse_lattice_json(graph_section["lattice"], "package.graph.lattice")
+    else:
+        raise CEGPackageSchemaError("package: missing required key 'lattice'")
+
+    if "studies" not in graph_section:
+        raise CEGPackageSchemaError(f"{graph_ctx}: missing required key 'studies'")
+    if "atoms" not in graph_section:
+        raise CEGPackageSchemaError(f"{graph_ctx}: missing required key 'atoms'")
+
+    raw_studies = _schema_mapping(graph_section["studies"], f"{graph_ctx}.studies")
+    studies: dict[str, ContextSignature] = {}
+    study_variables: dict[str, set[str]] = {}
+    arm_aliases: dict[str, tuple[str, ...]] = {}
+
+    for sid_raw, raw_study in raw_studies.items():
+        sid = _schema_str(sid_raw, f"{graph_ctx}.studies key")
+        s_ctx = f"{graph_ctx}.studies.{sid}"
+        s_map = _schema_mapping(raw_study, s_ctx)
+        if "context" in s_map and isinstance(s_map["context"], Mapping):
+            _schema_check_keys(s_map, _STUDY_OBJECT_KEYS, s_ctx, required=("context",))
+            if "variables" in s_map and "study_variables" in s_map:
+                raise CEGPackageSchemaError(f"{s_ctx}: specify 'variables' or 'study_variables', not both")
+            studies[sid] = _schema_context_signature(s_map["context"], f"{s_ctx}.context")
+            vars_key = "variables" if "variables" in s_map else "study_variables"
+            if vars_key in s_map and s_map[vars_key] is not None:
+                study_variables.setdefault(sid, set()).update(
+                    _schema_str_tuple(s_map[vars_key], f"{s_ctx}.{vars_key}")
+                )
+            else:
+                study_variables.setdefault(sid, set())
+            if "arm_aliases" in s_map and s_map["arm_aliases"] is not None:
+                raw_sa = _schema_mapping(s_map["arm_aliases"], f"{s_ctx}.arm_aliases")
+                for var_id, aliases in raw_sa.items():
+                    arm_aliases[_schema_str(var_id, f"{s_ctx}.arm_aliases key")] = _schema_str_tuple(
+                        aliases, f"{s_ctx}.arm_aliases.{var_id}"
+                    )
+        else:
+            studies[sid] = _schema_context_signature(s_map, s_ctx)
+            study_variables.setdefault(sid, set())
+
+    if "study_variables" in graph_section and graph_section["study_variables"] is not None:
+        raw_sv = _schema_mapping(graph_section["study_variables"], f"{graph_ctx}.study_variables")
+        for sid_raw, var_list in raw_sv.items():
+            sid = _schema_str(sid_raw, f"{graph_ctx}.study_variables key")
+            study_variables.setdefault(sid, set()).update(
+                _schema_str_tuple(var_list, f"{graph_ctx}.study_variables.{sid}")
+            )
+
+    if "arm_aliases" in graph_section and graph_section["arm_aliases"] is not None:
+        raw_aa = _schema_mapping(graph_section["arm_aliases"], f"{graph_ctx}.arm_aliases")
+        for var_id, aliases in raw_aa.items():
+            arm_aliases[_schema_str(var_id, f"{graph_ctx}.arm_aliases key")] = _schema_str_tuple(
+                aliases, f"{graph_ctx}.arm_aliases.{var_id}"
+            )
+
+    raw_mentioned_arms: dict[str, tuple[str, ...]] = {}
+    if "raw_mentioned_arms_by_tuple" in graph_section and graph_section["raw_mentioned_arms_by_tuple"] is not None:
+        raw_rma = _schema_mapping(
+            graph_section["raw_mentioned_arms_by_tuple"], f"{graph_ctx}.raw_mentioned_arms_by_tuple"
+        )
+        for tup, arms in raw_rma.items():
+            raw_mentioned_arms[_schema_str(tup, f"{graph_ctx}.raw_mentioned_arms_by_tuple key")] = _schema_str_tuple(
+                arms, f"{graph_ctx}.raw_mentioned_arms_by_tuple.{tup}"
+            )
+
+    atoms: dict[str, EvidenceAtom] = {}
+    raw_atoms = graph_section["atoms"]
+    if isinstance(raw_atoms, list):
+        for idx, raw_atom in enumerate(raw_atoms):
+            key, atom, default_mentioned = _parse_atom_json(raw_atom, f"{graph_ctx}.atoms[{idx}]")
+            if key in atoms:
+                raise CEGPackageSchemaError(f"{graph_ctx}.atoms[{idx}]: duplicate outcome_tuple {key!r}")
+            atoms[key] = atom
+            if key not in raw_mentioned_arms or (
+                isinstance(raw_atom, Mapping) and "raw_mentioned_arms" in raw_atom and raw_atom["raw_mentioned_arms"] is not None
+            ):
+                raw_mentioned_arms[key] = default_mentioned
+    elif isinstance(raw_atoms, Mapping):
+        for tup_raw, raw_atom in raw_atoms.items():
+            tup_key = _schema_str(tup_raw, f"{graph_ctx}.atoms key")
+            key, atom, default_mentioned = _parse_atom_json(
+                raw_atom, f"{graph_ctx}.atoms.{tup_key}", key_tuple=tup_key
+            )
+            atoms[key] = atom
+            if key not in raw_mentioned_arms or (
+                isinstance(raw_atom, Mapping) and "raw_mentioned_arms" in raw_atom and raw_atom["raw_mentioned_arms"] is not None
+            ):
+                raw_mentioned_arms[key] = default_mentioned
+    else:
+        raise CEGPackageSchemaError(
+            f"{graph_ctx}.atoms: expected JSON array or object, got {type(raw_atoms).__name__}"
+        )
+
+    graph = ContextEvidenceGraph(
+        lattice=lattice,
+        studies=studies,
+        study_variables=study_variables,
+        arm_aliases=arm_aliases,
+        atoms=atoms,
+        raw_mentioned_arms_by_tuple=raw_mentioned_arms,
+    )
+
+    if "patch_events" in pkg and "patches" in pkg:
+        raise CEGPackageSchemaError("package: specify 'patch_events' or 'patches', not both")
+    raw_patches_val = pkg.get("patch_events", pkg.get("patches", []))
+    patch_events = [
+        _parse_patch_event_json(ev, f"package.patch_events[{i}]")
+        for i, ev in enumerate(_schema_list(raw_patches_val, "package.patch_events"))
+    ]
+
+    if "claims" in pkg and "records" in pkg:
+        raise CEGPackageSchemaError("package: specify 'claims' or 'records', not both")
+    raw_claims_val = pkg.get("claims", pkg.get("records", []))
+    records = [
+        _parse_claim_json(rec, f"package.claims[{i}]")
+        for i, rec in enumerate(_schema_list(raw_claims_val, "package.claims"))
+    ]
+
+    has_initial = "initial_corpus" in pkg and pkg["initial_corpus"] is not None
+    has_settled = "settled_corpus" in pkg and pkg["settled_corpus"] is not None
+    if has_initial and not has_settled:
+        raise CEGPackageSchemaError("package: 'initial_corpus' requires 'settled_corpus'")
+    if patch_events and (not has_initial or not has_settled):
+        raise CEGPackageSchemaError("package: non-empty 'patch_events' requires both 'initial_corpus' and 'settled_corpus'")
+
+    if has_settled:
+        settled_corpus = _json_clone(_schema_mapping(pkg["settled_corpus"], "package.settled_corpus"))
+        initial_corpus = (
+            _json_clone(_schema_mapping(pkg["initial_corpus"], "package.initial_corpus"))
+            if has_initial
+            else _json_clone(settled_corpus)
+        )
+    else:
+        try:
+            settled_corpus = settled_corpus_from_graph(graph, corpus_id)
+        except ValueError:
+            # An atom with a malformed outcome_tuple cannot project into a corpus outcome;
+            # leave corpus projection minimal so verify_ceg_package reports the exact I1_* code.
+            settled_corpus = {
+                "corpus_id": corpus_id,
+                "studies": [
+                    {"study_id": sid, "context": dict(graph.studies[sid].axes), "outcomes": []}
+                    for sid in sorted(graph.studies)
+                ],
+            }
+        initial_corpus = _json_clone(settled_corpus)
+
+    section_digests: dict[str, str] | None = None
+    if "section_digests" in pkg and pkg["section_digests"] is not None:
+        raw_sd = _schema_mapping(pkg["section_digests"], "package.section_digests")
+        section_digests = {
+            _schema_str(k, "package.section_digests key"): _schema_str(v, f"package.section_digests.{k}")
+            for k, v in raw_sd.items()
+        }
+
+    record_envelopes: list[dict[str, Any]] | None = None
+    if "record_envelopes" in pkg and pkg["record_envelopes"] is not None:
+        raw_envs = _schema_list(pkg["record_envelopes"], "package.record_envelopes")
+        record_envelopes = [
+            _json_clone(_schema_mapping(env, f"package.record_envelopes[{i}]"))
+            for i, env in enumerate(raw_envs)
+        ]
+
+    check_top_digests = _schema_bool(pkg.get("check_top_digests", True), "package.check_top_digests")
+    pooled_policy_raw = _schema_str(pkg.get("pooled_numeral_policy", "reject"), "package.pooled_numeral_policy")
+    if pooled_policy_raw not in ("reject", "permit"):
+        raise CEGPackageSchemaError(
+            f"package.pooled_numeral_policy: expected 'reject' or 'permit', got {pooled_policy_raw!r}"
+        )
+
+    return {
+        "graph": graph,
+        "initial_corpus": initial_corpus,
+        "settled_corpus": settled_corpus,
+        "patch_events": patch_events,
+        "records": records,
+        "section_digests": section_digests,
+        "record_envelopes": record_envelopes,
+        "check_top_digests": check_top_digests,
+        "pooled_numeral_policy": pooled_policy_raw,
+    }
+
+
+def verify_ceg_package_json(
+    path_or_dict: str | Path | Mapping[str, Any],
+    *,
+    check_top_digests: bool | None = None,
+    pooled_numeral_policy: PooledPolicy | None = None,
+) -> dict[str, Any]:
+    """Load a JSON CEG package, run `verify_ceg_package`, and return a JSON-serializable decision."""
+    pkg = load_ceg_package_from_json(path_or_dict)
+    if check_top_digests is not None:
+        pkg["check_top_digests"] = check_top_digests
+    if pooled_numeral_policy is not None:
+        pkg["pooled_numeral_policy"] = pooled_numeral_policy
+    res = verify_ceg_package(**pkg)
+    claim_decisions = [
+        {
+            "record_id": rep.record_id,
+            "passed_all_invariants": rep.passed_all_invariants,
+            "promotion_decision": rep.promotion_decision,
+            "transfer_classes": dict(sorted(rep.transfer_classes.items())),
+            "unresolved_axes": list(rep.unresolved_axes_union),
+            "violations": list(rep.violations),
+        }
+        for rep in res["record_reports"]
+    ]
+    return {
+        "reference_version": REFERENCE_VERSION,
+        "passed": bool(res["passed"]),
+        "violation_count": len(res["violations"]),
+        "violations": list(res["violations"]),
+        "claim_decisions": claim_decisions,
+        "graph_digest": compute_graph_digest(pkg["graph"]),
+        "studies_verified": res["studies_verified"],
+        "atoms_verified": res["atoms_verified"],
+        "events_verified": res["events_verified"],
+        "records_verified": res["records_verified"],
+        "check_top_digests": res["check_top_digests"],
+        "section_digests_checked": res["section_digests_checked"],
+    }
+
+
+def _build_cli_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="ceg_reference.py",
+        usage=(
+            "ceg_reference.py verify <package.json> [--structure-only] [--pooled-policy {reject,permit}] [--compact]\n"
+            "       ceg_reference.py <package.json> [--structure-only] [--pooled-policy {reject,permit}] [--compact]"
+        ),
+        description=(
+            f"Context-Evidence Graph (CEG) reference verifier (v{REFERENCE_VERSION}). "
+            "Verify a standalone JSON CEG package against invariants I1-I6 and print a structured JSON decision."
+        ),
+        epilog=(
+            "Exit codes:\n"
+            "  0  Package passed all CEG verification invariants.\n"
+            "  1  Package is well-formed JSON but failed one or more CEG invariants.\n"
+            "  2  CLI usage error, unreadable file, malformed JSON, or invalid package schema."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument(
+        "package",
+        metavar="package.json",
+        help="Path to a standalone CEG JSON package (with or without leading 'verify' subcommand).",
+    )
+    parser.add_argument(
+        "--structure-only",
+        action="store_true",
+        help="Run Layer-1 structural verification only (sets check_top_digests=False).",
+    )
+    parser.add_argument(
+        "--pooled-policy",
+        choices=("reject", "permit"),
+        default=None,
+        help="Override pooled-citation numeral policy ('reject' or 'permit').",
+    )
+    parser.add_argument(
+        "--compact",
+        action="store_true",
+        help="Emit compact single-line JSON instead of indented JSON.",
+    )
+    return parser
+
+
+def _cli_main(argv: Sequence[str] | None = None) -> int:
+    args_list = list(sys.argv[1:] if argv is None else argv)
+    # Accept both `ceg_reference.py verify <file.json> ...` and shorthand `ceg_reference.py <file.json> ...`.
+    if args_list and args_list[0] == "verify" and (len(args_list) > 1 or not Path("verify").is_file()):
+        args_list = args_list[1:]
+    parser = _build_cli_parser()
+    try:
+        ns = parser.parse_args(args_list)
+    except SystemExit as exc:
+        return int(exc.code) if isinstance(exc.code, int) else 2
+    try:
+        decision = verify_ceg_package_json(
+            ns.package,
+            check_top_digests=False if ns.structure_only else None,
+            pooled_numeral_policy=ns.pooled_policy,
+        )
+    except CEGPackageSchemaError as exc:
+        print(f"CEG_PACKAGE_SCHEMA_ERROR: {exc}", file=sys.stderr)
+        return 2
+    if ns.compact:
+        print(json.dumps(decision, ensure_ascii=False, separators=(",", ":")))
+    else:
+        print(json.dumps(decision, indent=2, ensure_ascii=False))
+    return 0 if decision["passed"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(_cli_main())
