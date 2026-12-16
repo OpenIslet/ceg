@@ -114,7 +114,8 @@
           "claimed_sample_size": 120
         }
       ],
-      "requests_direct_quantitative_promotion": true
+      "requests_direct_quantitative_promotion": true,
+      "attestation_sha256": "edc55c0bab7f53f625525268263cfa23bca8ccc3e75af1275007e08968c4d656"
     }
   ]
 }

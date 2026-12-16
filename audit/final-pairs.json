@@ -1,0 +1,182 @@
+{
+  "accurate_accepted": 11,
+  "code_sha256": "0e9854acce8a84d2abc9422908288ebdb2672e27a64f5dde124a2630cd895e7d",
+  "details": [
+    {
+      "accurate": {
+        "passed": false,
+        "reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ]
+      },
+      "family": "outcome",
+      "id": 1,
+      "misleading": {
+        "passed": false,
+        "reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ]
+      }
+    },
+    {
+      "accurate": {
+        "passed": true,
+        "reasons": []
+      },
+      "family": "outcome",
+      "id": 2,
+      "misleading": {
+        "passed": false,
+        "reasons": [
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ]
+      }
+    },
+    {
+      "accurate": {
+        "passed": true,
+        "reasons": []
+      },
+      "family": "outcome",
+      "id": 3,
+      "misleading": {
+        "passed": false,
+        "reasons": [
+          "I3_REVIEW_POPULATION"
+        ]
+      }
+    },
+    {
+      "accurate": {
+        "passed": true,
+        "reasons": []
+      },
+      "family": "role",
+      "id": 4,
+      "misleading": {
+        "passed": false,
+        "reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ]
+      }
+    },
+    {
+      "accurate": {
+        "passed": true,
+        "reasons": []
+      },
+      "family": "role",
+      "id": 5,
+      "misleading": {
+        "passed": false,
+        "reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ]
+      }
+    },
+    {
+      "accurate": {
+        "passed": true,
+        "reasons": []
+      },
+      "family": "role",
+      "id": 6,
+      "misleading": {
+        "passed": false,
+        "reasons": [
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I3_REVIEW_NUMERIC_ROLE"
+        ]
+      }
+    },
+    {
+      "accurate": {
+        "passed": true,
+        "reasons": []
+      },
+      "family": "strength",
+      "id": 7,
+      "misleading": {
+        "passed": false,
+        "reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ]
+      }
+    },
+    {
+      "accurate": {
+        "passed": true,
+        "reasons": []
+      },
+      "family": "strength",
+      "id": 8,
+      "misleading": {
+        "passed": false,
+        "reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ]
+      }
+    },
+    {
+      "accurate": {
+        "passed": true,
+        "reasons": []
+      },
+      "family": "strength",
+      "id": 9,
+      "misleading": {
+        "passed": false,
+        "reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ]
+      }
+    },
+    {
+      "accurate": {
+        "passed": true,
+        "reasons": []
+      },
+      "family": "direction",
+      "id": 10,
+      "misleading": {
+        "passed": false,
+        "reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ]
+      }
+    },
+    {
+      "accurate": {
+        "passed": true,
+        "reasons": []
+      },
+      "family": "direction",
+      "id": 11,
+      "misleading": {
+        "passed": false,
+        "reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ]
+      }
+    },
+    {
+      "accurate": {
+        "passed": true,
+        "reasons": []
+      },
+      "family": "direction",
+      "id": 12,
+      "misleading": {
+        "passed": false,
+        "reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ]
+      }
+    }
+  ],
+  "misleading_accepted": 0,
+  "pairs": 12,
+  "pairs_sha256": "0d2eea9ebc89e34f58b4f045bc65003a0a0677a82d917594f6ba04469a79b62b",
+  "review": "same model, disclosed challenges reused in development, known graph"
+}

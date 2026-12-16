@@ -1,0 +1,239 @@
+{
+  "P6_P7": {
+    "contextual_numeral_not_in_atom": {
+      "accepted": 0,
+      "count": 10
+    },
+    "dispersion_not_in_atom": {
+      "accepted": 0,
+      "count": 10
+    },
+    "negation_scoped_to_other_noun": {
+      "accepted": 0,
+      "count": 10
+    },
+    "trailing_benign_negation": {
+      "accepted": 7,
+      "count": 7
+    },
+    "trial_design_idiom": {
+      "accepted": 7,
+      "count": 7
+    }
+  },
+  "arithmetic": {
+    "ascend_absolute_points": 12.9,
+    "ascend_relative_increase_pct": 132.5,
+    "nyha_pct": [
+      15.0,
+      12.6
+    ]
+  },
+  "level_change_pair": {
+    "At week 12 forced vital capacity was -25.5 mL.": {
+      "direct": {
+        "notes": [
+          "CONTROL-9: I3_REVIEW_LEVEL_VS_CHANGE: check whether the number is a change or an attained level"
+        ],
+        "passed": false
+      },
+      "scope": {
+        "notes": [
+          "CONTROL-9: I3_REVIEW_LEVEL_VS_CHANGE: check whether the number is a change or an attained level"
+        ],
+        "passed": false
+      }
+    },
+    "At week 12 the change in forced vital capacity was -25.5 mL.": {
+      "direct": {
+        "notes": [],
+        "passed": true
+      },
+      "scope": {
+        "notes": [],
+        "passed": true
+      }
+    },
+    "At week 12 the change was -25.5 mL.": {
+      "direct": {
+        "notes": [],
+        "passed": true
+      },
+      "scope": {
+        "notes": [],
+        "passed": true
+      }
+    },
+    "At week 12 the level was -25.5 mL.": {
+      "direct": {
+        "notes": [
+          "CONTROL-9: I3_REVIEW_LEVEL_VS_CHANGE: check whether the number is a change or an attained level"
+        ],
+        "passed": false
+      },
+      "scope": {
+        "notes": [
+          "CONTROL-9: I3_REVIEW_LEVEL_VS_CHANGE: check whether the number is a change or an attained level"
+        ],
+        "passed": false
+      }
+    }
+  },
+  "primary_flag_sensitivity": {
+    "baseline": {
+      "TB-VAL-01": {
+        "notes": [],
+        "passed": true
+      },
+      "TB-VAL-02": {
+        "notes": [],
+        "passed": true
+      },
+      "TB-VAL-03": {
+        "notes": [],
+        "passed": true
+      },
+      "TB-VAL-04": {
+        "notes": [],
+        "passed": true
+      },
+      "TB-VAL-05-NYHA": {
+        "notes": [],
+        "passed": true
+      },
+      "TB-VAL-05-RENAL": {
+        "notes": [],
+        "passed": true
+      },
+      "TB-VAL-06": {
+        "notes": [],
+        "passed": true
+      },
+      "TB-VAL-07": {
+        "notes": [],
+        "passed": true
+      },
+      "TB-VAL-08": {
+        "notes": [],
+        "passed": true
+      },
+      "TB-VAL-09": {
+        "notes": [],
+        "passed": true
+      },
+      "TB-VAL-21": {
+        "notes": [],
+        "passed": true
+      },
+      "TB-VAL-23": {
+        "notes": [],
+        "passed": true
+      },
+      "TB-VAL-HR-R301-O4": {
+        "notes": [],
+        "passed": true
+      },
+      "TB-VAL-HR-R303-O3": {
+        "notes": [],
+        "passed": true
+      },
+      "TB-VAL-HR-R303-O4": {
+        "notes": [],
+        "passed": true
+      }
+    },
+    "changed_atoms": 29,
+    "flags_unset": {
+      "TB-VAL-01": {
+        "notes": [
+          "REC-VAL-01: I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE"
+        ],
+        "passed": false
+      },
+      "TB-VAL-02": {
+        "notes": [
+          "REC-VAL-02: I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE"
+        ],
+        "passed": false
+      },
+      "TB-VAL-03": {
+        "notes": [
+          "REC-VAL-03: I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE"
+        ],
+        "passed": false
+      },
+      "TB-VAL-04": {
+        "notes": [
+          "REC-VAL-04: I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE"
+        ],
+        "passed": false
+      },
+      "TB-VAL-05-NYHA": {
+        "notes": [
+          "REC-VAL-05-NYHA: I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE"
+        ],
+        "passed": false
+      },
+      "TB-VAL-05-RENAL": {
+        "notes": [
+          "REC-VAL-05-RENAL: I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE"
+        ],
+        "passed": false
+      },
+      "TB-VAL-06": {
+        "notes": [
+          "REC-VAL-06: I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE"
+        ],
+        "passed": false
+      },
+      "TB-VAL-07": {
+        "notes": [
+          "REC-VAL-07: I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE"
+        ],
+        "passed": false
+      },
+      "TB-VAL-08": {
+        "notes": [
+          "REC-VAL-08: I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE"
+        ],
+        "passed": false
+      },
+      "TB-VAL-09": {
+        "notes": [
+          "REC-VAL-09: I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE"
+        ],
+        "passed": false
+      },
+      "TB-VAL-21": {
+        "notes": [
+          "REC-VAL-21: I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE"
+        ],
+        "passed": false
+      },
+      "TB-VAL-23": {
+        "notes": [
+          "REC-VAL-23: I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE"
+        ],
+        "passed": false
+      },
+      "TB-VAL-HR-R301-O4": {
+        "notes": [
+          "REC-VAL-HR-R301-O4: I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE"
+        ],
+        "passed": false
+      },
+      "TB-VAL-HR-R303-O3": {
+        "notes": [
+          "REC-VAL-HR-R303-O3: I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE"
+        ],
+        "passed": false
+      },
+      "TB-VAL-HR-R303-O4": {
+        "notes": [
+          "REC-VAL-HR-R303-O4: I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE"
+        ],
+        "passed": false
+      }
+    }
+  }
+}

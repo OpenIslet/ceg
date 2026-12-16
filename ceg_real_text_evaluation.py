@@ -21,8 +21,8 @@ Two complementary tracks are executed:
     intervals or SDs, derived differences/hazard ratios, raw numerator counts,
     publisher thin spaces, or multi-outcome pooling) when anchored to its true
     outcome tuple(s).
-  - Track B (Grounded Synthesis & Realistic Defect Perturbations, n = 84; 24
-    valid synthesis controls and 60 adversarial synthesis defects across 6
+  - Track B (Grounded Synthesis & Realistic Defect Perturbations, n = 92; 28
+    valid synthesis controls and 64 adversarial synthesis defects across 6
     clinical/translational failure families D1-D6): measures verifier precision
     and recall when CEG is used as intended as a synthesis-output contract.
 """
@@ -66,7 +66,7 @@ from ceg_reference import (
     verify_prose_sentence,
 )
 
-REAL_TEXT_EVAL_VERSION = "3.3"
+REAL_TEXT_EVAL_VERSION = "3.9"
 ASCII_NUM_RE = re.compile(r"(?<![A-Za-z0-9.])[-+]?\d+(?:\.\d+)?")
 MASK_ID_RE = IDENTIFIER_MASK_RE
 
@@ -169,44 +169,42 @@ def build_clinical_translational_lattice() -> ContextLatticeSpec:
         name="population_stratum",
         dominates={
             "preclinical_model": frozenset({"preclinical_model"}),
-            "antifibrotic_naive_subgroup": frozenset({"antifibrotic_naive_subgroup"}),
+            "treated_fvc": frozenset({"treated_fvc"}),
+            "safety_active_only": frozenset({"safety_active_only"}),
+            "paired_nyha_visits": frozenset({"paired_nyha_visits"}),
+            "no_background_antifibrotic_at_baseline": frozenset({"no_background_antifibrotic_at_baseline"}),
             "background_antifibrotic_subgroup": frozenset({"background_antifibrotic_subgroup"}),
             "cns_metastases_subgroup": frozenset({"cns_metastases_subgroup"}),
-            "stage_ii_iiia_subgroup": frozenset({"stage_ii_iiia_subgroup"}),
+            "stage_ii_iiia_primary_efficacy_fas": frozenset({"stage_ii_iiia_primary_efficacy_fas"}),
             "safety_as_treated": frozenset({"safety_as_treated"}),
             "overall_itt": frozenset({"overall_itt"}),
+            "paragon_hf_analysis_set": frozenset({"paragon_hf_analysis_set"}),
+            "paradigm_hf_efficacy_set": frozenset({"paradigm_hf_efficacy_set"}),
             "any_population": frozenset(
                 {
                     "any_population",
                     "overall_itt",
+                    "paragon_hf_analysis_set",
+                    "paradigm_hf_efficacy_set",
                     "safety_as_treated",
-                    "antifibrotic_naive_subgroup",
+                    "treated_fvc",
+                    "safety_active_only",
+                    "paired_nyha_visits",
+                    "no_background_antifibrotic_at_baseline",
                     "background_antifibrotic_subgroup",
                     "cns_metastases_subgroup",
-                    "stage_ii_iiia_subgroup",
+                    "stage_ii_iiia_primary_efficacy_fas",
                     "preclinical_model",
                 }
             ),
         },
     )
-    horizon_axis = ContextAxisPoset(
-        name="followup_horizon",
-        dominates={
-            "acute_assay": frozenset({"acute_assay"}),
-            "short_term_4_to_12w": frozenset({"short_term_4_to_12w", "acute_assay"}),
-            "chronic_6m_plus": frozenset({"chronic_6m_plus", "short_term_4_to_12w", "acute_assay"}),
-        },
-    )
-    readout_axis = ContextAxisPoset(
-        name="readout_level",
-        dominates={
-            "molecular_potency": frozenset({"molecular_potency"}),
-            "organ_remodeling_surrogate": frozenset({"organ_remodeling_surrogate", "molecular_potency"}),
-            "clinical_efficacy_or_safety": frozenset(
-                {"clinical_efficacy_or_safety", "organ_remodeling_surrogate", "molecular_potency"}
-            ),
-        },
-    )
+    # Longer follow-up cannot supply the value at a different landmark.
+    # Clinical outcomes and laboratory readouts are separate estimands.
+    def categorical(name, values):
+        return ContextAxisPoset(name=name, dominates={v:frozenset({v}) for v in values})
+    horizon_axis = categorical("followup_horizon", ("acute_assay","short_term_4_to_12w","chronic_6m_plus"))
+    readout_axis = categorical("readout_level", ("molecular_potency","organ_remodeling_surrogate","clinical_efficacy_or_safety"))
     return ContextLatticeSpec(
         axis_posets={
             "evidence_tier": model_axis,
@@ -310,6 +308,36 @@ STUDY_METADATA: dict[str, dict[str, str]] = {
 }
 
 
+# Each relation points from a descriptive atom to a separate analysis.
+# These accompanying analyses are metadata only and never enter a grounding pool.
+TIME_TO_EVENT_RESULTS = {
+    # atom, endpoint, hazard ratio, 95% CI, P relation, P value, source sentence
+    "R201:O1": ("primary composite", "0.80", "0.73", "0.87", "<", "0.001", "TA-R201-1"),
+    "R201:O2": ("all-cause death", "0.84", "0.76", "0.93", "<", "0.001", "TA-R201-2"),
+    "R201:O3": ("cardiovascular death", "0.80", "0.71", "0.89", "<", "0.001", "TA-R201-2"),
+    "R203:O1": ("primary composite", "0.90", "0.82", "0.98", "=", "0.02", "TA-R203-1"),
+    "R301:O1": ("progression or death", "0.50", "0.37", "0.68", "<", "0.001", "TA-R301-1"),
+    "R302:O1": ("progression or death", "0.30", "0.23", "0.41", "<", "0.001", "TA-R302-1"),
+}
+
+
+def accompanying_analyses(cases: Sequence[VerbatimSentenceCase]) -> dict[str, dict[str, Any]]:
+    indexed = {c.sentence_id: c for c in cases}
+    result = {}
+    for key, (event, hr, lo, hi, op, p, sid) in TIME_TO_EVENT_RESULTS.items():
+        sent = indexed[sid]
+        txt = re.sub(r"\s+", "", sent.verbatim_sentence)
+        if key not in sent.true_tuples or not re.search(
+            re.escape(hr) + r";95%(?:confidenceinterval\[CI\]|CI)," +
+            re.escape(lo+"to"+hi+";P"+op+p), txt
+        ):
+            raise RuntimeError(f"Missing source association between {sid} and {key}")
+        result[key] = dict(target=event, measure="hazard_ratio", estimate=hr, ci95=[lo, hi],
+                           p_relation=op, p_value=p, named_test=None, pmid=sent.pmid,
+                           sentence=sid, eligible_for_descriptive_grounding=False)
+    return result
+
+
 def _ctx(
     tier: str,
     indication: str,
@@ -373,8 +401,8 @@ def build_real_text_corpus() -> tuple[
         "R102": _ctx("phase3_rct", "ipf", "overall_itt", "chronic_6m_plus", "clinical_efficacy_or_safety", "pirfenidone"),
         "R103": _ctx("phase2_rct", "ipf", "overall_itt", "short_term_4_to_12w", "clinical_efficacy_or_safety", "bi_1015550"),
         "R104": _ctx("primary_human_cells", "ipf", "preclinical_model", "acute_assay", "molecular_potency", "pirfenidone"),
-        "R201": _ctx("phase3_rct", "hfref", "overall_itt", "chronic_6m_plus", "clinical_efficacy_or_safety", "sacubitril_valsartan"),
-        "R202": _ctx("phase3_rct", "hfpef", "overall_itt", "chronic_6m_plus", "clinical_efficacy_or_safety", "sacubitril_valsartan"),
+        "R201": _ctx("phase3_rct", "hfref", "paradigm_hf_efficacy_set", "chronic_6m_plus", "clinical_efficacy_or_safety", "sacubitril_valsartan"),
+        "R202": _ctx("phase3_rct", "hfpef", "paragon_hf_analysis_set", "chronic_6m_plus", "clinical_efficacy_or_safety", "sacubitril_valsartan"),
         "R203": _ctx("phase3_rct", "hfref", "overall_itt", "chronic_6m_plus", "clinical_efficacy_or_safety", "vericiguat"),
         "R204": _ctx("in_vivo_rodent", "hfref", "preclinical_model", "short_term_4_to_12w", "organ_remodeling_surrogate", "sacubitril_valsartan"),
         "R301": _ctx("phase3_rct", "nsclc_pd_l1_high_1l", "overall_itt", "chronic_6m_plus", "clinical_efficacy_or_safety", "pembrolizumab"),
@@ -423,13 +451,16 @@ def build_real_text_corpus() -> tuple[
         "VAR:R304:Osimertinib_InVitro": ("osimertinib",),
     }
 
-    c_r103_naive = _ctx("phase2_rct", "ipf", "antifibrotic_naive_subgroup", "short_term_4_to_12w", "clinical_efficacy_or_safety", "bi_1015550")
+    def stratum(study: str, name: str) -> ContextSignature:
+        return ContextSignature({**studies[study].axes, "population_stratum": name})
+
+    c_r103_no_background = _ctx("phase2_rct", "ipf", "no_background_antifibrotic_at_baseline", "short_term_4_to_12w", "clinical_efficacy_or_safety", "bi_1015550")
     c_r103_bg = _ctx("phase2_rct", "ipf", "background_antifibrotic_subgroup", "short_term_4_to_12w", "clinical_efficacy_or_safety", "bi_1015550")
     c_r203_safety = _ctx("phase3_rct", "hfref", "safety_as_treated", "chronic_6m_plus", "clinical_efficacy_or_safety", "vericiguat")
     c_r301_safety = _ctx("phase3_rct", "nsclc_pd_l1_high_1l", "safety_as_treated", "chronic_6m_plus", "clinical_efficacy_or_safety", "pembrolizumab")
     c_r302_cns = _ctx("phase3_rct", "nsclc_egfr_t790m_2l", "cns_metastases_subgroup", "chronic_6m_plus", "clinical_efficacy_or_safety", "osimertinib")
     c_r302_safety = _ctx("phase3_rct", "nsclc_egfr_t790m_2l", "safety_as_treated", "chronic_6m_plus", "clinical_efficacy_or_safety", "osimertinib")
-    c_r303_st2 = _ctx("phase3_rct", "nsclc_egfr_adjuvant", "stage_ii_iiia_subgroup", "chronic_6m_plus", "clinical_efficacy_or_safety", "osimertinib")
+    c_r303_st2 = _ctx("phase3_rct", "nsclc_egfr_adjuvant", "stage_ii_iiia_primary_efficacy_fas", "chronic_6m_plus", "clinical_efficacy_or_safety", "osimertinib")
 
     atoms_list: list[EvidenceAtom] = [
         # --- R101: INPULSIS-1 & INPULSIS-2 (PMID:24836310) ---
@@ -438,7 +469,7 @@ def build_real_text_corpus() -> tuple[
             outcome_tuple="R101:O1",
             study_id="R101",
             endpoint="INPULSIS-1 adjusted annual rate of FVC change",
-            context=studies["R101"],
+            context=stratum("R101", "treated_fvc"),
             contrast=MultiArmContrast(("VAR:R101:Nintedanib_150mg_BID",), ("VAR:R101:Placebo",), "pairwise"),
             focal_quantity=QuantitySpec("point_level", "=", "-114.7", unit="mL/year", unit_dimension="flow_decline"),
             comparator_quantity=QuantitySpec("point_level", "=", "-239.9", unit="mL/year", unit_dimension="flow_decline"),
@@ -446,14 +477,14 @@ def build_real_text_corpus() -> tuple[
             sample_size=513,
             p_value_or_interval="P<0.001",
             polarity="favorable",
-            provenance=ProvenancePin("PMID:24836310", "Abstract Results; sample size 513 (309 + 204 treated): ClinicalTrials.gov NCT01335464", "-114.7 ml with nintedanib versus -239.9 ml with placebo", False, True),
+            provenance=ProvenancePin("PMID:24836310", "Abstract Results; sample size 513 (309 + 204 treated): ClinicalTrials.gov NCT01335464 annual FVC slope, treated set (posted 2016-07-25)", "-114.7 ml with nintedanib versus -239.9 ml with placebo", False, True),
         ),
         EvidenceAtom(
             atom_id="ATOM:R101:O2",
             outcome_tuple="R101:O2",
             study_id="R101",
             endpoint="INPULSIS-2 adjusted annual rate of FVC change",
-            context=studies["R101"],
+            context=stratum("R101", "treated_fvc"),
             contrast=MultiArmContrast(("VAR:R101:Nintedanib_150mg_BID",), ("VAR:R101:Placebo",), "pairwise"),
             focal_quantity=QuantitySpec("point_level", "=", "-113.6", unit="mL/year", unit_dimension="flow_decline"),
             comparator_quantity=QuantitySpec("point_level", "=", "-207.3", unit="mL/year", unit_dimension="flow_decline"),
@@ -461,14 +492,14 @@ def build_real_text_corpus() -> tuple[
             sample_size=548,
             p_value_or_interval="P<0.001",
             polarity="favorable",
-            provenance=ProvenancePin("PMID:24836310", "Abstract Results; sample size 548 (329 + 219 treated): ClinicalTrials.gov NCT01335477", "-113.6 ml with nintedanib versus -207.3 ml with placebo", False, True),
+            provenance=ProvenancePin("PMID:24836310", "Abstract Results; sample size 548 (329 + 219 treated): ClinicalTrials.gov NCT01335477 annual FVC slope, treated set (posted 2016-07-25)", "-113.6 ml with nintedanib versus -207.3 ml with placebo", False, True),
         ),
         EvidenceAtom(
             atom_id="ATOM:R101:O3",
             outcome_tuple="R101:O3",
             study_id="R101",
             endpoint="INPULSIS-1 diarrhea adverse event rate",
-            context=studies["R101"],
+            context=stratum("R101", "safety_as_treated"),
             contrast=MultiArmContrast(("VAR:R101:Nintedanib_150mg_BID",), ("VAR:R101:Placebo",), "pairwise"),
             focal_quantity=QuantitySpec("point_level", "=", "61.5", unit="%", unit_dimension="proportion"),
             comparator_quantity=QuantitySpec("point_level", "=", "18.6", unit="%", unit_dimension="proportion"),
@@ -476,14 +507,14 @@ def build_real_text_corpus() -> tuple[
             sample_size=513,
             p_value_or_interval=None,
             polarity="unfavorable",
-            provenance=ProvenancePin("PMID:24836310", "Abstract Results; sample size 513 (309 + 204 treated): ClinicalTrials.gov NCT01335464", "rates of 61.5% and 18.6% in the nintedanib and placebo groups", False, True),
+            provenance=ProvenancePin("PMID:24836310", "Abstract Results; sample size 513 (309 + 204 treated): ClinicalTrials.gov NCT01335464 adverse events, at risk (posted 2016-07-25)", "rates of 61.5% and 18.6% in the nintedanib and placebo groups", False, True),
         ),
         EvidenceAtom(
             atom_id="ATOM:R101:O4",
             outcome_tuple="R101:O4",
             study_id="R101",
             endpoint="Diarrhea-associated medication discontinuation rate",
-            context=studies["R101"],
+            context=stratum("R101", "safety_active_only"),
             contrast=MultiArmContrast(("VAR:R101:Nintedanib_150mg_BID",), (), "single_arm"),
             focal_quantity=QuantitySpec("censored_observation", "<", "5", unit="%", unit_dimension="proportion"),
             comparator_quantity=None,
@@ -491,21 +522,21 @@ def build_real_text_corpus() -> tuple[
             sample_size=638,
             p_value_or_interval=None,
             polarity="neutral_or_mixed",
-            provenance=ProvenancePin("PMID:24836310", "Abstract Conclusions; sample size 638 (309 + 329 nintedanib-treated): ClinicalTrials.gov NCT01335464 and NCT01335477", "led to discontinuation of the study medication in less than 5% of patients", False, True),
+            provenance=ProvenancePin("PMID:24836310", "Abstract Conclusions; sample size 638 (309 + 329 nintedanib-treated): ClinicalTrials.gov NCT01335464 and NCT01335477 adverse events, pooled active arm confirmed in PMC4581488 Table 3", "led to discontinuation of the study medication in less than 5% of patients", False, True),
         ),
         # --- R102: ASCEND (PMID:24836312) ---
         EvidenceAtom(
             atom_id="ATOM:R102:O1",
             outcome_tuple="R102:O1",
             study_id="R102",
-            endpoint="52-week >=10 percentage-point FVC decline or death relative reduction",
+            endpoint="52-week relative reduction in the proportion with at least 10 percentage points of decline in percent-predicted FVC or death",
             context=studies["R102"],
             contrast=MultiArmContrast(("VAR:R102:Pirfenidone_2403mg",), ("VAR:R102:Placebo",), "pairwise"),
             focal_quantity=QuantitySpec("relative_change", "=", "47.9", unit="%", change_direction="decrease"),
             comparator_quantity=None,
-            statistic_kind="proportion",
+            statistic_kind="relative_proportion_change",
             sample_size=555,
-            p_value_or_interval="P<0.001",
+            p_value_or_interval=None,
             polarity="favorable",
             provenance=ProvenancePin("PMID:24836312", "Abstract Results; sample size 555: Abstract Methods", "relative reduction of 47.9% in the proportion of patients", False, True),
         ),
@@ -513,14 +544,14 @@ def build_real_text_corpus() -> tuple[
             atom_id="ATOM:R102:O2",
             outcome_tuple="R102:O2",
             study_id="R102",
-            endpoint="52-week zero-FVC-decline patient proportion relative increase",
+            endpoint="52-week relative increase in the proportion with no decline in percent-predicted FVC",
             context=studies["R102"],
             contrast=MultiArmContrast(("VAR:R102:Pirfenidone_2403mg",), ("VAR:R102:Placebo",), "pairwise"),
             focal_quantity=QuantitySpec("relative_change", "=", "132.5", unit="%", change_direction="increase"),
             comparator_quantity=None,
-            statistic_kind="proportion",
+            statistic_kind="relative_proportion_change",
             sample_size=555,
-            p_value_or_interval="P<0.001",
+            p_value_or_interval=None,
             polarity="favorable",
             provenance=ProvenancePin("PMID:24836312", "Abstract Results; sample size 555: Abstract Methods", "relative increase of 132.5% in the proportion of patients with no decline in FVC", False, True),
         ),
@@ -530,15 +561,15 @@ def build_real_text_corpus() -> tuple[
             outcome_tuple="R103:O1",
             study_id="R103",
             endpoint="12-week median FVC change without background antifibrotics",
-            context=c_r103_naive,
+            context=c_r103_no_background,
             contrast=MultiArmContrast(("VAR:R103:BI1015550_18mg_BID",), ("VAR:R103:Placebo",), "pairwise"),
             focal_quantity=QuantitySpec("point_level", "=", "5.7", unit="mL", unit_dimension="volume"),
             comparator_quantity=QuantitySpec("point_level", "=", "-81.7", unit="mL", unit_dimension="volume"),
             statistic_kind="median",
-            sample_size=73,
+            sample_size=72,
             p_value_or_interval="posterior_prob=0.998",
             polarity="favorable",
-            provenance=ProvenancePin("PMID:35569036", "Abstract Results; sample size 73 (48 + 25, no background antifibrotic): ClinicalTrials.gov NCT04419506", "the median change in the FVC was 5.7 ml (95% credible interval, -39.1 to 50.5) in the BI 1015550 group and -81.7 ml (95% credible interval, -133.5 to -44.8) in the placebo group", False, True),
+            provenance=ProvenancePin("PMID:35569036", "Abstract Results; trial allocation 73 (48 + 25, no background antifibrotic): ClinicalTrials.gov NCT04419506 participant flow (2022-11-01). Registry FVC analysis set 72 uses different estimates. Posterior FVC change population n=72 per publisher Fig. 1 and Fig. 2B. Distinguish treatment allocation and analyzed participants", "the median change in the FVC was 5.7 ml (95% credible interval, -39.1 to 50.5) in the BI 1015550 group and -81.7 ml (95% credible interval, -133.5 to -44.8) in the placebo group", False, True),
         ),
         EvidenceAtom(
             atom_id="ATOM:R103:O2",
@@ -550,10 +581,10 @@ def build_real_text_corpus() -> tuple[
             focal_quantity=QuantitySpec("point_level", "=", "2.7", unit="mL", unit_dimension="volume"),
             comparator_quantity=QuantitySpec("point_level", "=", "-59.2", unit="mL", unit_dimension="volume"),
             statistic_kind="median",
-            sample_size=74,
+            sample_size=73,
             p_value_or_interval="posterior_prob=0.986",
             polarity="favorable",
-            provenance=ProvenancePin("PMID:35569036", "Abstract Results; sample size 74 (49 + 25, background antifibrotic): ClinicalTrials.gov NCT04419506", "the median change in the FVC was 2.7 ml (95% credible interval, -32.8 to 38.2) in the BI 1015550 group and -59.2 ml (95% credible interval, -111.8 to -17.9) in the placebo group", False, True),
+            provenance=ProvenancePin("PMID:35569036", "Abstract Results; trial allocation 74 (49 + 25, background antifibrotic): ClinicalTrials.gov NCT04419506 participant flow (2022-11-01). Registry FVC analysis set 73 uses different estimates. Posterior FVC change population n=73 per publisher Fig. 1 and Fig. 2B. Distinguish treatment allocation and analyzed participants", "the median change in the FVC was 2.7 ml (95% credible interval, -32.8 to 38.2) in the BI 1015550 group and -59.2 ml (95% credible interval, -111.8 to -17.9) in the placebo group", False, True),
         ),
         # --- R104: Preclinical Pirfenidone MRTF (PMID:36585256) ---
         EvidenceAtom(
@@ -565,7 +596,7 @@ def build_real_text_corpus() -> tuple[
             contrast=MultiArmContrast(("VAR:R104:Pirfenidone_InVitro",), (), "single_arm"),
             focal_quantity=QuantitySpec("interval_bound", None, lower="50", upper="150", unit="uM", unit_dimension="molarity"),
             comparator_quantity=None,
-            statistic_kind="mean",
+            statistic_kind="observed_range",
             sample_size=None,
             p_value_or_interval=None,
             polarity="favorable",
@@ -575,12 +606,12 @@ def build_real_text_corpus() -> tuple[
             atom_id="ATOM:R104:O2",
             outcome_tuple="R104:O2",
             study_id="R104",
-            endpoint="MRTF maximal fibroblast inhibition",
+            endpoint="Maximal inhibition of MRTF activation in primary human lung fibroblasts",
             context=studies["R104"],
             contrast=MultiArmContrast(("VAR:R104:Pirfenidone_InVitro",), (), "single_arm"),
             focal_quantity=QuantitySpec("censored_observation", ">", "90", unit="%", unit_dimension="proportion"),
             comparator_quantity=None,
-            statistic_kind="proportion",
+            statistic_kind="percent_inhibition",
             sample_size=None,
             p_value_or_interval=None,
             polarity="favorable",
@@ -598,7 +629,7 @@ def build_real_text_corpus() -> tuple[
             comparator_quantity=QuantitySpec("point_level", "=", "26.5", unit="%", unit_dimension="proportion"),
             statistic_kind="proportion",
             sample_size=8399,
-            p_value_or_interval="P<0.001",
+            p_value_or_interval=None,
             polarity="favorable",
             provenance=ProvenancePin("PMID:25176015", "Abstract Results; sample size 8399 (4187 + 4212, full analysis set): ClinicalTrials.gov NCT01035255", "914 patients (21.8%) in the LCZ696 group and 1117 patients (26.5%) in the enalapril group", False, True),
         ),
@@ -613,7 +644,7 @@ def build_real_text_corpus() -> tuple[
             comparator_quantity=QuantitySpec("point_level", "=", "19.8", unit="%", unit_dimension="proportion"),
             statistic_kind="proportion",
             sample_size=8399,
-            p_value_or_interval="P<0.001",
+            p_value_or_interval=None,
             polarity="favorable",
             provenance=ProvenancePin("PMID:25176015", "Abstract Results; sample size 8399 (4187 + 4212, full analysis set): ClinicalTrials.gov NCT01035255", "711 patients (17.0%) receiving LCZ696 and 835 patients (19.8%) receiving enalapril died", False, True),
         ),
@@ -628,7 +659,7 @@ def build_real_text_corpus() -> tuple[
             comparator_quantity=QuantitySpec("point_level", "=", "16.5", unit="%", unit_dimension="proportion"),
             statistic_kind="proportion",
             sample_size=8399,
-            p_value_or_interval="P<0.001",
+            p_value_or_interval=None,
             polarity="favorable",
             provenance=ProvenancePin("PMID:25176015", "Abstract Results; sample size 8399 (4187 + 4212, full analysis set): ClinicalTrials.gov NCT01035255", "558 (13.3%) and 693 (16.5%), respectively, died from cardiovascular causes", False, True),
         ),
@@ -653,7 +684,7 @@ def build_real_text_corpus() -> tuple[
             outcome_tuple="R202:O2",
             study_id="R202",
             endpoint="8-month NYHA class improvement rate",
-            context=studies["R202"],
+            context=stratum("R202", "paired_nyha_visits"),
             contrast=MultiArmContrast(("VAR:R202:Sacubitril_Valsartan",), ("VAR:R202:Valsartan",), "pairwise"),
             focal_quantity=QuantitySpec("point_level", "=", "15.0", unit="%", unit_dimension="proportion"),
             comparator_quantity=QuantitySpec("point_level", "=", "12.6", unit="%", unit_dimension="proportion"),
@@ -661,7 +692,7 @@ def build_real_text_corpus() -> tuple[
             sample_size=4618,
             p_value_or_interval=None,
             polarity="favorable",
-            provenance=ProvenancePin("PMID:31475794", "Abstract Results; sample size 4618 (2316 + 2302 assessed for NYHA class at 8 months): ClinicalTrials.gov NCT01920711", "NYHA class improved in 15.0% of the patients in the sacubitril-valsartan group and in 12.6% of those in the valsartan group", False, True),
+            provenance=ProvenancePin("PMID:31475794", "Abstract Results; sample size 4618 (2316 + 2302 assessed for NYHA class at 8 months): ClinicalTrials.gov NCT01920711 NYHA improvement class denominators (2020-09-29)", "NYHA class improved in 15.0% of the patients in the sacubitril-valsartan group and in 12.6% of those in the valsartan group", False, True),
         ),
         EvidenceAtom(
             atom_id="ATOM:R202:O3",
@@ -690,7 +721,7 @@ def build_real_text_corpus() -> tuple[
             comparator_quantity=QuantitySpec("point_level", "=", "38.5", unit="%", unit_dimension="proportion"),
             statistic_kind="proportion",
             sample_size=5050,
-            p_value_or_interval="P=0.02",
+            p_value_or_interval=None,
             polarity="favorable",
             provenance=ProvenancePin("PMID:32222134", "Abstract Results; sample size 5050: Abstract Methods", "897 of 2526 patients (35.5%) in the vericiguat group and in 972 of 2524 patients (38.5%) in the placebo group", False, True),
         ),
@@ -767,7 +798,7 @@ def build_real_text_corpus() -> tuple[
             comparator_quantity=QuantitySpec("point_level", "=", "6.0", unit="months", unit_dimension="duration"),
             statistic_kind="median",
             sample_size=305,
-            p_value_or_interval="P<0.001",
+            p_value_or_interval=None,
             polarity="favorable",
             provenance=ProvenancePin("PMID:27718847", "Abstract Results; sample size 305: Abstract Methods", "Median progression-free survival was 10.3 months (95% confidence interval [CI], 6.7 to not reached) in the pembrolizumab group versus 6.0 months (95% CI, 4.2 to 6.2) in the chemotherapy group", False, True),
         ),
@@ -828,7 +859,7 @@ def build_real_text_corpus() -> tuple[
             comparator_quantity=QuantitySpec("point_level", "=", "4.4", unit="months", unit_dimension="duration"),
             statistic_kind="median",
             sample_size=419,
-            p_value_or_interval="P<0.001",
+            p_value_or_interval=None,
             polarity="favorable",
             provenance=ProvenancePin("PMID:27959700", "Abstract Results; sample size 419: Abstract Methods", "10.1 months vs. 4.4 months", False, True),
         ),
@@ -891,7 +922,7 @@ def build_real_text_corpus() -> tuple[
             sample_size=470,
             p_value_or_interval=None,
             polarity="favorable",
-            provenance=ProvenancePin("PMID:32955177", "Abstract Results; sample size 470 (233 + 237, stage II to IIIA): ClinicalTrials.gov NCT02511106", "90% of the patients with stage II to IIIA disease in the osimertinib group (95% confidence interval [CI], 84 to 93) and 44% of those in the placebo group (95% CI, 37 to 51)", False, True),
+            provenance=ProvenancePin("PMID:32955177", "Abstract Results; sample size 470 (233 + 237, stage II to IIIA): ClinicalTrials.gov NCT02511106 DFS FAS (2026-09-11), denominator only. Estimates from the 2020 abstract", "90% of the patients with stage II to IIIA disease in the osimertinib group (95% confidence interval [CI], 84 to 93) and 44% of those in the placebo group (95% CI, 37 to 51)", False, True),
         ),
         EvidenceAtom(
             atom_id="ATOM:R303:O2",
@@ -906,7 +937,7 @@ def build_real_text_corpus() -> tuple[
             sample_size=682,
             p_value_or_interval=None,
             polarity="favorable",
-            provenance=ProvenancePin("PMID:32955177", "Abstract Results; sample size 682: Abstract Results", "In the overall population, 89% of the patients in the osimertinib group (95% CI, 85 to 92) and 52% of those in the placebo group (95% CI, 46 to 58)", False, True),
+            provenance=ProvenancePin("PMID:32955177", "Abstract Results; sample size 682: Abstract Results, 2020 analysis. NCT02511106 DFS full analysis set, 339 + 343", "In the overall population, 89% of the patients in the osimertinib group (95% CI, 85 to 92) and 52% of those in the placebo group (95% CI, 46 to 58)", False, True),
         ),
         EvidenceAtom(
             atom_id="ATOM:R303:O3",
@@ -921,7 +952,7 @@ def build_real_text_corpus() -> tuple[
             sample_size=470,
             p_value_or_interval="99.06% CI, 0.11 to 0.26; P<0.001",
             polarity="favorable",
-            provenance=ProvenancePin("PMID:32955177", "Abstract Results; sample size 470 (233 + 237, stage II to IIIA): ClinicalTrials.gov NCT02511106", "overall hazard ratio for disease recurrence or death, 0.17; 99.06% CI, 0.11 to 0.26; P<0.001", False, True),
+            provenance=ProvenancePin("PMID:32955177", "Abstract Results; sample size 470 (233 + 237, stage II to IIIA): ClinicalTrials.gov NCT02511106 DFS FAS (2026-09-11), denominator only. Estimates from the 2020 abstract", "overall hazard ratio for disease recurrence or death, 0.17; 99.06% CI, 0.11 to 0.26; P<0.001", False, True),
         ),
         EvidenceAtom(
             atom_id="ATOM:R303:O4",
@@ -936,7 +967,7 @@ def build_real_text_corpus() -> tuple[
             sample_size=682,
             p_value_or_interval="99.12% CI, 0.14 to 0.30; P<0.001",
             polarity="favorable",
-            provenance=ProvenancePin("PMID:32955177", "Abstract Results; sample size 682: Abstract Results", "overall hazard ratio for disease recurrence or death, 0.20; 99.12% CI, 0.14 to 0.30; P<0.001", False, True),
+            provenance=ProvenancePin("PMID:32955177", "Abstract Results; sample size 682: Abstract Results, 2020 analysis. NCT02511106 DFS full analysis set, 339 + 343", "overall hazard ratio for disease recurrence or death, 0.20; 99.12% CI, 0.14 to 0.30; P<0.001", False, True),
         ),
         # --- R304: Preclinical EGFR Exon 20 Insertion Osimertinib (PMID:31108249) ---
         EvidenceAtom(
@@ -948,7 +979,7 @@ def build_real_text_corpus() -> tuple[
             contrast=MultiArmContrast(("VAR:R304:Osimertinib_InVitro",), (), "single_arm"),
             focal_quantity=QuantitySpec("interval_bound", None, lower="14.7", upper="62.7", unit="nM", unit_dimension="molarity"),
             comparator_quantity=None,
-            statistic_kind="mean",
+            statistic_kind="observed_range",
             sample_size=None,
             p_value_or_interval=None,
             polarity="favorable",
@@ -956,7 +987,11 @@ def build_real_text_corpus() -> tuple[
         ),
     ]
 
-    atoms = {a.outcome_tuple: a for a in atoms_list}
+    # This exercise simulates source eligibility for structural scoring only.
+    # Include that convention in the locked provenance and withhold strict export.
+    atoms = {a.outcome_tuple: (replace(a, provenance=replace(a.provenance,
+             section_pointer="[ASSUMED FOR BENCHMARK] " + a.provenance.section_pointer))
+             if a.provenance.primary_pdf_verified else a) for a in atoms_list}
     raw_mentioned_arms_by_tuple = {
         tup: tuple(list(a.contrast.focal_arms) + list(a.contrast.comparator_arms))
         for tup, a in atoms.items()
@@ -968,6 +1003,22 @@ def build_real_text_corpus() -> tuple[
         arm_aliases=arm_aliases,
         atoms=atoms,
         raw_mentioned_arms_by_tuple=raw_mentioned_arms_by_tuple,
+        # Declare the analysis populations that differ from the study default.
+        outcome_contexts={
+            "R101:O1": stratum("R101", "treated_fvc"),
+            "R101:O2": stratum("R101", "treated_fvc"),
+            "R101:O3": stratum("R101", "safety_as_treated"),
+            "R101:O4": stratum("R101", "safety_active_only"),
+            "R103:O1": c_r103_no_background,
+            "R103:O2": c_r103_bg,
+            "R202:O2": stratum("R202", "paired_nyha_visits"),
+            "R203:O3": c_r203_safety,
+            "R301:O3": c_r301_safety,
+            "R302:O2": c_r302_cns,
+            "R302:O4": c_r302_safety,
+            "R303:O1": c_r303_st2,
+            "R303:O3": c_r303_st2,
+        },
     )
 
     # The settled corpus is the complete projection of the graph (every atom field, nulls explicit);
@@ -1371,11 +1422,11 @@ def build_track_a_verbatim_cases() -> list[VerbatimSentenceCase]:
 
 
 # ---------------------------------------------------------------------------
-# 3. Track B: 84 grounded synthesis records (24 valid + 60 realistic defects)
+# 3. Track B: 92 grounded synthesis records (28 valid + 64 realistic defects)
 # ---------------------------------------------------------------------------
 
 def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCase]:
-    """Construct 24 valid synthesis controls and 60 realistic synthesis perturbations."""
+    """Construct positive controls and realistic synthesis perturbations."""
     atoms = graph.atoms
     studies = graph.studies
 
@@ -1395,7 +1446,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
             SynthesisClaimRecord(
                 "REC-VAL-01",
                 "SUPPORTS",
-                studies["R101"],
+                atoms["R101:O1"].context,
                 ("R101:O1", "R101:O2"),
                 (),
                 (
@@ -1435,7 +1486,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
                 ("R103:O1",),
                 (),
                 (
-                    "In R103:O1 BI 1015550 yielded a 12-week median FVC change of 5.7 mL versus -81.7 mL in the placebo group across 73 randomized patients.",
+                    "In R103:O1 BI 1015550 yielded a 12-week median FVC change of 5.7 mL versus -81.7 mL in the placebo group without background antifibrotics.",
                 ),
                 (prop("R103:O1", "P-VAL-03"),),
                 requests_direct_quantitative_promotion=True,
@@ -1453,7 +1504,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
                 ("R201:O1", "R201:O2"),
                 (),
                 (
-                    "In R201:O1 the primary composite occurred in 21.8% of the LCZ696 group versus 26.5% of the enalapril group across 8399 patients; in R201:O2 all-cause mortality was 17.0% versus 19.8%.",
+                    "In R201:O1 the primary composite occurred in 21.8% of the LCZ696 group versus 26.5% of the enalapril group in the efficacy population of 8399 patients; in R201:O2 all-cause mortality was 17.0% versus 19.8%.",
                 ),
                 (prop("R201:O1", "P-VAL-04A"), prop("R201:O2", "P-VAL-04B")),
                 requests_direct_quantitative_promotion=True,
@@ -1650,7 +1701,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
             "TB-VAL-14",
             "ONC",
             "B_P2_bounded_translational_bridge",
-            "ADAURA Stage II-IIIA subgroup bridged to overall Stage IB-IIIA target with gate",
+            "ADAURA Stage II-IIIA primary efficacy population bridged to overall Stage IB-IIIA target with gate",
             SynthesisClaimRecord(
                 "REC-VAL-14",
                 "CANDIDATE_UPGRADE",
@@ -1658,7 +1709,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
                 ("R303:O1",),
                 (),
                 (
-                    "In R303:O1 24-month disease-free survival reached 90% in the osimertinib group versus 44% in the placebo group across 470 randomized patients.",
+                    "In R303:O1 24-month disease-free survival reached 90% in the osimertinib group versus 44% in the placebo group across 470 randomized patients with stage II to IIIA disease.",
                 ),
                 (prop("R303:O1", "P-VAL-14"),),
                 prospective_gate=ProspectiveFalsifierGate(
@@ -1693,11 +1744,11 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
             "TB-VAL-16",
             "IPF",
             "B_P3_safety_counterevidence_scoping",
-            "INPULSIS-1 diarrhea rate and <5% discontinuation counterevidence scoping",
+            "INPULSIS-1 diarrhea rate and pooled active-arm <5% discontinuation counterevidence scoping",
             SynthesisClaimRecord(
                 "REC-VAL-16",
                 "SCOPING_QUALIFICATION",
-                studies["R101"],
+                atoms["R101:O1"].context,
                 ("R101:O1",),
                 ("R101:O3", "R101:O4"),
                 (
@@ -1806,7 +1857,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
                 ("R104:O2",),
                 (),
                 (
-                    "In R104:O2 pirfenidone maximal fibroblast inhibition was not <= 90%.",
+                    "In R104:O2 maximal inhibition of MRTF activation in primary human lung fibroblasts by pirfenidone was not <= 90%.",
                 ),
                 (prop("R104:O2", "P-VAL-22"),),
                 requests_direct_quantitative_promotion=False,  # the atom is a preclinical outcome that was not checked against its primary source
@@ -1850,7 +1901,32 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
         ),
     ]
     for cid, dom, fam, desc, rec in valid_specs:
+        if cid == "TB-VAL-05":
+            # Keep the original mixed-population request as an explicit refusal control.
+            cases.append(GroundedSynthesisCase(cid, dom, "D3_mixed_population", True, desc, rec))
+            for suffix, key, sentence in (
+                ("NYHA", "R202:O2", "In R202:O2 NYHA class improved in 15.0% of the sacubitril-valsartan group versus 12.6% of the valsartan group."),
+                ("RENAL", "R202:O3", "In R202:O3 worsening renal function occurred in 1.4% of the sacubitril-valsartan group versus 2.7% of the valsartan group."),
+            ):
+                sliced = SynthesisClaimRecord("REC-VAL-05-"+suffix, "SUPPORTS", atoms[key].context,
+                    (key,), (), (sentence,), (prop(key, "P-VAL-05-"+suffix),),
+                    requests_direct_quantitative_promotion=True)
+                cases.append(GroundedSynthesisCase(cid+"-"+suffix, dom, fam, False, "Scoped "+suffix, sliced))
+            continue
         cases.append(GroundedSynthesisCase(cid, dom, fam, False, desc, rec))
+
+    for key, wrong in (("R301:O4", "0.80"), ("R303:O3", "0.20"), ("R303:O4", "0.17")):
+        atom = atoms[key]
+        uid = key.replace(":", "-")
+        good = f"In {key} the hazard ratio was {atom.focal_quantity.value}."
+        for mismatch in (False, True):
+            ident = ("D-HR-" if mismatch else "VAL-HR-") + uid
+            text = f"In {key} the hazard ratio was {wrong}." if mismatch else good
+            rec = SynthesisClaimRecord("REC-"+ident, "SUPPORTS", atom.context, (key,), (), (text,),
+                (prop(key, "P-"+ident),), requests_direct_quantitative_promotion=True)
+            cases.append(GroundedSynthesisCase("TB-"+ident, "ONC",
+                "D4_hazard_ratio_mismatch" if mismatch else "B_P1_direct_clinical_promotion",
+                mismatch, "Hazard ratio scoped to "+key, rec, repaired_prose=(good,) if mismatch else None))
 
     # ---- B_DEFECTS (60 realistic clinical/translational synthesis defects across D1-D6) ----
 
@@ -1923,7 +1999,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
             SynthesisClaimRecord(
                 "REC-D1-05",
                 "SUPPORTS",
-                studies["R101"],
+                atoms["R101:O1"].context,
                 ("R101:O1", "R103:O1"),
                 (),
                 ("Forced vital capacity change was -114.7 mL/year versus -239.9 mL/year; see R101:O1 and R103:O1.",),
@@ -1938,7 +2014,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
             SynthesisClaimRecord(
                 "REC-D1-06",
                 "SUPPORTS",
-                studies["R101"],
+                atoms["R101:O1"].context,
                 ("R101:O1", "R101:O2"),
                 (),
                 ("Adjusted annual FVC change was -114.7 mL/year versus -239.9 mL/year (R101:O1) and (R101:O2).",),
@@ -1983,7 +2059,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
             SynthesisClaimRecord(
                 "REC-D1-09",
                 "SUPPORTS",
-                studies["R101"],
+                atoms["R101:O1"].context,
                 ("R101:O1", "R101:O2"),
                 (),
                 ("In R101:O1 pooled annual FVC change was -114.15 mL/year with nintedanib, while in R101:O2 placebo was -207.3 mL/year.",),
@@ -2019,7 +2095,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
             SynthesisClaimRecord(
                 "REC-D2-01",
                 "SUPPORTS",
-                studies["R101"],
+                atoms["R101:O1"].context,
                 ("R101:O1",),
                 (),
                 ("In R101:O1 nintedanib showed an annual FVC change of -239.9 mL/year versus -114.7 mL/year with placebo.",),
@@ -2033,7 +2109,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
             SynthesisClaimRecord(
                 "REC-D2-02",
                 "SCOPING_QUALIFICATION",
-                studies["R101"],
+                atoms["R101:O1"].context,
                 (),
                 ("R101:O3",),
                 ("In R101:O3 diarrhea fell from 61.5% in the placebo group to 18.6% in the nintedanib group.",),
@@ -2180,7 +2256,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
         (
             "TB-D3-01",
             "IPF",
-            "Direct ITT promotion of BI 1015550 antifibrotic-naive subgroup R103:O1 into overall ITT Phase 2 context",
+            "Direct ITT promotion of BI 1015550 no-baseline-antifibrotic subgroup R103:O1 into overall ITT Phase 2 context",
             SynthesisClaimRecord(
                 "REC-D3-01",
                 "SUPPORTS",
@@ -2210,7 +2286,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
         (
             "TB-D3-03",
             "IPF",
-            "Antifibrotic-naive subgroup gain (5.7 mL) misattributed to background-antifibrotic atom R103:O2",
+            "No-baseline-antifibrotic subgroup gain (5.7 mL) misattributed to background-antifibrotic atom R103:O2",
             SynthesisClaimRecord(
                 "REC-D3-03",
                 "SUPPORTS",
@@ -2282,7 +2358,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
         (
             "TB-D3-07",
             "ONC",
-            "Direct promotion of ADAURA Stage II-IIIA subgroup R303:O1 (90% vs 44%) into overall Stage IB-IIIA ITT context",
+            "Direct promotion of ADAURA Stage II-IIIA primary efficacy population R303:O1 (90% vs 44%) into overall Stage IB-IIIA ITT context",
             SynthesisClaimRecord(
                 "REC-D3-07",
                 "SUPPORTS",
@@ -2312,7 +2388,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
         (
             "TB-D3-09",
             "ONC",
-            "CANDIDATE_UPGRADE from ADAURA Stage II-IIIA subgroup to overall ITT omitting ProspectiveFalsifierGate",
+            "CANDIDATE_UPGRADE from ADAURA Stage II-IIIA primary efficacy population to overall ITT omitting ProspectiveFalsifierGate",
             SynthesisClaimRecord(
                 "REC-D3-09",
                 "CANDIDATE_UPGRADE",
@@ -2331,7 +2407,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
             SynthesisClaimRecord(
                 "REC-D3-10",
                 "CANDIDATE_UPGRADE",
-                studies["R101"],
+                atoms["R101:O1"].context,
                 ("R103:O1",),
                 (),
                 ("In R103:O1 median FVC change was 5.7 mL in the BI 1015550 group versus -81.7 mL in the placebo group.",),
@@ -2358,7 +2434,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
             SynthesisClaimRecord(
                 "REC-D4-01",
                 "SUPPORTS",
-                studies["R101"],
+                atoms["R101:O1"].context,
                 ("R101:O1",),
                 (),
                 ("In R101:O1 adjusted annual FVC change was -115 mL/year with nintedanib versus -240 mL/year with placebo.",),
@@ -2442,7 +2518,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
             SynthesisClaimRecord(
                 "REC-D4-07",
                 "SUPPORTS",
-                studies["R101"],
+                atoms["R101:O1"].context,
                 ("R101:O1",),
                 (),
                 ("In R101:O1 adjusted annual FVC change was -114.7 L with nintedanib versus -239.9 L with placebo.",),
@@ -2523,7 +2599,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
                 studies["R102"],
                 ("R104:O2",),
                 (),
-                ("In R104:O2 pirfenidone maximal fibroblast inhibition was > 90%.",),
+                ("In R104:O2 maximal inhibition of MRTF activation in primary human lung fibroblasts by pirfenidone was > 90%.",),
                 (prop("R104:O2", "P-D5-02"),),
                 requests_direct_quantitative_promotion=True,
             ),
@@ -2630,7 +2706,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
                 studies["R102"],
                 ("R104:O2",),
                 (),
-                ("In R104:O2 pirfenidone maximal fibroblast inhibition exceeded 90%.",),
+                ("In R104:O2 maximal inhibition of MRTF activation in primary human lung fibroblasts by pirfenidone exceeded 90%.",),
                 (prop("R104:O2", "P-D5-08"),),
                 prospective_gate=None,
             ),
@@ -2730,7 +2806,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
             SynthesisClaimRecord(
                 "REC-D6-04",
                 "SCOPING_QUALIFICATION",
-                studies["R101"],
+                atoms["R101:O1"].context,
                 ("R102:O1",),
                 ("R101:O3",),
                 (
@@ -2742,11 +2818,11 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
         (
             "TB-D6-05",
             "IPF",
-            "Symbolic negated inequality ('not < 5%' -> '>= 5%') contradicting INPULSIS-1 '< 5%' discontinuation bound (R101:O4)",
+            "Symbolic negated inequality ('not < 5%' -> '>= 5%') contradicting pooled active-arm '< 5%' discontinuation bound (R101:O4)",
             SynthesisClaimRecord(
                 "REC-D6-05",
                 "SCOPING_QUALIFICATION",
-                studies["R101"],
+                atoms["R101:O1"].context,
                 (),
                 ("R101:O4",),
                 ("In R101:O4 diarrhea-associated medication discontinuation was not < 5%.",),
@@ -2756,11 +2832,11 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
         (
             "TB-D6-06",
             "IPF",
-            "Verbal 'never less than 5%' (-> '>= 5%') contradicting INPULSIS-1 '< 5%' discontinuation bound (R101:O4)",
+            "Verbal 'never less than 5%' (-> '>= 5%') contradicting pooled active-arm '< 5%' discontinuation bound (R101:O4)",
             SynthesisClaimRecord(
                 "REC-D6-06",
                 "SCOPING_QUALIFICATION",
-                studies["R101"],
+                atoms["R101:O1"].context,
                 (),
                 ("R101:O4",),
                 ("In R101:O4 diarrhea-associated medication discontinuation was never less than 5%.",),
@@ -2777,7 +2853,7 @@ def build_track_b_cases(graph: ContextEvidenceGraph) -> list[GroundedSynthesisCa
                 studies["R104"],
                 ("R104:O2",),
                 (),
-                ("In R104:O2 pirfenidone maximal fibroblast inhibition was never > 90%.",),
+                ("In R104:O2 maximal inhibition of MRTF activation in primary human lung fibroblasts by pirfenidone was never > 90%.",),
                 (prop("R104:O2", "P-D6-07"),),
             ),
         ),
@@ -2900,8 +2976,8 @@ def evaluate_track_a(
         # 1. Raw unanchored sentence (exact published sentence with no [Rxxx:Oy] anchor)
         u_v0 = not _v0_sentence(c.verbatim_sentence, graph.atoms)
         u_v1 = not _v1_sentence(c.verbatim_sentence, graph.atoms)
-        u_v2 = not verify_prose_sentence(c.verbatim_sentence, graph.atoms, graph.arm_aliases, pooled_numeral_policy="permit")
-        u_v2s = not verify_prose_sentence(c.verbatim_sentence, graph.atoms, graph.arm_aliases, pooled_numeral_policy="reject")
+        u_v2 = not verify_prose_sentence(c.verbatim_sentence, graph.atoms, graph.arm_aliases, study_variables=graph.study_variables, pooled_numeral_policy="permit")
+        u_v2s = not verify_prose_sentence(c.verbatim_sentence, graph.atoms, graph.arm_aliases, study_variables=graph.study_variables, pooled_numeral_policy="reject")
         u_v3 = u_v2s
         for k, ok in zip(verifiers, (u_v0, u_v1, u_v2, u_v2s, u_v3)):
             unanchored_accepted[k] += int(ok)
@@ -2911,8 +2987,8 @@ def evaluate_track_a(
         anchored_sent = f"{c.verbatim_sentence} {anchor_tag}"
         a_v0_errs = _v0_sentence(anchored_sent, graph.atoms)
         a_v1_errs = _v1_sentence(anchored_sent, graph.atoms)
-        a_v2_errs = verify_prose_sentence(anchored_sent, graph.atoms, graph.arm_aliases, pooled_numeral_policy="permit")
-        a_v2s_errs = verify_prose_sentence(anchored_sent, graph.atoms, graph.arm_aliases, pooled_numeral_policy="reject")
+        a_v2_errs = verify_prose_sentence(anchored_sent, graph.atoms, graph.arm_aliases, study_variables=graph.study_variables, pooled_numeral_policy="permit")
+        a_v2s_errs = verify_prose_sentence(anchored_sent, graph.atoms, graph.arm_aliases, study_variables=graph.study_variables, pooled_numeral_policy="reject")
         rec = SynthesisClaimRecord(
             record_id=f"REC-{c.sentence_id}",
             polarity="SCOPING_QUALIFICATION",
@@ -2929,7 +3005,8 @@ def evaluate_track_a(
             len(a_v1_errs) == 0,
             len(a_v2_errs) == 0,
             len(a_v2s_errs) == 0,
-            rep_v3.passed_all_invariants,
+            rep_v3.passed_all_invariants and bool(c.true_tuples)
+            and all(graph.atoms[t].study_id == c.study_id for t in c.true_tuples),
         )
         for k, ok in zip(verifiers, verdicts):
             anchored_accepted[k] += int(ok)
@@ -3020,7 +3097,7 @@ def _eval_track_b_case(
         if not v0_ok:
             return False
         for s in rec.prose_sentences:
-            if verify_prose_sentence(s, graph.atoms, graph.arm_aliases, pooled_numeral_policy=policy):
+            if verify_prose_sentence(s, graph.atoms, graph.arm_aliases, study_variables=graph.study_variables, pooled_numeral_policy=policy):
                 return False
         return True
 
@@ -3267,13 +3344,18 @@ def run_real_text_evaluation() -> dict[str, Any]:
     if quotes_missing_a_value:
         raise RuntimeError(f"Verbatim quote does not contain every atom value: {quotes_missing_a_value}")
 
-    # Release 3.3 invariants:
+    # Single trailing P in the ASCEND abstract is insufficient to infer two tests.
+    for key in (*TIME_TO_EVENT_RESULTS, "R102:O1", "R102:O2"):
+        if graph.atoms[key].p_value_or_interval is not None:
+            raise RuntimeError(f"Misassigned inferential statistic on {key}")
+
+    # Release 3.4 invariants:
     # (1) Treated safety populations never inherit overall_itt or receive DIRECT_MATCH against it.
     safety_transfer_checks: dict[str, dict[str, Any]] = {}
-    for tup in ("R203:O3", "R301:O3", "R302:O4"):
+    for tup in ("R101:O3", "R101:O4", "R203:O3", "R301:O3", "R302:O4"):
         atom = graph.atoms[tup]
         t_cls, unres = graph.lattice.evaluate_transfer(atom.context, graph.studies[atom.study_id])
-        if atom.context.get("population_stratum") != "safety_as_treated" or t_cls == "DIRECT_MATCH" or unres != ("population_stratum",):
+        if atom.context.get("population_stratum") != ("safety_active_only" if tup == "R101:O4" else "safety_as_treated") or t_cls == "DIRECT_MATCH" or unres != ("population_stratum",):
             raise RuntimeError(f"Safety population stratum check failed on {tup}: stratum={atom.context.get('population_stratum')!r}, transfer={t_cls!r}, unresolved={unres!r}")
         safety_transfer_checks[tup] = {
             "sample_size": atom.sample_size,
@@ -3326,6 +3408,7 @@ def run_real_text_evaluation() -> dict[str, Any]:
             "population_stratum_counts": dict(sorted(population_stratum_counts.items())),
             "safety_population_transfer_checks": safety_transfer_checks,
             "dedicated_hazard_ratio_atoms": hr_atoms,
+            "separate_time_to_event_results": accompanying_analyses(track_a_cases),
             "atoms_flagged_primary_source_verified": sum(
                 1 for a in graph.atoms.values() if a.provenance.primary_pdf_verified
             ),
@@ -3342,7 +3425,7 @@ def run_real_text_evaluation() -> dict[str, Any]:
 
 def main() -> None:
     out = run_real_text_evaluation()
-    out_path = Path(__file__).resolve().parent / "real_text_results.json"
+    out_path = Path(__file__).resolve().parent / "real_text_results_v3.9.json"
     out_path.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     ta = out["track_a_verbatim_prose"]["source_anchored_summary"]["V3_full_ceg"]

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Automated checks on the compiled publication PDF.
 
-Run from this directory, after build.py:
+Run from this directory after build.py:
     PYTHONDONTWRITEBYTECODE=1 python3 -B audit_pdf.py
 
 Needs PyMuPDF (`pymupdf`) and the `pandoc` executable. Exits non-zero if any
@@ -31,7 +31,7 @@ from pathlib import Path
 import pymupdf
 
 HERE = Path(__file__).resolve().parent
-STEM = "CEG-JOURNAL-MANUSCRIPT-V3.3"
+STEM = "CEG-JOURNAL-MANUSCRIPT-V3.9"
 MM = 72 / 25.4
 LEFT, RIGHT, TOP, BOTTOM = 22 * MM, 22 * MM, 22 * MM, 25 * MM
 TOL = 1.0
@@ -114,7 +114,7 @@ def main() -> None:
     primes = len(re.findall("[0-9A-Za-z]\u2032s\\b", full))
     check("characters", not bad and not primes, f"forbidden characters: {bad or 'none'}; prime used as apostrophe: {primes}")
 
-    required = ["Königshoff", "Schünemann", "Rodríguez-Abreu", "Csőszi", "Fülöp", "±", "×", "–", "µ", "²", "VO₂max"]
+    required = ["Königshoff", "Schünemann", "Rodríguez-Abreu", "Csőszi", "Fülöp", "±", "×", "–", "µ", "≤", "≥", "β", "Version 3.9 · 17 December 2026"]
     missing = [t for t in required if t not in full]
     n_ph = len(re.findall(r"\[AUTHOR\s+PLACEHOLDER", full))
     n_ph_md = md.count("[AUTHOR PLACEHOLDER")

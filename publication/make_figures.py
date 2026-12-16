@@ -6,8 +6,8 @@ Run from this directory:
 
 Figures 1 and 2 are schematics transcribed node-for-node from the two Mermaid
 blocks of CEG-JOURNAL-MANUSCRIPT-V3.3.md (sections 3.1 and 4.1).  Figure 3 is
-plotted from ../benchmark_results.json and ../real_text_results.json only; no
-count is typed into this file.  Each figure is written to ./figures/ as PDF
+plotted from the two result files in ../archive/v3.3/ only; no
+count is typed into this file.  Each figure is written to ./figures-v3.3/ as PDF
 (embedded in the article), SVG, and a PNG preview.
 """
 from __future__ import annotations
@@ -23,8 +23,8 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
-OUT = HERE / "figures"
+ROOT = HERE.parent / "archive" / "v3.3"
+OUT = HERE / "figures-v3.3"
 
 BASE, MID, SMALL = 8.0, 7.0, 6.0
 INK = "#1a1a1a"

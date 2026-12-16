@@ -92,8 +92,8 @@
 
 #let references(body) = {
   set text(size: 8.6pt)
-  set par(justify: false, leading: 0.52em)
-  set enum(numbering: "1.", body-indent: 0.6em, spacing: 0.62em)
+  set par(justify: false, leading: 0.47em)
+  set enum(numbering: "1.", body-indent: 0.6em, spacing: 0.51em)
   body
 }
 

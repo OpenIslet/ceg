@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Reference implementation of Context-Evidence Graphs (CEGs), version 3.3.
+"""Reference implementation of Context-Evidence Graphs (CEGs), version 3.9.
 
-Zero-dependency Python 3 (3.9+) implementation of the structures and checks
-defined in the accompanying manuscript:
+This implementation uses only the Python standard library and was tested
+with CPython 3.12.12. It implements the structures and checks defined in
+the accompanying manuscript.
 
   I1  Referential closure, atom well-formedness, context-poset validity and
       full-schema atom-to-corpus binding.
@@ -40,7 +41,7 @@ import types
 from typing import Any, Literal, Mapping, Sequence
 import unicodedata
 
-REFERENCE_VERSION = "3.3"
+REFERENCE_VERSION = "3.9"
 
 
 # ---------------------------------------------------------------------------
@@ -301,7 +302,9 @@ def verify_chunk_or_package_hygiene(
                 errs.append(f"HYGIENE_TOKEN_BUDGET_EXCEEDED ({rel}): {approx_tokens} > {token_budget}")
         if entry.get("require_json", rel.endswith(".json")):
             try:
-                json.loads(text, parse_constant=_reject_nonfinite_json_constant)
+                data = json.loads(text, parse_constant=_reject_nonfinite_json_constant,
+                                  object_pairs_hook=_reject_duplicate_json_members)
+                _reject_json_floats(data)
             except ValueError as exc:
                 errs.append(f"HYGIENE_NON_FINITE_OR_INVALID_JSON ({rel}): {exc}")
     return errs
@@ -555,8 +558,18 @@ class ContextAxisPoset:
     # element -> every element it dominates, itself included (reflexive-transitive closure)
     dominates: Mapping[str, frozenset[str]]
 
+    def __post_init__(self) -> None:
+        from types import MappingProxyType
+        frozen = {k: frozenset(v) for k, v in self.dominates.items()}
+        object.__setattr__(self, "dominates", MappingProxyType(frozen))
+
+    def __deepcopy__(self, memo):
+        return type(self)(self.name, self.dominates)
+
     def validate(self) -> None:
         """Check that `dominates` really is a partial order written as down-sets."""
+        if not self.dominates:
+            raise ValueError(f"I4_EMPTY_AXIS_DOMAIN ({self.name})")
         elems = set(self.dominates)
         for e, down in self.dominates.items():
             if e not in down:
@@ -585,7 +598,12 @@ class ContextSignature:
     axes: Mapping[str, str]
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "axes", dict(sorted(self.axes.items())))
+        from types import MappingProxyType
+        object.__setattr__(self, "axes", MappingProxyType(dict(sorted(self.axes.items()))))
+
+    def __deepcopy__(self, memo):
+        # Validated axes consist solely of string keys and values.
+        return type(self)(self.axes)
 
     def get(self, axis: str) -> str:
         return self.axes[axis]
@@ -601,7 +619,18 @@ class ContextLatticeSpec:
     axis_posets: Mapping[str, ContextAxisPoset]
     bridge_floor: Mapping[str, str] = field(default_factory=dict)
 
+    def __post_init__(self) -> None:
+        from types import MappingProxyType
+        object.__setattr__(self, "axis_posets", MappingProxyType(dict(self.axis_posets)))
+        if isinstance(self.bridge_floor, Mapping):
+            object.__setattr__(self, "bridge_floor", MappingProxyType(dict(self.bridge_floor)))
+
+    def __deepcopy__(self, memo):
+        return type(self)(self.axis_posets, self.bridge_floor)
+
     def validate(self) -> None:
+        if not isinstance(self.bridge_floor, Mapping):
+            raise ValueError("I4_INVALID_BRIDGE_FLOOR")
         if not isinstance(self.axis_posets, Mapping) or not self.axis_posets:
             raise ValueError("I4_LATTICE_REQUIRES_AT_LEAST_ONE_AXIS")
         for name, poset in self.axis_posets.items():
@@ -685,7 +714,7 @@ ChangeDirection = Literal["increase", "decrease", "neutral"]
 _DECIMAL_LITERAL_RE = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?")
 _NEGATIVE_ZERO_RE = re.compile(r"-0(?:\.0+)?")
 # Structured identifiers: ASCII letters, digits and the separators used by tuple, arm and DOI identifiers.
-_IDENTIFIER_RE = re.compile(r"[A-Za-z0-9_.:/()+-]+")
+_IDENTIFIER_RE = re.compile(r"[A-Za-z0-9_.:/()'+-]+")
 
 
 def _is_identifier(value: Any) -> bool:
@@ -693,6 +722,7 @@ def _is_identifier(value: Any) -> bool:
 RELATION_OPS = ("=", "≈", "<", "<=", ">", ">=")
 STATISTIC_KINDS = (
     "mean",
+    "observed_range", "relative_proportion_change", "percent_inhibition",
     "median",
     "proportion",
     "rate",
@@ -705,7 +735,7 @@ STATISTIC_KINDS = (
     "qualitative",
 )
 RATIO_STATISTIC_KINDS = ("rate_ratio", "hazard_ratio", "odds_ratio", "risk_ratio")
-_PERCENT_UNIT_STRINGS = frozenset({"%", "percent", "per cent", "percentage"})
+_PERCENT_UNIT_STRINGS = frozenset({"%", "percent", "per cent", "percentage", "pct"})
 ATOM_POLARITIES = ("favorable", "unfavorable", "neutral_or_mixed", "unresolved")
 CONTRAST_KINDS = ("single_arm", "pairwise", "multi_arm_joint")
 EPISTEMIC_ROLES = ("SUPPORTS", "CONTRADICTS", "SCOPING_QUALIFICATION", "CANDIDATE_UPGRADE", "FALSIFIED_GRAVEYARD")
@@ -777,9 +807,17 @@ class QuantitySpec:
                 raise ValueError(f"RELATIVE_CHANGE_FORBIDDEN_CROSS_VARIANT_FIELD: {self}")
             if self.unit_dimension is not None and not self.unit_dimension.strip():
                 raise ValueError(f"EMPTY_UNIT_DIMENSION: {self}")
-            if _parse_decimal_strict(self.value) < 0 and self.change_direction in ("increase", "decrease"):
-                # The direction carries the sign; a negative magnitude beside it would state the sign twice.
+            value = _parse_decimal_strict(self.value)
+            # Percent change is a magnitude. Log2 fold change is signed, and
+            # multiplicative factors are positive with no change at one.
+            if self.unit == "%" and value < 0:
                 raise ValueError(f"RELATIVE_CHANGE_MAGNITUDE_MUST_BE_NON_NEGATIVE: {self}")
+            if self.unit in {"fold", "ratio"} and value <= 0:
+                raise ValueError("INVALID_CHANGE_FACTOR")
+            if not _change_direction_feasible(self, value):
+                if self.unit == "ratio":
+                    raise ValueError("RATIO_STATISTIC_DIRECTION_MISMATCH")
+                raise ValueError("INCONSISTENT_RELATIVE_MAGNITUDE")
         elif self.kind == "interval_bound":
             if (
                 self.lower is None
@@ -820,6 +858,7 @@ class QuantitySpec:
                 raise ValueError("MISSING_NUMERIC_REQUIRES_REASON")
         else:
             raise ValueError(f"UNKNOWN_QUANTITY_KIND: {self.kind!r}")
+        _validate_unit_dimension(self.unit, self.unit_dimension)
 
 
 @dataclass(frozen=True)
@@ -896,6 +935,7 @@ class EvidenceAtom:
     comparator_quantity: QuantitySpec | None
     statistic_kind: Literal[
         "mean",
+        "observed_range", "relative_proportion_change", "percent_inhibition",
         "median",
         "proportion",
         "rate",
@@ -911,6 +951,12 @@ class EvidenceAtom:
     p_value_or_interval: str | None
     polarity: Literal["favorable", "unfavorable", "neutral_or_mixed", "unresolved"]
     provenance: ProvenancePin
+
+    def _check_comparator_slot(self) -> None:
+        if self.contrast.contrast_kind == "single_arm" and self.comparator_quantity is not None:
+            raise ValueError(f"SINGLE_ARM_WITH_COMPARATOR_QUANTITY: {self.atom_id}")
+        if self.comparator_quantity is not None and not self.contrast.comparator_arms:
+            raise ValueError(f"COMPARATOR_QUANTITY_WITHOUT_ARM: {self.atom_id}")
 
     def validate(self, study_variable_ids: set[str], raw_mentioned_arms: Sequence[str]) -> None:
         # Field types first (release 3.2): a malformed atom is reported, never raised as a TypeError.
@@ -938,6 +984,8 @@ class EvidenceAtom:
                 raise ValueError(f"PROVENANCE_STRING_MUST_BE_NON_EMPTY ({fname})")
         if self.atom_id != f"ATOM:{self.outcome_tuple}":
             raise ValueError(f"ATOM_ID_MISMATCH: {self.atom_id} vs {self.outcome_tuple}")
+        if not TUPLE_RE.fullmatch(self.outcome_tuple):
+            raise ValueError(f"UNSUPPORTED_OUTCOME_TUPLE_SYNTAX: {self.outcome_tuple!r}")
         tuple_study_id, _ = split_outcome_tuple(self.outcome_tuple)
         if tuple_study_id != self.study_id:
             raise ValueError(f"CROSS_STUDY_ATOM_MISBINDING: {self.atom_id}")
@@ -958,6 +1006,7 @@ class EvidenceAtom:
         if not self.endpoint.strip():
             raise ValueError(f"EMPTY_ENDPOINT_NAME: {self.atom_id}")
         self.contrast.validate(study_variable_ids, raw_mentioned_arms)
+        self._check_comparator_slot()
         self.focal_quantity.validate()
         if self.comparator_quantity is not None:
             self.comparator_quantity.validate()
@@ -999,6 +1048,38 @@ class EvidenceAtom:
                 raise ValueError(f"FORBIDDEN_CODE_POINT_IN_ARM_IDENTIFIER: {self.atom_id}")
             if contains_confusable_homoglyphs(arm):
                 raise ValueError(f"CONFUSABLE_HOMOGLYPH_IN_ARM_IDENTIFIER: {self.atom_id}")
+        if contains_confusable_homoglyphs(self.p_value_or_interval or "", frozenset()):
+            raise ValueError("CONFUSABLE_STATISTIC")
+        q = self.focal_quantity
+        if self.statistic_kind == "observed_range" and any(
+            value is not None and value.kind != "interval_bound"
+            for value in (q, self.comparator_quantity)
+        ):
+            raise ValueError("OBSERVED_RANGE_REQUIRES_LIMITS")
+        if self.statistic_kind == "relative_proportion_change":
+            if (q.kind != "relative_change" or q.unit != "%" or self.comparator_quantity is not None
+                    or not self.contrast.comparator_arms):
+                raise ValueError("EXPECTED_RELATIVE_PROPORTION_CHANGE")
+            if q.change_direction == "decrease" and (
+                Decimal(q.value) > 100 or q.relation == ">" and Decimal(q.value) == 100
+            ):
+                raise ValueError("RELATIVE_PROPORTION_DECREASE_OUT_OF_RANGE")
+        for quantity in (q, self.comparator_quantity):
+            if quantity is None:
+                continue
+            if self.statistic_kind == "percent_inhibition" and quantity.kind != "missing_numeric":
+                if quantity.kind == "relative_change" or not _is_percent_unit(quantity.unit):
+                    raise ValueError("INHIBITION_REQUIRES_PERCENT")
+                if any(not 0 <= Decimal(v) <= 100 for v in
+                       (quantity.value, quantity.lower, quantity.upper) if v is not None):
+                    raise ValueError("INHIBITION_OUT_OF_SCOPE")
+                if (quantity.relation == ">" and Decimal(quantity.value) >= 100
+                        or quantity.relation == "<" and Decimal(quantity.value) <= 0):
+                    raise ValueError("EMPTY_INHIBITION_INTERVAL")
+            if self.statistic_kind == "proportion":
+                error = _proportion_unit_error(quantity)
+                if error:
+                    raise ValueError(error)
         if self.statistic_kind == "qualitative" and (
             self.focal_quantity.kind != "missing_numeric"
             or (self.comparator_quantity is not None and self.comparator_quantity.kind != "missing_numeric")
@@ -1011,6 +1092,13 @@ class EvidenceAtom:
                         f"RATIO_STATISTIC_PERCENT_UNIT_MISMATCH: {self.atom_id} "
                         f"({self.statistic_kind} cannot carry percentage unit {q.unit!r})"
                     )
+                if q is not None:
+                    unit_error = _ratio_unit_error(q)
+                    if unit_error:
+                        raise ValueError(f"{unit_error}: {self.atom_id}")
+        if self.p_value_or_interval and _PVAL_MARKER_RE.search(self.p_value_or_interval):
+            if not _valid_probability_metadata(self.p_value_or_interval):
+                raise ValueError("UNRESOLVED_PROBABILITY_STATISTIC")
         if self.provenance.requires_figure_digitization and (
             self.focal_quantity.kind == "point_level"
             or (self.comparator_quantity is not None and self.comparator_quantity.kind == "point_level")
@@ -1037,11 +1125,11 @@ class EvidenceAtom:
 
 def _build_unit_table() -> dict[str, str]:
     """Surface spelling -> canonical unit. Matching is case-sensitive (mM is not mm, uM is not um)."""
-    t: dict[str, str] = {"%": "%", "percent": "%", "per cent": "%", "fold": "fold", "×": "fold"}
+    t: dict[str, str] = {"%": "%", "percent": "%", "per cent": "%", "percentage": "%", "pct": "%", "fold": "fold", "×": "fold", "log2_fc": "log2_fc"}
     micro = ("u", "µ", "μ", "mc")
     mass = [("pg", "pg"), ("ng", "ng"), ("mg", "mg"), ("g", "g")] + [(m + "g", "ug") for m in micro]
     for surface, canon in mass:
-        for d_surface, d_canon in (("mL", "mL"), ("ml", "mL"), ("dL", "dL"), ("dl", "dL"), ("L", "L")):
+        for d_surface, d_canon in (("mL", "mL"), ("ml", "mL"), ("dL", "dL"), ("dl", "dL"), ("L", "L"), ("l", "L")):
             t[f"{surface}/{d_surface}"] = f"{canon}/{d_canon}"
         t[f"{surface}/kg"] = f"{canon}/kg"
         t[f"{surface}/lung"] = f"{canon}/lung"
@@ -1066,6 +1154,10 @@ def _build_unit_table() -> dict[str, str]:
         t[s] = s
     for s in ("mmHg", "kPa", "W", "kW"):
         t[s] = s
+    for s in ("mAh/g", "Wh/kg", "kg/ha", "t/ha", "req/s", "ms", "s"):
+        t[s] = s
+    for s in ("sec", "secs", "second", "seconds"):
+        t[s] = "s"
     for s in ("point", "points"):
         t[s] = "points"
     for s in ("min", "mins", "minute", "minutes"):
@@ -1086,7 +1178,12 @@ def _build_unit_table() -> dict[str, str]:
 UNIT_TABLE: dict[str, str] = _build_unit_table()
 _UNIT_CASEFOLD: dict[str, set[str]] = {}
 for _surface, _canon in UNIT_TABLE.items():
-    _UNIT_CASEFOLD.setdefault(_surface.lower(), set()).add(_canon)
+    if _surface in {
+        "fold", "percent", "per cent", "pct", "percentage", "liter", "liters", "litre", "litres", "point", "points",
+        "second", "seconds", "minute", "minutes", "hour", "hours", "day", "days", "week",
+        "weeks", "month", "months", "year", "years",
+    }:
+        _UNIT_CASEFOLD.setdefault(_surface, set()).add(_canon)
 
 
 def canonical_unit(unit: str | None) -> str | None:
@@ -1107,13 +1204,116 @@ def canonical_unit(unit: str | None) -> str | None:
     return u
 
 
+# The dictionary covers the declared vocabulary, not arbitrary derived units.
+# Keep domain-specific labels outside this table opaque. Never infer a scaling.
+_DIMENSION_UNITS = {
+    "mass_concentration": {u for u in UNIT_TABLE.values() if u.endswith(("/mL", "/dL", "/L"))},
+    "mass_per_organ": {u for u in UNIT_TABLE.values() if u.endswith("/lung")},
+    "mass": {"pg", "ng", "ug", "mg", "g", "kg"},
+    "length": {"fm", "pm", "nm", "um", "mm", "cm", "m", "km"},
+    "volume": {"uL", "mL", "dL", "L"},
+    "molarity": {"fM", "pM", "nM", "uM", "mM", "M"},
+    "time": {"ms", "s", "min", "h", "days", "weeks", "months", "years"},
+    "flow_rate": {"mL/year"},
+    "pressure": {"mmHg", "kPa"},
+    "power": {"W", "kW"},
+    "percent": {"%"},
+    "ratio": {"ratio", "fold"},
+}
+_DIMENSION_ALIASES = {
+    "mass_conc": "mass_concentration", "mass_organ": "mass_per_organ",
+    "time_duration": "time", "duration": "time", "flow_decline": "flow_rate",
+    "percentage": "percent", "dimensionless_percentage": "percent", "proportion": "percent",
+}
+_UNIT_SPELLINGS = frozenset(s.lower() for s in UNIT_TABLE)
+
+
+def _validate_unit_dimension(unit: str | None, dimension: str | None) -> None:
+    if not unit:
+        return
+    canonical = canonical_unit(unit)
+    if canonical not in UNIT_TABLE.values() and unit.strip().lower() in _UNIT_SPELLINGS:
+        raise ValueError(f"UNSUPPORTED_UNIT_CASE: {unit!r}")
+    if dimension:
+        dim = _DIMENSION_ALIASES.get(dimension, dimension)
+        if dim in _DIMENSION_UNITS and canonical not in _DIMENSION_UNITS[dim]:
+            raise ValueError(f"UNIT_DIMENSION_MISMATCH: {unit!r} vs {dimension!r}")
+
+
+def _change_direction_feasible(q: QuantitySpec, value: Decimal) -> bool:
+    """Is any value allowed by this relation on the stated side of the null?"""
+    null = 1 if q.unit in {"fold", "ratio"} else 0
+    direction = q.change_direction
+    if direction == "neutral":
+        return {"=": value == null, "≈": value == null,
+                "<": null < value, "<=": null <= value,
+                ">": null > value, ">=": null >= value}.get(q.relation, False)
+    if q.unit == "%":
+        # Either non-neutral sign needs a strictly positive magnitude.
+        return value > 0 or q.relation in {">", ">="}
+    if q.relation in {"<", "<="}:
+        return direction == "decrease" or value > null
+    if q.relation in {">", ">="}:
+        return direction == "increase" or value < null
+    return value > null if direction == "increase" else value < null
+
+
+def _proportion_unit_error(q: QuantitySpec) -> str | None:
+    """Guard both slots on explicitly recognized proportion scales."""
+    if q.kind == "missing_numeric":
+        return None
+    if _is_percent_unit(q.unit):
+        limit = 100
+    elif (q.unit or "").strip().lower() in {"fraction", "proportion", "ratio"}:
+        limit = 1
+    else:
+        # Do not infer a scale for opaque domain-specific units.
+        return None
+    if q.kind == "relative_change":
+        return "DISTINGUISH_RELATIVE_CHANGE_FROM_PROPORTION"
+    if any(not 0 <= Decimal(v) <= limit for v in (q.value, q.lower, q.upper) if v is not None):
+        return "PROPORTION_OUT_OF_RANGE"
+    if (q.relation == ">" and Decimal(q.value) == limit
+            or q.relation == "<" and Decimal(q.value) == 0):
+        return "EMPTY_PROPORTION_INTERVAL"
+    return None
+
+
+def _ratio_unit_error(q: QuantitySpec) -> str | None:
+    if q.kind == "missing_numeric":
+        return None
+    if q.unit != "ratio":
+        return "RATIO_STATISTIC_UNIT_MISMATCH"
+    if q.unit_dimension not in (None, "ratio", "dimensionless", "unspecified"):
+        return "RATIO_STATISTIC_DIMENSION_MISMATCH"
+    if any(Decimal(v) < 0 for v in (q.value, q.lower, q.upper) if v is not None):
+        return "NEGATIVE_RATIO_STATISTIC"
+    if q.kind == "interval_bound" and q.upper is not None and Decimal(q.upper) == 0:
+        return "IMPOSSIBLE_RATIO_BOUND"
+    if q.value is None:
+        return None
+    value = Decimal(q.value)
+    if q.relation in {"<", "<=", "=", "≈"} and value == 0:
+        return "IMPOSSIBLE_RATIO_BOUND"
+    if q.kind == "point_level":
+        return "RATIO_STATISTIC_NOT_AN_ARM_LEVEL"
+    if q.change_direction is not None and not _change_direction_feasible(q, value):
+        return "RATIO_STATISTIC_DIRECTION_MISMATCH"
+    return None
+
+
 # Horizontal spaces of any width, so a thin or no-break space cannot detach a unit.
 _SPACE_CLASS = "[ \\t\\u00a0\\u1680\\u2000-\\u200a\\u202f\\u205f\\u3000]"
-_SIGN_CLASS = "[-\\u2010\\u2011\\u2012\\u2013\\u2212+]"
+_MINUS_SIGNS = "-‐‑‒–—―−"
+_SIGN_CLASS = "[" + re.escape(_MINUS_SIGNS + "+") + "]"
+_DETACHED_MINUS_RE = re.compile(
+    r"(?:\b(?:minus|negative)\s+|(?<!\w)[" + re.escape(_MINUS_SIGNS) + r"]\s+)$", re.I
+)
+_SIGN_RE = re.compile(_SIGN_CLASS)
 # Single-letter ambiguous units ('d', 'h', 'l', 'm', 'g') require an explicit space or hyphen
 # after the numeral so panel/list labels ('4d' in 'Fig. 4d', '7h' in 'Fig. 7h', '2d' in 'Table 2d')
 # do not parse as '4 days' or '7 h'.
-_SPACED_ONLY_UNITS = frozenset({"d", "h", "l", "m", "g"})
+_SPACED_ONLY_UNITS = frozenset({"d", "h", "l", "m", "g", "s"})
 _DESIGNATOR_PREFIX_RE = re.compile(
     r"\b(?:fig(?:ure)?s?\.?|tab(?:le)?s?\.?|panels?|supp(?:lementary)?\.?)\s*$",
     re.IGNORECASE,
@@ -1121,7 +1321,6 @@ _DESIGNATOR_PREFIX_RE = re.compile(
 _DIRECT_UNITS = [s for s in UNIT_TABLE if s not in _SPACED_ONLY_UNITS]
 _UNIT_DIRECT_ALT = "|".join(re.escape(s) for s in sorted(_DIRECT_UNITS, key=lambda s: (-len(s), s)))
 _UNIT_SPACED_ALT = "|".join(re.escape(s) for s in sorted(_SPACED_ONLY_UNITS, key=lambda s: (-len(s), s)))
-_UNIT_ALT = "|".join(re.escape(s) for s in sorted(UNIT_TABLE, key=lambda s: (-len(s), s)))
 _UNIT_AFTER = (
     r"(?:(?:(?:" + _SPACE_CLASS + r"*|-)(?P<unit_direct>" + _UNIT_DIRECT_ALT + r")"
     r"|(?:" + _SPACE_CLASS + r"+|-)(?P<unit_spaced>" + _UNIT_SPACED_ALT + r"))(?![A-Za-z0-9/]))"
@@ -1133,7 +1332,6 @@ NUM_TOKEN_RE = re.compile(
     + _UNIT_AFTER + r"?"
 )
 _UNIT_AFTER_RE = re.compile(_UNIT_AFTER)
-_PAREN_UNIT_RE = re.compile(r"\(\s*(?P<punit>" + _UNIT_ALT + r")\s*\)(?![A-Za-z0-9/])")
 _MULTIPLIER_RE = re.compile(r"(?<![A-Za-z0-9])[x×]([0-9]+(?:\.[0-9]+)?)(?![A-Za-z0-9.])")
 _GLUED_PREFIX_RE = re.compile(r"(?:[^\W\d_]|_)[0-9]+(?:[.,][0-9]+)?")
 
@@ -1177,14 +1375,16 @@ IDIOM_RE = re.compile(
     re.IGNORECASE,
 )
 
-_DOC_ID_PAT = r"(?:DOI:10\.[0-9]{4,9}/[A-Za-z0-9_.-]+|[A-Z][A-Za-z0-9_.-]*(?::(?!O\d+(?![A-Za-z0-9]))[A-Za-z0-9_.-]+)*)"
-_TUPLE_PAT = _DOC_ID_PAT + r":O\d+[A-Za-z0-9_-]*"
-TUPLE_RE = re.compile(r"(?<![A-Za-z0-9_])(" + _TUPLE_PAT + r")(?![A-Za-z0-9_])")
+# Bounded grammar for the paper and graph exports. Legacy M-prefixed
+# observations and molecular records are explicit identifiers, never rewritten.
+_DOC_ID_PAT = r"(?:DOI:10\.[0-9]{4,9}/[A-Za-z0-9_./()+-]+|[A-Z][A-Za-z0-9_.-]*(?::(?!O[0-9]+(?![A-Za-z0-9]))[A-Za-z0-9_.-]+)*)"
+_TUPLE_PAT = _DOC_ID_PAT + r":(?:M[0-9]+_O|M|O)[0-9]+[A-Za-z0-9_-]*"
+TUPLE_RE = re.compile(r"(?<![A-Za-z0-9_/])(" + _TUPLE_PAT + r")(?![A-Za-z0-9_/])")
 # Only outcome-tuple identifiers are masked by pattern, and an unknown tuple is
 # rejected outright. Every other name that embeds digits must be registered in
 # the graph (entity lexicon) to be masked: a mask that swallows arbitrary
 # upper-case tokens or identifier-shaped strings also swallows numerals glued to them.
-IDENTIFIER_MASK_RE = re.compile(r"(?<![A-Za-z0-9_])" + _TUPLE_PAT + r"(?![A-Za-z0-9_])")
+IDENTIFIER_MASK_RE = TUPLE_RE
 _ENTITY_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9])[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*")
 
 # Unicode Default_Ignorable_Code_Point ranges: characters a renderer may draw with no width.
@@ -1203,13 +1403,16 @@ _GREEK_CONFUSABLE_CODEPOINTS = frozenset({
 _ALPHA_WORD_RE = re.compile(r"[^\W\d_]+")
 
 
-def _is_numeral_or_ascii_ident_or_sep(ch: str) -> bool:
+def _is_alnum_or_identifier_separator(ch: str) -> bool:
     return bool(ch) and (
-        ch.isnumeric()
-        or ("A" <= ch <= "Z")
-        or ("a" <= ch <= "z")
-        or ch in "_.,-+−–‐‑‒"
+        ch.isalnum()
+        or ch in "_.,+" or ch in _MINUS_SIGNS
     )
+
+
+# This is a character repertoire. Passing it does not certify the meaning
+# of an expression or support arbitrary operations involving these symbols.
+_ALLOWED_MATH_SYMBOLS = frozenset("+=<>~≤≥≈×±−÷|")
 
 
 def contains_forbidden_unicode(text: str) -> list[str]:
@@ -1219,7 +1422,8 @@ def contains_forbidden_unicode(text: str) -> list[str]:
     spaces (`Zs`), line and paragraph separators (`Zl`/`Zp`); every default-ignorable
     code point (including variation selectors and tags); every enclosing mark (`Me`);
     and any combining mark (`Mn`/`Mc`/`Me`) splitting or adjoining an ASCII digit,
-    ASCII identifier character, decimal separator, sign, whitespace, or boundary.
+    identifier letter, decimal separator, math operator, sign, whitespace, or boundary.
+    Mathematical symbols and dash punctuation outside the supported sets are refused.
     """
     bad: list[str] = []
     base = ""
@@ -1237,14 +1441,18 @@ def contains_forbidden_unicode(text: str) -> list[str]:
             or (
                 cat.startswith("M")
                 and (
-                    not base
-                    or base.isspace()
-                    or _is_numeral_or_ascii_ident_or_sep(base)
-                    or _is_numeral_or_ascii_ident_or_sep(next_ch)
+                    not base or not next_ch
+                    or base.isspace() or next_ch.isspace() or base in "%‰µ°)]}"
+                    or unicodedata.category(base) == "Sm" or unicodedata.category(next_ch) == "Sm"
+                    or _is_alnum_or_identifier_separator(base)
+                    or _is_alnum_or_identifier_separator(next_ch)
                 )
             )
         )
-        if cat in ("Cf", "Cc", "Cs", "Co", "Cn", "Zl", "Zp", "Zs") or ignorable or mark_hazard:
+        # NFD alone misses non-decomposing operators such as ≨ and ≫.
+        unsupported_symbol = (cat == "Sm" and ch not in _ALLOWED_MATH_SYMBOLS
+                              or cat == "Pd" and ch not in _MINUS_SIGNS)
+        if cat in ("Cf", "Cc", "Cs", "Co", "Cn", "Zl", "Zp", "Zs") or ignorable or mark_hazard or unsupported_symbol:
             bad.append(f"U+{cp:04X}@pos{idx}")
         if not cat.startswith("M"):
             base = ch
@@ -1269,6 +1477,10 @@ def contains_confusable_homoglyphs(text: str, lexicon: frozenset[str] = frozense
             or (0x13A0 <= cp <= 0x13FF)
             or (0xAB70 <= cp <= 0xABBF)
             or cp in _GREEK_CONFUSABLE_CODEPOINTS
+            or (ch in "ıɑɡɪʀꜱ" and any(
+                0 <= j < len(masked) and masked[j].isascii() and masked[j].isalpha()
+                for j in (idx - 1, idx + 1)
+            ))
         ):
             bad.append(f"U+{cp:04X}@pos{idx}")
     for m in _ALPHA_WORD_RE.finditer(masked):
@@ -1296,7 +1508,7 @@ def contains_confusable_homoglyphs(text: str, lexicon: frozenset[str] = frozense
 def normalize_numeric_literal(raw: str) -> str:
     """Canonical decimal string: ASCII minus, grouping commas removed, trailing zeros dropped."""
     s = raw.strip()
-    for dash in ("‐", "‑", "‒", "–", "−"):
+    for dash in _MINUS_SIGNS[1:]:
         s = s.replace(dash, "-")
     if re.fullmatch(r"[-+]?[1-9][0-9]{0,2}(?:,[0-9]{3})+(?:\.[0-9]+)?", s):
         s = s.replace(",", "")
@@ -1310,7 +1522,8 @@ def normalize_numeric_literal(raw: str) -> str:
         return s
     if not d.is_finite():
         return s
-    norm = format(d.normalize(), "f")
+    # Decimal.normalize() rounds to the ambient precision before trimming zeros.
+    norm = format(d, "f")
     if "." in norm:
         norm = norm.rstrip("0").rstrip(".")
     return "0" if norm in ("-0", "") else norm
@@ -1416,6 +1629,16 @@ def find_noncanonical_numerals(text: str, lexicon: frozenset[str] = frozenset())
     masked_no_mult = "".join(chars)
     for m in _GLUED_PREFIX_RE.finditer(masked_no_mult):
         bad.append(f"glued:{m.group(0).strip()}@pos{m.start()}")
+    # A leading ± must not be silently dropped from a point estimate.
+    # Preserve ordinary value ± spread forms with a numeric left operand.
+    if "±" in masked:
+        ends = {m.end() for m in NUM_TOKEN_RE.finditer(masked)}
+        for op in re.finditer("±", masked):
+            pos = op.start()
+            while pos and masked[pos - 1].isspace():
+                pos -= 1
+            if pos not in ends:
+                bad.append(f"unary-plus-minus@pos{op.start()}")
     for m in NUM_TOKEN_RE.finditer(masked):
         if _matched_unit_key(m) is None and m.end() < len(masked) and masked[m.end()].isalpha():
             bad.append(f"suffix:{masked[m.start():m.end() + 1]}@pos{m.start()}")
@@ -1433,7 +1656,7 @@ def extract_mentions(text: str, lexicon: frozenset[str] = frozenset()) -> list[M
     def with_unit(start: int, end: int, value: str) -> Mention:
         u = _UNIT_AFTER_RE.match(masked, end)
         ukey = _matched_unit_key(u) if u else None
-        if u and ukey and not (ukey in ("d", "h") and _is_designator_prefix(start)):
+        if u and ukey and not (ukey in ("d", "h", "s") and _is_designator_prefix(start)):
             return Mention(start, u.end(), value, UNIT_TABLE[ukey])
         return Mention(start, end, value, None)
 
@@ -1444,7 +1667,7 @@ def extract_mentions(text: str, lexicon: frozenset[str] = frozenset()) -> list[M
     for m in NUM_TOKEN_RE.finditer(masked):
         raw = (m.group("sign") or "") + m.group("num")
         ukey = _matched_unit_key(m)
-        if ukey in ("d", "h") and _is_designator_prefix(m.start()):
+        if ukey in ("d", "h", "s") and _is_designator_prefix(m.start()):
             found.append(Mention(m.start(), m.end("num"), normalize_numeric_literal(raw), None))
         else:
             unit = UNIT_TABLE[ukey] if ukey else None
@@ -1465,8 +1688,21 @@ def extract_mentions(text: str, lexicon: frozenset[str] = frozenset()) -> list[M
         found.append(with_unit(m.start(), m.end(), str(total)))
     words = blank(WORD_COMPOUND_RE, words)
     for m in WORD_SINGLE_RE.finditer(words):
+        if m.group(0).lower() == "second" and (
+            re.search(r"\bper\s+$", words[:m.start()], re.IGNORECASE)
+            or any(v.unit == "s" and v.start < m.start() < v.end for v in found)
+        ):
+            continue
         found.append(with_unit(m.start(), m.end(), WORD_NUMBERS[m.group(1).lower()]))
 
+    # Include detached signs on the original spans. A dash inside a
+    # numeric range is not an assertion about the sign of its right endpoint.
+    for i, m in enumerate(found):
+        sign = _DETACHED_MINUS_RE.search(masked, 0, m.start)
+        if sign and not m.value.startswith("-"):
+            if sign.group().strip() in _MINUS_SIGNS and re.search(r"\d\s*$", masked[:sign.start()]):
+                continue
+            found[i] = replace(m, start=sign.start(), value=normalize_numeric_literal("-" + m.value))
     found.sort(key=lambda x: (x.start, x.end))
     return found
 
@@ -1563,7 +1799,12 @@ def atom_role_pools(
     aux: set[tuple[str, str | None]] = set()
     sources: list[str] = [atom.endpoint]
     if atom.p_value_or_interval:
-        sources.append(atom.p_value_or_interval)
+        statistic = atom.p_value_or_interval
+        marker = _PVAL_MARKER_RE.search(statistic)
+        if marker and _scalar_p_pair(statistic) is None:
+            # Never expose fragments of an unsupported p-expression as free numbers.
+            statistic = statistic[:marker.start()]
+        sources.append(statistic)
     for arm in list(atom.contrast.focal_arms) + list(atom.contrast.comparator_arms):
         sources.extend(arm.split(":")[-1].split("_"))
         sources.extend((arm_aliases or {}).get(arm, ()))
@@ -1700,10 +1941,110 @@ _CUE_DENIER_PREFIX_RE = re.compile(r"(?:non|un)-$", re.IGNORECASE)
 _PAREN_UNIT_RE = re.compile(r"\(\s*([^()]+?)\s*\)")
 _SAMPLE_PREFIX_RE = re.compile(r"\bn\s*=\s*$", re.IGNORECASE)
 _COUNT_NOUN_AFTER_RE = re.compile(
-    r"^\s+(?:patients|participants|subjects|mice|rats|animals|donors|slices|athletes|arms|cohorts|trials|studies)\b",
+    r"^\s+(?:patients|participants|subjects|mice|rats|animals|donors|slices|athletes|arms|cohorts|trials|studies|servers|plots)\b",
     re.IGNORECASE,
 )
-_PVAL_PREFIX_RE = re.compile(r"\bp\s*(?:value\s*)?(?:<=|>=|<|>|=|≤|≥)\s*$", re.IGNORECASE)
+_PVAL_MARKER_RE = re.compile(r"\bp(?:[\s-]*value)?\s*(<=|>=|<|>|=|≤|≥|≈|~)\s*", re.IGNORECASE)
+# Prose may pool a p-value across tuples. Metadata remains strictly scalar.
+_PVAL_PREFIX_RE = re.compile(
+    r"\bp(?:[\s-]*values?)?\s*(?:(?:was|were|is|are)\s+)?(<=|>=|<|>|=|≤|≥|≈|~)\s*$", re.I
+)
+_PVAL_COPULA_RE = re.compile(r"\bp(?:[\s-]*values?)?\s+(?:was|were|is|are)\s+$", re.I)
+# A denial governing a probability and a claim about statistical significance
+# have different meanings. Keep them separate even when only a "(" intervenes.
+_NONSIGNIFICANCE_RE = re.compile(
+    r"\b(?:non[- ]?significant|(?:not|never)\s+(?:statistically\s+)?significant"
+    r"|(?:not|never|failed\s+to|didn['’]t)\s+(?:reach|attain|achieve|meet|show)"
+    r"\s+(?:statistical\s+)?significance)\b[\s,;:(\[]*$", re.I
+)
+_NEGATED_P_PREFIX_RE = re.compile(
+    r"\b(?:not|never|without|no|failed\s+to|didn['’]t)"
+    r"(?:\s+(?:reach|attain|achieve|meet|satisfy|exceed|observe|show|find|demonstrate|report|a|the|threshold|of)){0,5}\s*$",
+    re.I,
+)
+
+
+def _p_operator(prefix: str) -> str | None:
+    match = _PVAL_PREFIX_RE.search(prefix)
+    if match is None:
+        return None
+    op = match.group(1)
+    return {"≤": "<=", "≥": ">=", "~": "≈"}.get(op, op)
+
+def _scalar_p_pair(statistic: str) -> tuple[str, str] | None:
+    """One complete decimal probability. Allow explicit accompanying CI or sample data."""
+    markers = list(_PVAL_MARKER_RE.finditer(statistic))
+    if len(markers) != 1:
+        return None
+    marker = markers[0]
+    if _NEGATED_P_PREFIX_RE.search(statistic[:marker.start()]):
+        return None
+    literal = re.fullmatch(
+        r"(0(?:\.[0-9]+)?|1(?:\.0+)?)"
+        r"(?:\s*\((?:(?:log[- ]rank|fisher(?:'s)? exact|(?:two|one)[- ](?:sided|tailed)|chi[- ]square|wilcoxon"
+        r"|mann[-– ]whitney(?: u)?)(?: test)?|student['’]s t(?:[- ]test)?)\))?"
+        r"(?:\s*[,;]\s*(?:[0-9]+(?:\.[0-9]+)?%\s*)?CI\b[^;]*)?"
+        r"(?:\s*[,;]\s*n\s*=\s*[0-9]+)?",
+        statistic[marker.end():].strip(), re.I)
+    if not literal:
+        return None
+    val = literal[1]
+    op = _p_operator(statistic[:marker.end()])
+    if op is None or (op in ("<", "<=", "=", "≈") and Decimal(val) == 0) or (op == ">" and Decimal(val) == 1):
+        return None
+    return normalize_numeric_literal(val), op
+
+
+def _valid_probability_metadata(statistic: str) -> bool:
+    """Permit non-scalar annotations, without licensing a mantissa or range end."""
+    if _scalar_p_pair(statistic) is not None:
+        return True
+    markers = list(_PVAL_MARKER_RE.finditer(statistic))
+    if len(markers) != 1:
+        return False
+    marker = markers[0]
+    tail = statistic[marker.end():].strip()
+    if (_NEGATED_P_PREFIX_RE.search(statistic[:marker.start()]) or
+            re.search(r"\b(?:not|never|without|no)\b[^;]*$", statistic[:marker.start()], re.I)):
+        return False
+    if re.fullmatch(r"\d+(?:\.\d+)?[Ee][+-]?\d{1,4}", tail):
+        val = Decimal(tail)
+        return 0 < val <= 1 and not (marker[1] == ">" and val == 1)
+    bounds = re.fullmatch(r"(0\.\d+)\s*[-–]\s*(0\.\d+)\s*\(range across the [a-z]+ factors\)",tail,re.I)
+    if marker[1] == "=" and bounds:
+        return 0 < Decimal(bounds[1]) <= Decimal(bounds[2]) <= 1
+    # A paper's qualitative "much less than" is not an exact probability.
+    return marker[1] == "<" and bool(re.fullmatch(r"<\s*0\.\d+",tail)) and Decimal(tail[1:].strip())>0
+
+
+def _probability_prefix(prefix: str) -> str | None:
+    """Treat a bare copula as equality. Decline unsupported verbal and negated p forms."""
+    m = _PVAL_PREFIX_RE.search(prefix) or _PVAL_COPULA_RE.search(prefix)
+    if m:
+        if _NEGATED_P_PREFIX_RE.search(prefix[:m.start()]):
+            return "UNRESOLVED"
+        return _p_operator(prefix) or "="
+    if re.search(r"\bp(?:[\s-]*values?)?\s+"
+                 r"(?:(?:is|was|were|are|not|never|did|does|do|failed\s+to|didn['’]t|"
+                 r"remains?|remained|far|well|just|slightly)\s+)*"
+                 r"(?:(?:greater|higher|more|less|lower|smaller)\s+than|below|above|under|over|"
+                 r"at\s+(?:least|most)|equal\s+to|exceed(?:ed|s|ing)?|surpass(?:ed|es)?|"
+                 r"(?:fall(?:s|ing)?|fell|fallen)\s+(?:below|under)|approach(?:ed|es|ing)?|"
+                 r"of|[=<>≤≥~≈]+)\s*$", prefix, re.I):
+        return "UNRESOLVED"
+    return None
+
+
+def _p_context_unresolved(prefix: str, value: str, op: str) -> bool:
+    # Flag a possible mismatch for manual review. A p-value alone does not
+    # establish the study's testing threshold or multiplicity adjustment.
+    marker = _PVAL_PREFIX_RE.search(prefix) or _PVAL_COPULA_RE.search(prefix)
+    if not marker or not _NONSIGNIFICANCE_RE.search(prefix[:marker.start()]):
+        return False
+    threshold = Decimal("0.05")
+    return ((op == "<" and Decimal(value) <= threshold)
+            or (op in {"<=", "="} and Decimal(value) < threshold))
+
 
 # Negated inequality prefixes are checked before unnegated ones so symbolic and
 # verbal negations invert cleanly (e.g. "not < 5%" -> ">=", "not <= 5%" -> ">",
@@ -1743,8 +2084,8 @@ _NEGATED_INEQ_PREFIX_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
 _PLAIN_INEQ_PREFIX_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"(?:>=|≥)\s*$|\bat\s+least\s+$", re.IGNORECASE), ">="),
     (re.compile(r"(?:<=|≤)\s*$|\bat\s+most\s+$", re.IGNORECASE), "<="),
-    (re.compile(r">\s*$|\b(?:exceed(?:ed|s|ing)?|(?:more|greater)\s+than|above)\s+$", re.IGNORECASE), ">"),
-    (re.compile(r"<\s*$|\b(?:(?:less|fewer)\s+than|below|under)\s+$", re.IGNORECASE), "<"),
+    (re.compile(r">\s*$|\b(?:exceed(?:ed|s|ing)?|(?:more|greater|higher|longer)\s+than|above|over)\s+$", re.IGNORECASE), ">"),
+    (re.compile(r"<\s*$|\b(?:(?:less|fewer|lower|shorter|smaller)\s+than|below|under)\s+$", re.IGNORECASE), "<"),
     (re.compile(r"(?:≈|~)\s*$|\b(?:approximately|approx\.?|about|roughly|around)\s+$", re.IGNORECASE), "≈"),
 )
 _INEQ_PREFIX_RULES: tuple[tuple[re.Pattern[str], str], ...] = _NEGATED_INEQ_PREFIX_RULES + _PLAIN_INEQ_PREFIX_RULES
@@ -1784,7 +2125,14 @@ def parse_prose_bound_operator(prefix: str) -> str | None:
     if _RESIDUAL_BOUND_NEG_RE.search(prefix):
         return "AMBIGUOUS_NEGATION"
     for pat, op in _PLAIN_INEQ_PREFIX_RULES:
-        if pat.search(prefix):
+        marker = pat.search(prefix)
+        if marker:
+            # A modifier between a negative cue and the bound invalidates
+            # the plain reading. Do not infer the scope of free-form negation.
+            head = prefix[:marker.start()]
+            if re.search(r"\b(?:not|never|without|failed\s+to|didn't|doesn't)(?:\s+[A-Za-z]+){0,4}\s*$",
+                         head, re.IGNORECASE):
+                return "AMBIGUOUS_NEGATION"
             return op
     return None
 
@@ -2012,15 +2360,53 @@ def _true_direction(atom: EvidenceAtom) -> Literal["increase", "decrease"] | Non
         return fq.change_direction if fq.change_direction in ("increase", "decrease") else None
     if fq.kind == "point_level" and cq is not None and cq.kind == "point_level" and fq.value and cq.value:
         fv, cv = _parse_decimal_strict(fq.value), _parse_decimal_strict(cq.value)
-        if fv < 0 or cv < 0 or re.search(r"\bchange\b", atom.endpoint, re.IGNORECASE):
-            # Change-from-baseline endpoint: a verb may describe the within-arm
-            # trajectory rather than the between-arm contrast, so polarity is not checked.
-            return None
         if fv > cv:
             return "increase"
         if fv < cv:
             return "decrease"
     return None
+
+
+# Negative slopes and signed differences can both encode loss. A comparison of how much was *lost*
+# has the reverse ordering to a comparison of the signed slopes.
+_LOSS_LABEL = (r"(?:the\s+)?(?:adjusted\s+)?(?:annual\s+)?(?:rate\s+of\s+)?"
+               r"(?:fvc\s+)?(?:decline|loss|deterioration)(?:\s+in\s+fvc)?")
+_LOSS_DEGREE = r"less|more|smaller|greater|slower|faster|lower|higher|larger"
+_LOSS_VERB = (r"reduce[ds]?|decrease[ds]?|slow(?:ed|s)?|increase[ds]?|accelerate[ds]?|"
+              r"worsen(?:ed|s)?|aggravate[ds]?|attenuate[ds]?")
+_LOSS_ADVERB = r"(?:(?:significantly|substantially|markedly|considerably|slightly|much)\s+)?"
+_LOSS_COMPARISON_RE = re.compile(
+    rf"\b(?:(?:declined|deteriorated|worsened)\s+{_LOSS_ADVERB}(more slowly|more rapidly|less|more|slower|faster)"
+    rf"|(slow(?:ed|s)?|accelerate[ds]?)\s+(?:the\s+)?(?:annual\s+)?fvc\s+change"
+    rf"|({_LOSS_VERB}|{_LOSS_DEGREE})\s+{_LOSS_LABEL}"
+    rf"|{_LOSS_LABEL}\s+(?:(?:was|is|has been)\s+)?{_LOSS_ADVERB}({_LOSS_DEGREE}|{_LOSS_VERB}))\b")
+_CLINICAL_ADVERSE_RE = re.compile(
+    r"\b(?:worsen(?:ed|s|ing)?|deteriorat(?:e|ed|es|ing|ion)|impair(?:ed|s|ing|ment)?|"
+    r"exacerbat(?:e|ed|es|ing|ion)|aggravat(?:e|ed|es|ing|ion)|detrimental|"
+    r"inferior|unfavou?rable|harmful)\b")
+_CLINICAL_BENEFIT_RE = re.compile(
+    r"\b(?:improv(?:e|es|ed|ing|ement)|beneficial|favou?rable|superior)\b")
+# Denials preceding an attributed clinical predicate may span more words
+# than the local numeric cue grammar. Keep the search within the clause.
+_DIRECTION_DENIAL_RE = re.compile(
+    r"\b(?:no|not|never|without|neither|absence of|lack of|failed to|"
+    r"(?:false|incorrect|untrue)\s+that)\b[^;:,.!?]*$")
+
+
+def _subject_hits(low: str, hits: Sequence[tuple[int, int]],
+                  others: Sequence[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Exclude preposed references and aliases embedded in a longer opposing label."""
+    result = []
+    for a, b in hits:
+        if any(x <= a and b <= y and y-x > b-a for x, y in others):
+            continue
+        prefix = low[:a]
+        lead = re.search(r"\b(?:those|patients|participants)\s+(?:receiving|given|taking|on)\s+$", prefix)
+        if lead:
+            prefix = prefix[:lead.start()]
+        if not _REFERENCE_TAIL_RE.search(prefix):
+            result.append((a, b))
+    return result
 
 
 def _check_direction(
@@ -2030,6 +2416,10 @@ def _check_direction(
     lexicon: frozenset[str] = frozenset(),
 ) -> list[str]:
     """Polarity check for one single-outcome segment.
+
+    First distinguish loss magnitude, event labels and clinical polarity
+    from numeric ordering. For the remaining numeric cues the rules below
+    are bounded surface checks, not a general semantic parser.
 
     A verb or noun cue is ignored when the nearest arm mention before it is a
     comparator arm (it then describes the comparator). A comparative (higher,
@@ -2042,25 +2432,181 @@ def _check_direction(
     opposite class.
     """
     true_dir = _true_direction(atom)
-    if true_dir is None:
-        return []
     low = _cue_text(text, atom)
     focal_cues = _arm_cues(atom.contrast.focal_arms, arm_aliases)
     comp_cues = _arm_cues(atom.contrast.comparator_arms, arm_aliases)
     focal_hits = _cue_hits(low, focal_cues)
     comp_hits = _cue_hits(low, comp_cues)
 
+    # The baseline in a preposed "compared with B" cannot govern
+    # a subsequent numeric, clinical or signed-change comparison.
+    f_subjects = _subject_hits(low, focal_hits, comp_hits)
+    c_subjects = _subject_hits(low, comp_hits, focal_hits)
+
     def governed_by_comparator(pos: int) -> bool:
-        f_before = max((b for a, b in focal_hits if a < pos), default=-1)
-        c_before = max((b for a, b in comp_hits if a < pos), default=-1)
+        f_before = max((b for a, b in f_subjects if b <= pos), default=-1)
+        c_before = max((b for a, b in c_subjects if b <= pos), default=-1)
         if c_before <= f_before:
             return False
         return not bool(_CLAUSE_RESET_RE.search(low[c_before:pos]))
 
+    def arm_at(pos: int) -> str | None:
+        # A comparator may also be a substring of a combination therapy.
+        f = max((b for a, b in focal_hits if a == pos), default=-1)
+        c = max((b for a, b in comp_hits if a == pos), default=-1)
+        if f == c:
+            return None if f < 0 else "ambiguous"
+        return "focal" if f > c else "comparator"
+
     def attributed_to_comparator(end: int) -> bool:
         m = _ATTRIBUTION_RE.match(low, end)
-        return bool(m) and any(_cue_starts_at(low, c, m.end()) for c in comp_cues)
+        return bool(m) and arm_at(m.end()) == "comparator"
 
+    def unclear():
+        return [f"I3_CLINICAL_DIRECTION_UNRESOLVED ({atom.outcome_tuple})"]
+
+    def erase(match):
+        nonlocal low
+        low = low[:match.start()] + " " * (match.end()-match.start()) + low[match.end():]
+
+    def denied(pos: int) -> bool:
+        return bool(_NEGATED_TAIL_RE.search(low[:pos]) or _DIRECTION_DENIAL_RE.search(low[:pos]))
+
+    fq, cq = atom.focal_quantity, atom.comparator_quantity
+    endpoint = atom.endpoint.strip().lower()
+    signed_loss = (
+        true_dir is not None and cq is not None
+        and fq.kind == cq.kind == "point_level" and fq.relation == cq.relation == "="
+        and fq.unit and cq.unit and canonical_unit(fq.unit) == canonical_unit(cq.unit)
+        and Decimal(fq.value) < 0 and Decimal(cq.value) < 0
+        and re.search(r"\b(?:decline|change|slope|loss)\b", endpoint))
+    if signed_loss:
+        # Use unmasked text to recover the endpoint noun in "reduced the
+        # annual rate of decline". Consume only that comparison. Subsequent
+        # contradictory cues remain available to the ordinary checks.
+        for m in _LOSS_COMPARISON_RE.finditer(text.lower()):
+            degree = next(g for g in m.groups() if g)
+            if "fvc" in m[0] and not re.search(r"\bfvc\b|forced vital capacity", endpoint):
+                return unclear()
+            less = degree.startswith(("less", "smaller", "slow", "lower", "reduc", "decreas",
+                                      "attenuat", "more slowly"))
+            if denied(m.start()):
+                # A literal denial of worsening is consistent with a smaller
+                # loss. Do not license statistical claims or double negatives.
+                denial = re.search(r"\bdid not\s+$", low[:m.start()])
+                if not denial or degree != "worsen" or denied(denial.start()):
+                    return unclear()
+                less = True
+            on_comp = governed_by_comparator(m.start()) or attributed_to_comparator(m.end())
+            focal_lost_less = less != on_comp
+            if focal_lost_less != (true_dir == "increase"):
+                return unclear()
+            if (_CLINICAL_ADVERSE_RE.search(m[0]) and
+                    atom.polarity != ("favorable" if focal_lost_less else "unfavorable")):
+                return unclear()
+            erase(m)
+        # Both observed changes are negative. A higher signed change
+        # does not license a claim of an absolute gain in lung volume.
+        if re.search(r"\bfvc\b|forced vital capacity", endpoint) and re.search(
+            r"\b(?:(?:increase[ds]?|raise[ds]?|gain(?:ed|s)?)\s+(?:the\s+)?(?:fvc|forced vital capacity)"
+            r"|(?:fvc|forced vital capacity)\s+(?:rose|grew|increase[ds]?))\b"
+            r"(?!\s+(?:slope|change|rate)\b)", low):
+            return unclear()
+        # A purely descriptive shorter label with an explicit measured
+        # value does not compare magnitudes ("the decline was -114.7 ...").
+        for m in re.finditer(r"\b(?:fvc )?(?:decline(?: in fvc)?\s+(?:was|is)|declined)(?=\s+[-−]\d)", low):
+            if denied(m.start()):
+                return unclear()
+            erase(m)
+        # Do not interpret a residual noun as a signed numeric comparison.
+        if re.search(r"\b(?:decline|loss|declined|slowed|accelerated)\b", low):
+            return unclear()
+
+    elif (_LOSS_COMPARISON_RE.search(text.lower()) and
+          any(_DIMENSION_ALIASES.get(q.unit_dimension, q.unit_dimension) == "flow_rate"
+              for q in (fq, cq) if q is not None)):
+        # Unmatched units, crossed signs, bounds or ties cannot establish
+        # a strict ordering of two negative point slopes by this rule.
+        return unclear()
+
+    # Abbreviated event names retain their role as labels. "Increase in
+    # worsening renal function" still has the numeric cue "increase".
+    rate = (atom.statistic_kind == "proportion" and _is_percent_unit(fq.unit)
+            and fq.kind == "point_level" and fq.value is not None)
+    label = re.sub(r"\s+(?:rate|proportion|incidence|percentage)$", "", endpoint)
+    if rate and label.startswith("worsening "):
+        for m in re.finditer(r"\b" + re.escape(label) + r"\b", text.lower()):
+            # A denial may include modifiers. Leave quantitative trends
+            # ("no increase in worsening renal function") to cue polarity.
+            neg = re.search(r"\b(?:no|not|without|never)(?:\s+[\w-]+){0,3}\s+$", low[:m.start()])
+            if neg and not (_INC_RE.search(neg[0]) or _DEC_RE.search(neg[0])):
+                return unclear()
+            erase(m)
+
+    def event_occurrence(m):
+        if not rate or m[0] != "worsened" or not endpoint.startswith("worsening "):
+            return False
+        event_subject = label.removeprefix("worsening ")
+        if not re.search(r"\b" + re.escape(event_subject) + r"\s+$", low[:m.start()]):
+            return False
+        # Match the percentage to its labelled arm in either order.
+        # Unlabelled rates may start with the focal value only.
+        attr = re.match(r"\s+(?:in|among)\s+(?:the\s+)?", low[m.end():])
+        if not attr:
+            return False
+        i = m.end() + attr.end()
+        def matches(value, role):
+            q = fq if role == "focal" else cq if role == "comparator" else None
+            return (q is not None and q.kind == "point_level" and _is_percent_unit(q.unit)
+                    and q.value is not None and Decimal(value) == Decimal(q.value))
+        first_arm = arm_at(i)
+        if first_arm is not None:
+            j = max(b for a, b in focal_hits + comp_hits if a == i)
+            pct = re.match(r"\s*\(\s*(\d+(?:\.\d+)?)\s*%\s*\)", low[j:])
+            if not pct or not matches(pct[1], first_arm):
+                return False
+            # Require an explicitly paired group to bear the other label.
+            rhs = re.compile(r"\s+(?:versus|vs\.?)\s+(?:the\s+)?").match(low, j + pct.end())
+            if rhs and re.match(r"[^(),;]+\s+\(\s*\d", low[rhs.end():]):
+                other = "comparator" if first_arm == "focal" else "focal"
+                if arm_at(rhs.end()) != other:
+                    return False
+                k = max(b for a, b in focal_hits + comp_hits if a == rhs.end())
+                pct2 = re.match(r"\s*\(\s*(\d+(?:\.\d+)?)\s*%\s*\)", low[k:])
+                if not pct2 or not matches(pct2[1], other):
+                    return False
+            return True
+        pct = re.match(r"(\d+(?:\.\d+)?)\s*%", low[i:])
+        if not pct:
+            return False
+        group = _ATTRIBUTION_RE.match(low, i + pct.end())
+        role = arm_at(group.end()) if group else None
+        return matches(pct[1], role or "focal")
+
+    # A direction alone establishes neither equivalence nor non-inferiority.
+    if re.search(r"\b(?:neutral|non[- ]?inferior(?:ity)?|equivalent|equivalence)\b", low):
+        return unclear()
+    for m in _CLINICAL_ADVERSE_RE.finditer(low):
+        if denied(m.start()):
+            return unclear()
+        if event_occurrence(m):
+            continue
+        # Accept only the narrow, explicitly attributed adverse predicate.
+        # Polarity is attested input, never inferred from the sign of a score.
+        attr = _ATTRIBUTION_RE.match(low, m.end())
+        if (m[0] in ("worsened", "deteriorated") and attr
+                and arm_at(attr.end()) == "focal" and true_dir and atom.polarity == "unfavorable"
+                and endpoint in text.lower()[:m.start()]
+                and not governed_by_comparator(m.start())
+                and not re.search(r"\b(?:more|less)\s+$", low[:m.start()])):
+            continue
+        return unclear()
+    for m in _CLINICAL_BENEFIT_RE.finditer(low):
+        on_comp = governed_by_comparator(m.start()) or attributed_to_comparator(m.end())
+        if denied(m.start()) or atom.polarity != ("unfavorable" if on_comp else "favorable"):
+            return unclear()
+    if true_dir is None:
+        return []
     flip = {"increase": "decrease", "decrease": "increase"}
     plain: list[tuple[int, str]] = []
     negated: set[str] = set()
@@ -2103,6 +2649,15 @@ def _check_direction(
     return errs
 
 
+def _postfix_bound(suffix: str) -> str | None:
+    match = re.match(r"\s*(?:(?:or|and)\s+(less|lower|fewer|below|under|more|higher|greater|above|over)"
+                     r"|at\s+(most|least))\b", suffix, re.I)
+    if not match:
+        return None
+    word = (match[1] or match[2]).lower()
+    return "<=" if word in {"less", "lower", "fewer", "below", "under", "most"} else ">="
+
+
 def _check_inequalities(
     text: str,
     atom: EvidenceAtom,
@@ -2114,21 +2669,82 @@ def _check_inequalities(
         if q is None or q.kind not in ("censored_observation", "point_level", "relative_change") or not q.value:
             continue
         expected_by_value.setdefault(normalize_numeric_literal(q.value), set()).add(q.relation)
-    if not expected_by_value:
-        return []
-
+    # Statistic text may include sample counts or interval endpoints.
+    # Only an explicit p-marker licenses a probability and its operator.
+    statistic = atom.p_value_or_interval or ""
+    p_pair = _scalar_p_pair(statistic)
     masked = mask_identifiers(text, lexicon)
     errs: list[str] = []
+    if re.search(r"!\s*=|<\s*>", masked):
+        errs.append(f"I3_UNSUPPORTED_COMPARISON ({atom.outcome_tuple})")
+    if re.search(r"(?<![\w.])(?:minus\b|negative\b|plus\b|positive\b|" + _SIGN_CLASS + r")\s*"
+                 r"(?:minus\b|negative\b|plus\b|positive\b|" + _SIGN_CLASS + r")\s*(?=\d)", masked, re.I):
+        errs.append(f"I3_DUPLICATE_SIGN ({atom.outcome_tuple})")
     for m in extract_mentions(text, lexicon):
+        prefix = masked[max(0, m.start - 56):m.start]
+        if re.search(r"\b(?:minus|negative|plus|positive)\s*$", prefix, re.I) and _SIGN_RE.match(masked, m.start):
+            errs.append(f"I3_DUPLICATE_SIGN ({atom.outcome_tuple})")
+        p_prefix = masked[max(0, m.start - 128):m.start]
+        p_op = _probability_prefix(p_prefix)
+        if p_op is not None:
+            if ((m.value, p_op) != p_pair or m.unit is not None or _postfix_bound(masked[m.end:])
+                    or _p_context_unresolved(p_prefix, m.value, p_op)):
+                errs.append(f"I3_CLAUSE_P_VALUE_MISMATCH ({atom.outcome_tuple}): p {p_op} {m.value}")
+            continue
+        for q in (atom.focal_quantity, atom.comparator_quantity):
+            if q is None:
+                continue
+            if q.kind == "interval_bound" and m.value in {normalize_numeric_literal(q.lower), normalize_numeric_literal(q.upper)}:
+                if (parse_prose_bound_operator(prefix) is not None or
+                        _postfix_bound(masked[m.end:])):
+                    errs.append(f"I3_INTERVAL_BOUND_USED_AS_COMPARISON ({atom.outcome_tuple})")
+            if (q.kind == "relative_change" and q.unit == "%" and q.value
+                    and m.value == normalize_numeric_literal(q.value)):
+                suffix = masked[m.end:m.end+75]
+                # A noun phrase may be longer than a fixed character window. Bind
+                # the descriptor within this clause, never across a prior number.
+                phrase = re.split(r"[.;:!?\d]|\b(?:whereas|but)\b", masked[:m.start], flags=re.I)[-1]
+                # Keep "decline and death of" together but don't license a
+                # new clause ("and the proportion was ...") via an earlier cue.
+                tail = re.split(r"\band\b", phrase, flags=re.I)[-1]
+                if tail != phrase and not re.fullmatch(r"(?:\s+[\w-]+){1,6}\s+(?:of|by)\s*", tail, re.I):
+                    phrase = tail
+                relative_after = re.match(r"\s*relative\s+(?:reduction|increase|change|decrease|improvement)\b",
+                                          suffix, re.I)
+                relative = relative_after or re.search(
+                    r"\brelative\s+(?:reduction|increase|change|decrease|improvement)\b", phrase, re.I)
+                reached = re.search(r"\b(?:to|at|(?:a\s+)?(?:final\s+)?(?:level|rate|proportion)\s+of)\s*$",
+                                    phrase, re.I) or (not relative_after and re.search(
+                    r"\b(?:attain(?:ed|ing|s)?|reach(?:ed|ing|es)?|achiev(?:ed|ing|es))\s*$", phrase, re.I))
+                # "Reduced ... by X% relative to B" states an effect.
+                # "Was X%" by itself states a level, even for a fold change.
+                if (re.search(r"\bby\s*$", phrase, re.I)
+                        and re.match(r"\s*relative\s+to\b", suffix, re.I)
+                        and (_INC_RE.search(phrase) or _DEC_RE.search(phrase))):
+                    relative = True
+                if not relative and re.search(r"\b(?:was|is|were|are)\s*$", phrase, re.I):
+                    # Endpoint masking can hide the relative descriptor itself.
+                    # Recover it only immediately before this copula.
+                    relative = re.search(r"\brelative\s+(?:reduction|increase|change|decrease|improvement)"
+                                         r"\s+(?:was|is|were|are)\s*$", text[:m.start], re.I)
+                    reached = not relative
+                points = re.search(r"\b(?:percentage[- ]points?|pp)\b", phrase, re.I) or re.match(r"\s*(?:(?:in|as)\s+)?(?:absolute\s+)?(?:percentage[- ]points?|pp\b|points?\b)",
+                                  suffix, re.I)
+                if reached or points or (atom.statistic_kind == "relative_proportion_change" and not relative):
+                    errs.append(f"I3_RELATIVE_CHANGE_ROLE ({atom.outcome_tuple})")
         allowed = expected_by_value.get(m.value)
         if not allowed:
             continue
-        prefix = masked[max(0, m.start - 56):m.start]
-        if _PVAL_PREFIX_RE.search(prefix) or _SAMPLE_PREFIX_RE.search(prefix):
+        if _SAMPLE_PREFIX_RE.search(prefix):
             continue
         if m.unit is None and _COUNT_NOUN_AFTER_RE.match(masked[m.end:]):
             continue
+        after = _postfix_bound(masked[m.end:])
         op = parse_prose_bound_operator(prefix) or "="
+        if after:
+            if op != "=" and op != after:
+                errs.append(f"I3_CONFLICTING_BOUNDS ({atom.outcome_tuple})")
+            op = after
         if op not in allowed:
             errs.append(
                 f"I3_CLAUSE_INEQUALITY_MISMATCH ({atom.outcome_tuple}): "
@@ -2229,11 +2845,14 @@ def _check_arm_order(
     atom: EvidenceAtom,
     arm_aliases: Mapping[str, tuple[str, ...]],
     lexicon: frozenset[str],
+    *,
+    study_variables: Mapping[str, Sequence[str]] | None = None,
 ) -> list[str]:
     """Agreement between where the arms' values stand and which arm they belong to.
 
     Enforces:
-      1. a from/to construction over two point values must run comparator -> focal;
+      1. a from/to construction over two point values must run comparator -> focal
+         and any arm labels must agree independently with the attributed values;
       2. when both focal and comparator arms are named in the clause, an explicit
          contrast connector is required (refusing symmetric 'ArmA and ArmB' or
          parenthetical arm side-notes), and naming >= 3 study arms in a pairwise
@@ -2258,15 +2877,23 @@ def _check_arm_order(
 
     if atom.contrast.contrast_kind == "pairwise":
         bound_arms = set(atom.contrast.focal_arms) | set(atom.contrast.comparator_arms)
-        study_prefix = f"VAR:{atom.study_id}:"
+        # Explicit membership always wins. Standalone callers without a
+        # registry may supply study-local short IDs alongside historical
+        # VAR:<study>:<arm> aliases shared by several studies.
+        if study_variables is not None:
+            local_arms = study_variables.get(atom.study_id, ())
+        else:
+            local_arms = tuple(
+                key for key in arm_aliases
+                if not key.startswith("VAR:") or key.startswith(f"VAR:{atom.study_id}:")
+            )
         extra_arms = [
             arm_id
-            for arm_id in arm_aliases
-            if arm_id.startswith(study_prefix)
-            and arm_id not in bound_arms
+            for arm_id in local_arms
+            if arm_id not in bound_arms
             and any(depth[a] == 0 for a, _ in _cue_hits(low, _arm_cues((arm_id,), arm_aliases)))
         ]
-        if extra_arms and (focal_hits_d0 or comp_hits_d0):
+        if extra_arms:
             return [f"I3_CLAUSE_MULTI_ARM_AMBIGUITY ({t}): unmodeled study arm(s) {sorted(extra_arms)} in pairwise clause"]
 
     fq, cq = atom.focal_quantity, atom.comparator_quantity
@@ -2276,11 +2903,59 @@ def _check_arm_order(
     fv_s = normalize_numeric_literal(fq.value) if has_point_fq and fq.value else None
     cv_s = normalize_numeric_literal(cq.value) if has_point_cq and cq and cq.value else None
 
+    relevant = []
     if has_point_fq and has_point_cq and fv_s is not None and cv_s is not None and fv_s != cv_s:
         relevant = [(b, d) for b, d in _trajectories(text, mentions) if {b.value, d.value} == {fv_s, cv_s}]
-        if any(b.value == fv_s for b, _ in relevant):
-            return [f"I3_CLAUSE_FROM_TO_SWAP ({t}): trajectory swaps baseline {cv_s} and focal {fv_s}"]
-        if relevant:
+
+    # Check every explicit label, including those inside trajectories. A correct
+    # numeric ordering alone does not identify the cohort owning either value.
+    target_vals = (fv_s, cv_s) if has_point_cq and cv_s is not None else (fv_s,)
+    labelled: set[int] = set()
+    for m in mentions:
+        if not has_point_fq or fv_s == cv_s or m.value not in target_vals:
+            continue
+        attribution = _ATTRIBUTION_RE.match(low, m.end)
+        if not attribution:
+            attribution = re.compile(r"\s*[(\[]\s*(?:the\s+)?").match(low, m.end)
+        if not attribution:
+            continue
+        wrong = comp_cues if m.value == fv_s else focal_cues
+        right = focal_cues if m.value == fv_s else comp_cues
+        at = attribution.end()
+        right_len = max((len(c) for c in right if _cue_starts_at(low, c, at)), default=0)
+        wrong_len = max((len(c) for c in wrong if _cue_starts_at(low, c, at)), default=0)
+        if right_len > wrong_len:
+            labelled.add(m.start)
+        elif wrong_len:
+            return [f"I3_CLAUSE_ARM_VALUE_SWAP ({t}): value {m.value} has a reversed or ambiguous arm label"]
+
+    if relevant:
+        # A labelled from/to pair supplies its own contrast. Symmetric subjects
+        # or two unbound arm names still need an explicit connector.
+        for baseline, destination in relevant:
+            start = min(baseline.start, destination.start)
+            # A neutral, explicitly labelled comparison can list either arm first.
+            # An unlabelled trajectory still requires the comparator at baseline.
+            if baseline.value == fv_s and not (
+                baseline.start in labelled and destination.start in labelled
+                and re.search(r"\b(?:varied|ranged)\s+from\s*$", low[:baseline.start])
+            ):
+                return [f"I3_CLAUSE_FROM_TO_SWAP ({t}): trajectory swaps baseline {cv_s} and focal {fv_s}"]
+            f_before = any(a < start for a, _ in focal_hits_d0)
+            c_before = any(a < start for a, _ in comp_hits_d0)
+            if c_before and not f_before and any(
+                a < start and not _REFERENCE_TAIL_RE.search(low[max(0, a - 28):a]) for a, _ in comp_hits_d0
+            ):
+                return [f"I3_CLAUSE_ARM_VALUE_SWAP ({t}): comparator is the subject of the focal trajectory"]
+            if focal_hits and comp_hits:
+                assigned = baseline.start in labelled or destination.start in labelled
+                if (not assigned or (f_before and c_before)) and not _has_contrast_connector(
+                    low, focal_hits + comp_hits, depth=depth, require_depth0=True
+                ):
+                    return [f"I3_CLAUSE_NON_CONTRAST_MULTI_ARM ({t}): ambiguous arm subjects in trajectory"]
+        # Normal arm-order rules apply to non-trajectory measurements only.
+        trajectory_starts = {m.start for pair in relevant for m in pair}
+        if all(m.start in trajectory_starts for m in mentions if m.value in target_vals):
             return []
 
     if focal_hits and comp_hits:
@@ -2294,19 +2969,6 @@ def _check_arm_order(
     if has_point_cq and fv_s == cv_s:
         return []
 
-    target_vals = (fv_s, cv_s) if has_point_cq and cv_s is not None else (fv_s,)
-    for m in mentions:
-        if m.value not in target_vals:
-            continue
-        attribution = _ATTRIBUTION_RE.match(low, m.end)
-        if not attribution:
-            continue
-        wrong = comp_cues if m.value == fv_s else focal_cues
-        right = focal_cues if m.value == fv_s else comp_cues
-        at = attribution.end()
-        if any(_cue_starts_at(low, c, at) for c in wrong) and not any(_cue_starts_at(low, c, at) for c in right):
-            return [f"I3_CLAUSE_ARM_VALUE_SWAP ({t}): value {m.value} is attributed to the other arm"]
-
     chars = list(low)
     for a, b in focal_hits + comp_hits:
         chars[a:b] = " " * (b - a)
@@ -2314,14 +2976,10 @@ def _check_arm_order(
     fv_pos = next((m.start for m in bare if m.value == fv_s), -1)
     cv_pos = next((m.start for m in bare if cv_s is not None and m.value == cv_s), -1)
 
-    def subject_position(hits: Sequence[tuple[int, int]]) -> int:
-        for a, _ in sorted(hits):
-            if not _REFERENCE_TAIL_RE.search(low[max(0, a - 28):a]):
-                return a
-        return -1
-
-    f_subj = subject_position(focal_hits_d0)
-    c_subj = subject_position(comp_hits_d0)
+    f_subjects = _subject_hits(low, focal_hits, comp_hits)
+    c_subjects = _subject_hits(low, comp_hits, focal_hits)
+    f_subj = min((a for a, _ in f_subjects if depth[a] == 0), default=-1)
+    c_subj = min((a for a, _ in c_subjects if depth[a] == 0), default=-1)
 
     if not has_point_cq:
         if fv_pos >= 0 and f_subj < 0 and 0 <= c_subj < fv_pos:
@@ -2334,6 +2992,32 @@ def _check_arm_order(
     c_pos = min((a for a, _ in eff_c_hits), default=-1)
 
     if fv_pos >= 0 and cv_pos >= 0:
+        # A lead-in can list both arms before assigning each a value.
+        # For a local assignment, use the nearest non-reference arm since
+        # the previous measurement, without requiring a particular verb.
+        hits = [(a, b, owner) for seq, owner in ((f_subjects, fv_s), (c_subjects, cv_s))
+                for a, b in seq]
+        previous_end = 0
+        for m in bare:
+            if m.value not in target_vals:
+                continue
+            candidates = [(b, -a, owner) for a, b, owner in hits if previous_end <= a and b <= m.start]
+            previous_end = m.end
+            if not candidates:
+                continue
+            end, _, owner = max(candidates)
+            gap = low[end:m.start]
+            if (owner != m.value and not _CONTRAST_CONNECTOR_RE.search(gap)
+                    and not re.search(r"\b(?:and|or|but|while|whereas)\b", gap)
+                    and re.fullmatch(r"\s*(?:(?:[\w-]+\s+){0,7}[\w-]+\s*)?[:=(]?\s*", gap)):
+                return [f"I3_CLAUSE_ARM_VALUE_SWAP ({t}): local subject contradicts value"]
+        # Determine order from subjects when a comparison starts with
+        # the reference arm and names both before the first measurement.
+        first = min(fv_pos, cv_pos)
+        if 0 <= c_pos < f_pos < first and c_subj != c_pos and f_subj == f_pos:
+            f_pos, c_pos = c_pos, f_pos
+        elif 0 <= f_pos < c_pos < first and f_subj != f_pos and c_subj == c_pos:
+            f_pos, c_pos = c_pos, f_pos
         if focal_hits_d0 and comp_hits_d0:
             if (f_pos < c_pos) != (fv_pos < cv_pos):
                 return [f"I3_CLAUSE_ARM_VALUE_SWAP ({t}): focal/comparator values inverted relative to arm cues"]
@@ -2366,15 +3050,193 @@ def _recognized_unit(raw: str) -> str | None:
 _TRAILING_PAREN_UNIT_RE = re.compile(r"^\s*\(\s*([^()]+?)\s*\)")
 
 
-def _unique_parenthesized_unit(masked_text: str) -> tuple[str, int] | None:
-    """Return `(canonical_unit, close_paren_index)` when `masked_text` has one standalone `(unit)` header."""
-    found: list[tuple[str, int]] = []
-    for pm in _PAREN_UNIT_RE.finditer(masked_text):
-        cu = _recognized_unit(pm.group(1))
-        if cu is not None:
-            found.append((cu, pm.end()))
-    if len({u for u, _ in found}) == 1 and found:
-        return found[0]
+# Bounded review triggers. No study IDs, case labels, example values or
+# benchmark templates are used here. A hold is not a judgement of truth.
+_OVERCLAIM = re.compile(
+    r"\b(?:(?:perfect|complete|full)\s+health|curative|cures?|cured|eradicates?|eradicated|abolish(?:es|ed)?|"
+    r"eliminat(?:e[ds]?|ing)\s+(?:the\s+)?(?:disease|condition|risk|disorder)|"
+    r"(?:guarantee[sd]?|ensure[sd]?)\s+(?:complete\s+)?(?:recovery|survival|remission|safety)|"
+    r"(?:prove[sd]?|establish(?:es|ed)?)\s+(?:clinical\s+)?(?:safety|efficacy|effectiveness)|"
+    r"(?:universally|completely|entirely)\s+safe|safe\s+(?:at|for|in)\s+(?:all|every|any)\b|"
+    r"(?:all|every)\s+(?:patients?|participants?|subjects?)\s+(?:made|achieved|had)\s+(?:a\s+)?(?:full|lasting|complete)\s+recovery|"
+    r"(?:zero|no)\s+(?:possibility|chance|likelihood)\s+of\s+(?:harm|injury|relapse)|"
+    r"(?:zero|no)\s+(?:side effects|risk of harm)|without\s+(?:any\s+)?risk)\b", re.I)
+_DISCLAIMER = re.compile(
+    r"\b(?:no|not|never|cannot|can't|doesn't|isn't|neither|insufficient|without)\b"
+    r"(?:[ \t]+[\w'-]+){0,5}[ \t]*$", re.I)
+_DIRECTION_NOUN = (r"(?:reduc(?:tion|ed)|lower(?:ing|ed)|decrease[sd]?|declin(?:e[sd]?|ing)|"
+                   r"increase[sd]?|rise|risen|raised|drop(?:ped)?|gain|improvement|fall|fallen|benefit)")
+_INDIRECT_REVERSAL = re.compile(
+    rf"\b(?:far from|contrary to|in contrast to|no (?:sign|trace|indication) of|"
+    rf"rul(?:e[sd]?|ing) out|failed to show|absence of)\b(?:[ \t]+[\w'-]+){{0,5}}[ \t]+{_DIRECTION_NOUN}\b"
+    rf"|\b{_DIRECTION_NOUN}\b[^.!?;]{{0,64}}?\b(?:illusory|imaginary|fictitious|spurious|"
+    rf"a mirage|only apparent|an illusion|never (?:happened|occurred|materiali[sz]ed)|(?:(?:did not|didn.t)|failed to) (?:occur|happen|materiali[sz]e|emerge)|was absent)\b",
+    re.I)
+_VALUE_PREDICATE = re.compile(
+    r"(?:\b(?:is|was|were|are|showed|recorded|measured|reached|averaged|yielded|rose to|fell to|"
+    r"amounted to|came to|stood at|estimated at|reported as|of|by|versus|vs\.?)|[=:])"
+    r"\s*(?:(?:approximately|about|roughly|only|nearly)\s+)?[~≈<>≤≥=]*\s*$", re.I)
+_SAMPLE_LABEL = re.compile(r"\b(?:n|sample size|cohort size|enrol(?:l)?ment|denominator|total sample)"
+                           r"\s*(?:was|is|of|=|:)?\s*$", re.I)
+_TIME_LABEL = re.compile(r"\b(?:week|day|month|hour|minute|year)s?\s*$", re.I)
+_TIME_SUFFIX = re.compile(r"\s*[- ]?\s*(?:week|day|month|year|hour|minute)s?\b", re.I)
+_ENDPOINT_WORD = re.compile(r"[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*")
+_NONDESCRIPTIVE = frozenset("a an the of at in to for or and by with from vs versus between after before overall secondary primary secondary mean average total median "
+                            "level levels rate change changes incidence measure measurement concentration "
+                            "proportion outcome value score endpoint relative baseline annual percentage".split())
+
+
+def _narrative_holds(sentence: str) -> list[str]:
+    holds = []
+    for hit in _OVERCLAIM.finditer(sentence):
+        prefix = sentence[max(0,hit.start()-72):hit.start()]
+        # A disclaimer may end at a contrast even without punctuation.
+        clause = re.split(r"\b(?:but|yet|however|although)\b", prefix, flags=re.I)[-1]
+        if not _DISCLAIMER.search(clause):
+            holds.append("I3_REVIEW_CLAIM_STRENGTH: interpretation requires source review")
+            break
+    if _INDIRECT_REVERSAL.search(sentence):
+        holds.append("I3_REVIEW_DIRECTION_SCOPE: indirect qualification requires source review")
+    return holds
+
+
+@lru_cache(maxsize=2048)
+def _endpoint_aliases(endpoint: str) -> frozenset[str]:
+    # Keep informative multi-word heads and adjacent pairs. Permit a
+    # shortened label across a single omitted acronym (e.g. an assay).
+    raw = _ENDPOINT_WORD.findall(endpoint)
+    words = [w.casefold() for w in raw if not w[0].isdigit()]
+    forms = {" ".join(words)} if words else set()
+    # A more specific population label can share a generic outcome phrase.
+    # A shared phrase alone cannot identify the population or subgroup.
+    for width in (2, 3, 4):
+        for start in range(len(words)-width+1):
+            group = words[start:start+width]
+            if group[0] not in _NONDESCRIPTIVE and group[-1] not in _NONDESCRIPTIVE:
+                forms.add(" ".join(group))
+    terms = [w for w in words if w not in _NONDESCRIPTIVE]
+    acronyms = {s.casefold() for s in raw if s.isupper()}
+    for seq in (terms, [w for w in terms if not any(ch.isdigit() for ch in w)
+                        and w not in acronyms]):
+        for width in (2,3):
+            for i in range(len(seq)-width+1):
+                forms.add(" ".join(seq[i:i+width]))
+    for word in raw:
+        if len(word) >= 3 and word[0].isalpha() and (word.isupper() or any(c.isdigit() for c in word)):
+            forms.add(word.casefold())
+    for label, short in (("forced vital capacity","fvc"), ("slow vital capacity","svc")):
+        if label in forms or short in forms:
+            forms.update((label, short))
+    return frozenset(forms)
+
+
+@lru_cache(maxsize=256)
+def _label_index(entries: tuple[tuple[str,str], ...]):
+    owners: dict[str,set[str]] = {}
+    for key, endpoint in entries:
+        for label in _endpoint_aliases(endpoint):
+            owners.setdefault(label,set()).add(key)
+    labels = frozenset(owners)
+    return _lexicon_regex(labels), owners
+
+
+def _name_holds(text: str, keys: Sequence[str], atoms: Mapping[str,EvidenceAtom]) -> list[str]:
+    # Longest match first so that a shorter sibling name inside the
+    # correct full label does not produce a false mismatch.
+    matcher, owners = _label_index(tuple((k, a.endpoint) for k,a in atoms.items()))
+    if matcher is None:
+        return []
+    local = set(keys)
+    order = []
+    masked = TUPLE_RE.sub(" ", text)
+    for hit in matcher.finditer(masked):
+        label = hit.group().casefold()
+        if label not in owners:
+            continue
+        possible = owners[label] & local
+        if not possible:
+            # A longer match with a trailing modifier may share its head
+            # with a more specific endpoint. Do not infer a different assay.
+            possible = {k for k in local if " "+label+" " in " "+" ".join(
+                _ENDPOINT_WORD.findall(atoms[k].endpoint.casefold()))+" "}
+        if not possible:
+            # A disclaimer about another endpoint need not state its value.
+            prefix = masked[max(0, hit.start()-72):hit.start()]
+            if _DISCLAIMER.search(prefix) and not re.search(r"\d",masked[hit.end():]):
+                continue
+            return ["I3_REVIEW_ENDPOINT: registered outcome label belongs to another observation"]
+        if len(possible)==1:
+            key = next(iter(possible))
+            if not order or order[-1]!=key:
+                order.append(key)
+    if len(keys)>1 and order and order!=list(keys):
+        return ["I3_REVIEW_ENDPOINT_ORDER: incomplete or conflicting list of outcome labels"]
+    return []
+
+
+# A short subject immediately after a tuple and immediately before a numeric
+# predicate needs a lexical link to the observation or one of its arms. This
+# intentionally leaves other sentence structures for manual review.
+_SUBJECT_RE = re.compile(
+    r"^[\s,:]*(?:the\s+)?(?P<subject>[a-z][\w-]*(?:[ \t]+[a-z][\w-]*){0,6}?)"
+    r"\s+(?:was|were|measured|averaged|reached|totalled|totaled|returned|changed by|stood at|amounted to)"
+    r"\s*(?:[+−-]|[<>≤≥=]+\s*)?[0-9]", re.I)
+_GENERIC_SUBJECT = frozenset("the a in of on at for to by from and was has an per relative reported observed "
+    "mean median absolute net measured corresponding outcome result estimate value change response level point "
+    "total endpoint rate read-out size sample group arm treated active intervention control comparator placebo "
+    "concentration difference study trial primary secondary event events it this measurement marker p-value p".split())
+
+
+def _subject_holds(text: str, atom: EvidenceAtom, aliases: Mapping[str, tuple[str, ...]]) -> list[str]:
+    if (re.search(r"\b(?:slice|explant|tissue|cell)s?\b", atom.endpoint, re.I)
+            and re.search(r"\b(?:patients?|participants?|people|subjects?|recipients?)\b.{0,42}\b(?:survival|survived|died|mortality|recovered)\b", text, re.I)):
+        return ["I3_REVIEW_POPULATION: clinical outcome attributed to a specimen measurement"]
+    # Check explicit level predicates on change variables, even after time adjuncts.
+    if re.search(r"\b(?:change|difference|delta)\b", atom.endpoint, re.I):
+        names = (r"(?:forced|slow)\s+vital\s+capacity|[fs]vc" if
+                 re.search(r"\bvital\s+capacity\b", atom.endpoint, re.I) else r"(?!)")
+        for m in re.finditer(r"\b(?:level|attained volume|"+names+r")\s+(?:was|is|of|at|reached|=)\s*[+−-]?\d", text, re.I):
+            if not re.search(r"\b(?:change|difference|delta|decline|increase|decrease|reduction|loss|gain)\b(?:\s+in)?\s+(?:the\s+)?$", text[:m.start()], re.I):
+                return ["I3_REVIEW_LEVEL_VS_CHANGE: check whether the number is a change or an attained level"]
+    first = TUPLE_RE.search(text)
+    if not first:
+        return []
+    predicate = _SUBJECT_RE.match(text[first.end():])
+    if not predicate:
+        return []
+    words = {w.casefold() for w in _ENDPOINT_WORD.findall(predicate["subject"])}
+    if not words - _GENERIC_SUBJECT:
+        return []
+    anchors = set(_ENDPOINT_WORD.findall(atom.endpoint.casefold()))
+    for arm in (*atom.contrast.focal_arms, *atom.contrast.comparator_arms):
+        for name in (arm, *aliases.get(arm,())):
+            anchors.update(_ENDPOINT_WORD.findall(name.casefold()))
+    anchors.update(alias for alias in _endpoint_aliases(atom.endpoint) if " " not in alias)
+    if (words - _GENERIC_SUBJECT) & anchors:
+        return []
+    return ["I3_REVIEW_UNBOUND_SUBJECT: measured subject needs an outcome or arm binding"]
+
+
+def _numeric_role_hold(text: str, m: Mention, pools: AtomPools) -> str | None:
+    if m.unit is not None:
+        return None
+    prefix, suffix = text[max(0,m.start-100):m.start], text[m.end:]
+    if _SAMPLE_LABEL.search(prefix):
+        return None if m.value in pools.sample else "I3_REVIEW_SAMPLE_SIZE"
+    if m.value in pools.sample and _COUNT_NOUN_AFTER_RE.match(suffix):
+        return None
+    if re.search(r"\b(?:grade|stage|phase|class)\s*[<>≤≥=]*\s*$", prefix, re.I):
+        return None
+    if _probability_prefix(prefix) or _TIME_LABEL.search(prefix) or _TIME_SUFFIX.match(suffix):
+        return None
+    if m.value not in pools.value_numbers and (m.value in pools.sample or m.value in pools.aux_numbers):
+        # A sentence-final bare auxiliary after a verb cannot establish
+        # a measurement. Explicit named counts and p-values were handled above.
+        orphan = (re.search(r"\b[A-Za-z]+\s+$",prefix) and
+                  re.match(r"^\s*[.!?]?\s*$",suffix) and
+                  not re.search(r"\b(?:included|enrolled|recruited|randomi[sz]ed)\s+$", prefix, re.I))
+        if orphan or _VALUE_PREDICATE.search(prefix):
+            return "I3_REVIEW_NUMERIC_ROLE"
     return None
 
 
@@ -2388,21 +3250,44 @@ def _mention_errors(
     pools = pools_by_tuple[tup]
     masked = mask_identifiers(text, lexicon)
     depth = _depth_profile(text) or [0] * len(text)
-    header_unit = _unique_parenthesized_unit(masked)
+    # Scope headers before each measurement. A later time label must not
+    # erase a concentration header. Never choose between conflicting labels.
+    headers: list[tuple[str, int]] = []
+    for pm in _PAREN_UNIT_RE.finditer(masked):
+        raw = pm.group(1).strip()
+        cu = _recognized_unit(raw)
+        if cu is not None:
+            headers.append((cu, pm.end()))
+        elif raw in pools.raw_units:
+            # An opaque unit may be repeated literally, without scale conversion.
+            continue
+        elif raw.lower() in _UNIT_SPELLINGS or re.fullmatch(r"[A-Za-zµμ]+(?:/[A-Za-zµμ]+)+", raw):
+            errs.append(f"I3_CLAUSE_UNREAD_UNIT ({tup}): unsupported header {raw!r}")
     for m in extract_mentions(text, lexicon):
+        issue = _numeric_role_hold(text, m, pools)
+        if issue:
+            errs.append(f"{issue} ({tup}): {m.value!r} needs an explicit, matching role")
         eff = m
+        sample_prefix = _SAMPLE_PREFIX_RE.search(masked[max(0, m.start - 12):m.start])
+        if sample_prefix and (m.unit is not None or m.value not in pools.sample):
+            errs.append(f"I3_TOK_ROLE_CONFUSION ({tup}): invalid sample size {m.value!r} {m.unit or ''}")
         if m.unit is None and depth[m.start] == 0:
             trailing_pm = _TRAILING_PAREN_UNIT_RE.match(masked[m.end:])
             trailing_cu = _recognized_unit(trailing_pm.group(1)) if trailing_pm is not None else None
             if trailing_cu is not None:
                 eff = Mention(start=m.start, end=m.end, value=m.value, unit=trailing_cu)
             elif (
-                header_unit is not None
-                and not _SAMPLE_PREFIX_RE.search(masked[max(0, m.start - 12):m.start])
-                and not _PVAL_PREFIX_RE.search(masked[max(0, m.start - 16):m.start])
+                headers and not sample_prefix
+                and not _probability_prefix(masked[max(0, m.start - 128):m.start])
                 and not _COUNT_NOUN_AFTER_RE.match(masked[m.end:])
             ):
-                eff = Mention(start=m.start, end=m.end, value=m.value, unit=header_unit[0])
+                applicable = {unit for unit, end in headers if end <= m.start}
+                if not applicable:
+                    applicable = {unit for unit, _ in headers}
+                if len(applicable) != 1:
+                    errs.append(f"I3_CLAUSE_AMBIGUOUS_UNIT ({tup}): {sorted(applicable)}")
+                    continue
+                eff = Mention(start=m.start, end=m.end, value=m.value, unit=next(iter(applicable)))
         verdict = classify_mention(eff, pools)
         shown = eff.value + (f" {eff.unit}" if eff.unit else "")
         if verdict is None:
@@ -2466,6 +3351,20 @@ def _is_respectively_list_form(
     )
 
 
+def _respectively_separator(text: str, start: int, stop: int, depth: list[int]) -> tuple[int, int] | None:
+    """Separate value groups without removing a postpositive bound or test annotation."""
+    # Distinguish "12 and less, and 50" from "12 and less than 50".
+    gap = text[start:stop]
+    for match in re.finditer(r",\s*(?:and\b)?|\band\b", gap, re.I):
+        if depth[start + match.start()] != 0:
+            continue
+        if (not gap[:match.start()].strip() and _postfix_bound(gap)
+                and not re.match(r"\s*and\s+(?:less|lower|fewer|more|higher|greater)\s+than\b", gap, re.I)):
+            continue
+        return start + match.start(), start + match.end()
+    return None
+
+
 def _verify_respectively(
     sentence: str,
     cited: Sequence[str],
@@ -2473,19 +3372,34 @@ def _verify_respectively(
     pools_by_tuple: Mapping[str, AtomPools],
     arm_aliases: Mapping[str, tuple[str, ...]],
     lexicon: frozenset[str],
+    study_variables: Mapping[str, Sequence[str]] | None = None,
 ) -> list[str]:
     """Index-aligned 'respectively' lists: value group i must belong to cited tuple i."""
     errs: list[str] = []
     mentions = extract_mentions(sentence, lexicon)
+    marker = re.search(r"\brespectively\b", sentence, re.I)
+    depth = _depth_profile(sentence)
+    if not marker or depth is None:
+        return ["I3_CLAUSE_RESPECTIVELY_MALFORMED"]
     all_values = set().union(*(pools_by_tuple[t].value_numbers for t in cited))
-    candidates = [m for m in mentions if m.value in all_values]
+    def role(m):
+        prefix = sentence[max(0,m.start-128):m.start]
+        if _probability_prefix(prefix):
+            return "p"
+        if _SAMPLE_PREFIX_RE.search(prefix) or _COUNT_NOUN_AFTER_RE.match(sentence[m.end:]):
+            return "sample"
+        return None
+    candidates = [m for m in mentions if m.value in all_values and role(m) is None]
     for m in mentions:
         if m.value in all_values:
             continue
         if all(classify_mention(m, pools_by_tuple[t]) is not None for t in cited):
             errs.append(f"I3_TOK_UNGROUNDED_VALUE ({list(cited)}): {m.value!r} is not licensed by any cited atom")
+    for m in mentions:
+        if m.value not in all_values and role(m) is None and any(_numeric_role_hold(sentence,m,pools_by_tuple[t]) for t in cited):
+            errs.append("I3_REVIEW_NUMERIC_ROLE: unbound auxiliary in list")
     # Endpoint names written out in the sentence must follow the order of their tuples.
-    # Only exact endpoint names are recognised; a paraphrased or invented noun is not (residual class R1).
+    errs.extend(_name_holds(sentence, cited, atoms_by_tuple))
     low_sentence = sentence.lower()
     name_pos = {
         t: low_sentence.find(atoms_by_tuple[t].endpoint.strip().lower())
@@ -2499,6 +3413,8 @@ def _verify_respectively(
         )
     k = len(cited)
     if not candidates:
+        if any(role(m) for m in mentions):
+            errs.append("I3_RESPECTIVELY_UNSCOPED_AUXILIARY")
         return errs
     if len(candidates) % k != 0:
         errs.append(
@@ -2506,6 +3422,48 @@ def _verify_respectively(
         )
         return errs
     g = len(candidates) // k
+    # Check unit headers for every group. Attribute local trailing statistics
+    # to the preceding measurement, never to a pooled sample-size inventory.
+    for header in _PAREN_UNIT_RE.finditer(sentence):
+        raw = header[1].strip()
+        unit = _recognized_unit(raw)
+        if unit is None and (raw.lower() in _UNIT_SPELLINGS or
+                             re.fullmatch(r"[A-Za-zµμ]+(?:/[A-Za-zµμ]+)+", raw)):
+            if all(raw in pools_by_tuple[tid].raw_units for tid in cited):
+                continue
+            errs.append("I3_RESPECTIVELY_UNRESOLVED_HEADER")
+        if unit is not None:
+            for i, tup in enumerate(cited):
+                for m in candidates[i*g:(i+1)*g]:
+                    if classify_mention(Mention(m.start,m.end,m.value,unit), pools_by_tuple[tup]) is not None:
+                        errs.append(f"I3_RESPECTIVELY_HEADER ({tup})")
+    for m in mentions:
+        if not role(m):
+            continue
+        preceding = sum(x.end <= m.start for x in candidates)
+        if not preceding:
+            errs.append("I3_RESPECTIVELY_UNSCOPED_AUXILIARY")
+            continue
+        t = cited[(preceding-1)//g]
+        if role(m) == "sample":
+            if m.value not in pools_by_tuple[t].sample or m.unit is not None:
+                errs.append(f"I3_RESPECTIVELY_SAMPLE ({t})")
+        else:
+            prefix = sentence[max(0,m.start-128):m.start]
+            op = _probability_prefix(prefix)
+            # The coordinated form permits exactly one occurrence per tuple.
+            # A trailing test after "respectively" therefore has no unique
+            # local citation. It must agree with every member of the list.
+            shared = (m.start >= marker.end()
+                      or re.match(r"\s*(?:(?:for|in)\s+)?(?:both|all|each|overall)\b", sentence[m.end:], re.I)
+                      or re.search(r"\b(?:both|all|each|overall)(?:\s+(?:comparisons?|tests?|outcomes?))?\s+"
+                                   r"p(?:[\s-]*values?)?\s*(?:(?:were|are|is|was)\s+)?[=<>≤≥≈~]*\s*$", prefix, re.I)
+                      or re.search(r"\bp[\s-]*values\s*(?:(?:were|are)\s+)?[=<>≤≥≈~]*\s*$", prefix, re.I))
+            for tid in (cited if shared else (t,)):
+                if (m.unit or _postfix_bound(sentence[m.end:])
+                        or (m.value, op) != _scalar_p_pair(atoms_by_tuple[tid].p_value_or_interval or "")
+                        or _p_context_unresolved(prefix, m.value, op)):
+                    errs.append(f"I3_RESPECTIVELY_PROBABILITY ({tid})")
     seg_start = 0
     for i, tup in enumerate(cited):
         group = candidates[i * g:(i + 1) * g]
@@ -2520,14 +3478,21 @@ def _verify_respectively(
                 stray = unread_unit_after(sentence, m, pools)
                 if stray is not None:
                     errs.append(f"I3_CLAUSE_UNREAD_UNIT ({tup}): value {m.value!r} is followed by {stray!r}, not by its unit")
-        seg_end = group[-1].end
+        if i + 1 == k:
+            seg_end = next_start = marker.start()
+        else:
+            split = _respectively_separator(sentence, group[-1].end, candidates[(i+1)*g].start, depth)
+            if split is None:
+                errs.append(f"I3_CLAUSE_RESPECTIVELY_DELIMITER ({tup})")
+                return errs
+            seg_end, next_start = split
         seg_slice = sentence[seg_start:seg_end]
         errs.extend(_check_direction(seg_slice, atoms_by_tuple[tup], arm_aliases, lexicon))
         errs.extend(_check_inequalities(seg_slice, atoms_by_tuple[tup], lexicon))
-        errs.extend(_check_arm_order(sentence, atoms_by_tuple[tup], arm_aliases, lexicon))
-        seg_start = seg_end
+        errs.extend(_check_arm_order(sentence, atoms_by_tuple[tup], arm_aliases, lexicon, study_variables=study_variables))
+        seg_start = next_start
 
-    tail = sentence[candidates[-1].end:]
+    tail = sentence[marker.end():]
     if tail.strip():
         tail_chars = list(tail.lower())
         all_arm_cues: list[str] = []
@@ -2551,6 +3516,7 @@ def verify_prose_sentence(
     *,
     pooled_numeral_policy: PooledPolicy = "reject",
     lexicon: frozenset[str] | None = None,
+    study_variables: Mapping[str, Sequence[str]] | None = None,
 ) -> list[str]:
     """Run I3_tok and I3_clause on one synthesis sentence; return violation strings.
 
@@ -2564,11 +3530,28 @@ def verify_prose_sentence(
     bad_uni = contains_forbidden_unicode(sentence)
     if bad_uni:
         return [f"I3_TOK_FORBIDDEN_UNICODE: {bad_uni}"]
-    if lexicon is None:
-        lexicon = build_entity_lexicon(atoms_by_tuple, aliases)
-    # Prose is read with full endpoint names masked as well; atom pools are not,
-    # so the 12 of a "12-week" endpoint still licenses "week 12".
-    prose_lexicon = lexicon | build_endpoint_phrases(atoms_by_tuple)
+    def scoped_terms(keys: Sequence[str]) -> tuple[frozenset[str], frozenset[str]]:
+        local = {k: atoms_by_tuple[k] for k in keys if k in atoms_by_tuple}
+        labels = {a: aliases[a] for atom in local.values()
+                  for a in (*atom.contrast.focal_arms, *atom.contrast.comparator_arms) if a in aliases}
+        names = build_entity_lexicon(local, labels)
+        if lexicon is not None:
+            names &= lexicon
+        return names, names | build_endpoint_phrases(local)
+
+    # Cited endpoint names can license a mask only inside their own scope.
+    cited_all = TUPLE_RE.findall(sentence)
+    # Reject a case-only unit change before masking registered endpoint names.
+    # Multiple registered endpoints differing only in unit case remain distinct.
+    cited_atoms = [atoms_by_tuple[t] for t in dict.fromkeys(cited_all) if t in atoms_by_tuple]
+    endpoints = {normalize_endpoint_name(a.endpoint) for a in cited_atoms}
+    for a in cited_atoms:
+        if not a.endpoint.strip():
+            continue
+        for match in re.finditer(re.escape(a.endpoint.strip()), sentence, re.IGNORECASE):
+            if normalize_endpoint_name(match.group()) not in endpoints:
+                return [f"I3_CLAUSE_ENDPOINT_UNIT_CASE: {match.group()!r}"]
+    _, prose_lexicon = scoped_terms(cited_all)
     homoglyphs = contains_confusable_homoglyphs(sentence, prose_lexicon)
     if homoglyphs:
         return [f"I3_TOK_CONFUSABLE_HOMOGLYPH: {homoglyphs}"]
@@ -2576,7 +3559,7 @@ def verify_prose_sentence(
     if odd:
         return [f"I3_TOK_NONCANONICAL_NUMERAL: {odd}"]
 
-    cited_all = TUPLE_RE.findall(sentence)
+    errors.extend(_narrative_holds(sentence))
     mentions = extract_mentions(sentence, prose_lexicon)
     if mentions and not cited_all:
         return [f"I3_TOK_UNCITED_EMPIRICAL_NUMERALS: {[m.value for m in mentions]}"]
@@ -2589,14 +3572,14 @@ def verify_prose_sentence(
         return ["I3_CLAUSE_UNBALANCED_BRACKETS: citation scope cannot be resolved"]
 
     cited = list(dict.fromkeys(cited_all))
-    pools_by_tuple = {t: atom_role_pools(atoms_by_tuple[t], aliases, lexicon) for t in cited}
+    pools_by_tuple = {t: atom_role_pools(atoms_by_tuple[t], aliases, scoped_terms([t])[0]) for t in cited}
 
     # One multi-tuple form is bound by position rather than refused (release 3.2 narrows it):
     # the cited identifiers themselves form the coordinated subject list, every value follows
     # that list, and the word "respectively" follows the last value. A sentence that merely
     # contains the word, or that names its tuples after the values, is scoped like any other.
     if len(cited) >= 2 and _is_respectively_list_form(sentence, cited, pools_by_tuple, prose_lexicon):
-        return _verify_respectively(sentence, cited, atoms_by_tuple, pools_by_tuple, aliases, prose_lexicon)
+        return errors + _verify_respectively(sentence, cited, atoms_by_tuple, pools_by_tuple, aliases, prose_lexicon, study_variables)
 
     if len(cited) == 1:
         segments: list[tuple[str, tuple[str, ...]]] = [(sentence, (cited[0],))]
@@ -2604,12 +3587,15 @@ def verify_prose_sentence(
         segments = scope_segments(sentence) or []
 
     for text, scope in segments:
+        _, prose_lexicon = scoped_terms(scope)
         if len(scope) == 1:
             tup = scope[0]
+            errors.extend(_name_holds(text, scope, atoms_by_tuple))
+            errors.extend(_subject_holds(text, atoms_by_tuple[tup], aliases))
             errors.extend(_mention_errors(text, tup, pools_by_tuple, prose_lexicon))
             errors.extend(_check_direction(text, atoms_by_tuple[tup], aliases, prose_lexicon))
             errors.extend(_check_inequalities(text, atoms_by_tuple[tup], prose_lexicon))
-            errors.extend(_check_arm_order(text, atoms_by_tuple[tup], aliases, prose_lexicon))
+            errors.extend(_check_arm_order(text, atoms_by_tuple[tup], aliases, prose_lexicon, study_variables=study_variables))
             continue
         seg_mentions = extract_mentions(text, prose_lexicon)
         if not seg_mentions:
@@ -2633,12 +3619,10 @@ def render_atom_sentence(atom: EvidenceAtom) -> str:
     """Canonical single-tuple sentence for an atom, focal value first.
 
     The endpoint name is masked as a registered phrase, each value carries the
-    atom's own unit string, and no arm is named. The strict lint accepts the
+    atom's own unit string. Ratio estimates name the measure and contrast. The strict lint accepts the
     rendering of an atom that passes validation and also meets the rendering
     preconditions of section 4.3 of the manuscript. It is refused, for example,
-    when the outcome identifier lacks the `O<digits>` form, when a
-    `relative_change` atom carries an inequality relation (which this template
-    omits), or when an endpoint or unit string contains a tuple identifier, a
+    when an endpoint or unit string contains a tuple identifier, a
     number word, a direction cue or a relation operator.
     """
     fq, cq = atom.focal_quantity, atom.comparator_quantity
@@ -2649,14 +3633,27 @@ def render_atom_sentence(atom: EvidenceAtom) -> str:
             return f"{q.lower} to {q.upper} {q.unit}"
         if q.kind == "censored_observation":
             return f"{q.relation} {q.value} {q.unit}"
-        return f"{q.value} {q.unit}"
+        prefix = f"{q.relation} " if q.relation and q.relation != "=" else ""
+        return f"{prefix}{q.value} {q.unit}"
 
     head = f"In {atom.outcome_tuple} the endpoint {atom.endpoint}"
     if fq.kind == "missing_numeric":
         return f"{head} was reported without a numeric value{n}."
+    if atom.statistic_kind in RATIO_STATISTIC_KINDS and fq.value is not None and cq is None:
+        name = atom.statistic_kind.replace("_", " ")
+        relation = f"{fq.relation} " if fq.relation and fq.relation != "=" else ""
+        contrast = ", ".join(atom.contrast.focal_arms)
+        if atom.contrast.comparator_arms:
+            contrast += " versus " + ", ".join(atom.contrast.comparator_arms)
+        # Render only an explicitly recorded decimal CI. Do not borrow an
+        # adjacent P value, which may refer to a different contrast.
+        ci = re.search(r"(?i)\b\d+(?:\.\d+)?%\s*CI,?\s+\d+(?:\.\d+)?\s+to\s+\d+(?:\.\d+)?\b",
+                       atom.p_value_or_interval or "")
+        interval = f" ({ci.group()})" if ci else ""
+        return f"{head} had a reported {name} of {relation}{fq.value} for {contrast}{interval}{n}."
     if fq.kind == "relative_change":
         word = {"increase": "increase", "decrease": "decrease"}.get(fq.change_direction or "", "change")
-        return f"{head} showed a relative {word} of {fq.value} {fq.unit}{n}."
+        return f"{head} showed a relative {word} of {show(fq)}{n}."
     if cq is not None and cq.kind != "missing_numeric":
         return f"{head} was {show(fq)} versus {show(cq)}{n}."
     return f"{head} was {show(fq)}{n}."
@@ -2696,12 +3693,32 @@ _ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrst
 
 
 def normalize_endpoint_name(name: str) -> str:
-    """Trim ASCII spaces and tabs and fold ASCII letters only.
+    """Trim ASCII spaces and tabs and fold ASCII letters outside unit symbols.
 
     Unicode case folding is avoided on purpose: it maps look-alikes such as the
     Kelvin sign onto ASCII letters.
     """
-    return name.strip(" \t").translate(_ASCII_LOWER)
+    # Preserve symbolic unit case, even for a wrong-case candidate. Comparing
+    # the symbols after folding would equate "5 mm" with "5 mM".
+    def fold_word(match: re.Match[str]) -> str:
+        word = match.group()
+        lower = word.translate(_ASCII_LOWER)
+        if lower == "d":
+            # Look only at the preceding whitespace run and one word. Scanning
+            # the whole prefix for every D would make repeated labels quadratic.
+            i = match.start()
+            while i and match.string[i - 1].isspace():
+                i -= 1
+            if i < match.start() and i >= 7 and match.string[i - 7:i].translate(_ASCII_LOWER) == "vitamin":
+                return lower
+        if lower in _UNIT_SPELLINGS and lower not in _UNIT_CASEFOLD:
+            return word
+        # Even an unregistered compound can contain known case-sensitive symbols.
+        return "/".join(
+            part if folded in _UNIT_SPELLINGS and folded not in _UNIT_CASEFOLD else folded
+            for part, folded in zip(word.split("/"), lower.split("/"))
+        )
+    return re.sub(r"[A-Za-zµμ]+(?:/[A-Za-zµμ]+)*", fold_word, name.strip(" \t"))
 
 
 def verify_typed_proposition_homomorphism(
@@ -2755,6 +3772,11 @@ def verify_typed_proposition_homomorphism(
                 f"I3_TYPED_RATIO_STATISTIC_PERCENT_UNIT_MISMATCH ({pid}, {label}): "
                 f"{prop.claimed_statistic} cannot carry percentage unit {q.unit!r}"
             )
+        elif prop.claimed_statistic in RATIO_STATISTIC_KINDS or prop.claimed_statistic == "proportion":
+            unit_error = (_proportion_unit_error(q) if prop.claimed_statistic == "proportion"
+                          else _ratio_unit_error(q))
+            if unit_error:
+                errs.append(f"I3_TYPED_{unit_error} ({pid}, {label})")
     if prop.claimed_quantity != atom.focal_quantity:
         errs.append(f"I3_TYPED_QUANTITY_MISMATCH ({pid}): {prop.claimed_quantity} != {atom.focal_quantity}")
     if prop.claimed_comparator_quantity != atom.comparator_quantity:
@@ -2832,8 +3854,9 @@ class ProspectiveFalsifierGate:
             not isinstance(self.head_to_head_arms, tuple)
             or len(self.head_to_head_arms) != 2
             or not all(isinstance(a, str) and a.strip() for a in self.head_to_head_arms)
-            # Compared after trimming and ASCII case folding (release 3.2): "Arm A" and "arm a " are one arm.
-            or normalize_endpoint_name(self.head_to_head_arms[0].strip()) == normalize_endpoint_name(self.head_to_head_arms[1].strip())
+            # An arm label is not an endpoint. A unit-like token such as HR cannot
+            # make two otherwise identical names count as two different arms.
+            or self.head_to_head_arms[0].strip().lower() == self.head_to_head_arms[1].strip().lower()
         ):
             raise ValueError(f"ProspectiveFalsifierGate requires two distinct non-empty head_to_head_arms: {self.head_to_head_arms!r}")
         if len(set(self.unresolved_context_axes)) != len(self.unresolved_context_axes):
@@ -3071,6 +4094,20 @@ class ContextEvidenceGraph:
     arm_aliases: dict[str, tuple[str, ...]]
     atoms: dict[str, EvidenceAtom]
     raw_mentioned_arms_by_tuple: dict[str, tuple[str, ...]]
+    # Full signatures for declared exceptions to the study default (e.g. sub-assays).
+    # Declarations are checked against the atom, never inferred from it.
+    outcome_contexts: dict[str, ContextSignature] = field(default_factory=dict)
+
+    def _check_context_binding(self, tup: str, atom: EvidenceAtom) -> None:
+        if not isinstance(self.outcome_contexts, Mapping):
+            raise ValueError("INVALID_OUTCOME_CONTEXT_DECLARATIONS")
+        if tup != atom.outcome_tuple or split_outcome_tuple(tup)[0] != atom.study_id:
+            raise ValueError(f"CROSS_STUDY_ATOM_MISBINDING: {tup}")
+        study = self.studies.get(atom.study_id)
+        self.lattice.check_signature(study)
+        expected = self.outcome_contexts.get(tup, study)
+        if expected != atom.context:
+            raise ValueError(f"OUTCOME_CONTEXT_MISMATCH: {tup}")
 
     def verify_graph_integrity(self) -> list[str]:
         """I1 over the whole graph: poset validity, context signatures and atom well-formedness."""
@@ -3079,6 +4116,10 @@ class ContextEvidenceGraph:
             self.lattice.validate()
         except ValueError as exc:
             return [f"I4_INVALID_CONTEXT_POSET: {exc}"]
+        if not isinstance(self.outcome_contexts, Mapping):
+            return ["I1_INVALID_OUTCOME_CONTEXT_DECLARATIONS"]
+        for tup in sorted(set(self.outcome_contexts) - set(self.atoms), key=str):
+            errs.append(f"I1_DANGLING_OUTCOME_CONTEXT: {tup}")
         for sid, sig in sorted(self.studies.items()):
             try:
                 self.lattice.check_signature(sig)
@@ -3098,8 +4139,8 @@ class ContextEvidenceGraph:
                 errs.append(f"I1_MISSING_SOURCE_ARM_MENTIONS: {tup}")
                 continue
             try:
-                # An outcome's context may refine its study's context (e.g. an in-vitro sub-assay).
                 self.lattice.check_signature(atom.context)
+                self._check_context_binding(tup, atom)
                 atom.validate(
                     self.study_variables.get(atom.study_id, set()),
                     self.raw_mentioned_arms_by_tuple[tup],
@@ -3167,8 +4208,13 @@ class ContextEvidenceGraph:
                 f"got {type(rec.requests_direct_quantitative_promotion).__name__}"
             )
         if check_attestation_digest and rec.attestation_sha256 is not None:
-            expected_att = compute_claim_attestation_sha256(rec, self.atoms, self.arm_aliases)
-            if rec.attestation_sha256 != expected_att:
+            try:
+                expected_att = compute_claim_attestation_sha256(rec, self.atoms, self.arm_aliases)
+            except ValueError as exc:
+                # A malformed in-memory record must be rejected even before JSON loading.
+                violations.append(f"I1_MALFORMED_RECORD_FIELD ({rec.record_id}): {exc}")
+                expected_att = None
+            if expected_att is not None and rec.attestation_sha256 != expected_att:
                 violations.append(
                     f"I6_STALE_CLAIM_ATTESTATION ({rec.record_id}): expected {expected_att}, got {rec.attestation_sha256}"
                 )
@@ -3180,6 +4226,8 @@ class ContextEvidenceGraph:
             violations.append(f"I1_FORBIDDEN_UNICODE_IN_RECORD_ID: {rec.record_id!r}")
         elif not _is_identifier(rec.record_id):
             violations.append(f"I1_INVALID_IDENTIFIER_SYNTAX (record_id): {rec.record_id!r}")
+        if len({p.proposition_id for p in rec.typed_propositions}) != len(rec.typed_propositions):
+            violations.append(f"I1_DUPLICATE_PROPOSITION_ID ({rec.record_id})")
         for prop in rec.typed_propositions:
             if contains_forbidden_unicode(prop.proposition_id):
                 violations.append(f"I1_FORBIDDEN_UNICODE_IN_PROPOSITION_ID: {prop.proposition_id!r}")
@@ -3189,6 +4237,16 @@ class ContextEvidenceGraph:
             if len(set(tuples)) != len(tuples):
                 violations.append(f"I1_DUPLICATE_ANCHOR_TUPLE ({label})")
 
+        # A standalone record must not elevate an invalid referenced atom.
+        for key in dict.fromkeys(rec.supporting_tuples + rec.counterevidence_tuples):
+            if key not in self.atoms:
+                continue
+            a = self.atoms[key]
+            try:
+                self._check_context_binding(key, a)
+                a.validate(self.study_variables.get(a.study_id, set()), self.raw_mentioned_arms_by_tuple[key])
+            except (ValueError, TypeError, AttributeError, KeyError) as exc:
+                violations.append(f"I1_ATOM_VALIDATION_ERROR ({key}): {exc}")
         # I6: non-vacuity, polarity-role compatibility, and support/counter-evidence disjointness
         if not rec.supporting_tuples and not rec.counterevidence_tuples:
             violations.append("I6_VACUOUS_SYNTHESIS_RECORD_NO_ANCHORS")
@@ -3219,6 +4277,7 @@ class ContextEvidenceGraph:
                     self.arm_aliases,
                     pooled_numeral_policy=pooled_numeral_policy,
                     lexicon=lexicon,
+                    study_variables=self.study_variables,
                 )
             )
 
@@ -3250,22 +4309,30 @@ class ContextEvidenceGraph:
         unresolved_union: set[str] = set()
         any_unverified_or_undigitized = False
 
-        for t in rec.supporting_tuples:
+        for t in all_anchors:
             if t not in self.atoms:
                 continue
             atom = self.atoms[t]
+            supporting = t in rec.supporting_tuples
+            # Direct record callers need the same ownership and slot checks as packages.
+            try:
+                self._check_context_binding(t, atom)
+                atom._check_comparator_slot()
+            except ValueError as exc:
+                violations.append(f"I1_ATOM_VALIDATION_ERROR ({t}): {exc}")
             if (
                 type(atom.provenance.requires_figure_digitization) is not bool
                 or type(atom.provenance.primary_pdf_verified) is not bool
             ):
-                any_unverified_or_undigitized = True
+                any_unverified_or_undigitized |= supporting
                 violations.append(
                     f"I1_INVALID_PROVENANCE_BOOLEAN ({t}): "
                     f"requires_figure_digitization={atom.provenance.requires_figure_digitization!r}, "
                     f"primary_pdf_verified={atom.provenance.primary_pdf_verified!r}"
                 )
             elif atom.provenance.requires_figure_digitization or not atom.provenance.primary_pdf_verified:
-                any_unverified_or_undigitized = True
+                any_unverified_or_undigitized |= supporting
+            # A counter citation cannot create support or hide a transfer gap.
             if not target_context_valid:
                 continue
             try:
@@ -3291,7 +4358,7 @@ class ContextEvidenceGraph:
                 violations.append("I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE")
             # A quantitative promotion needs a quantity on every supporting atom's focal slot (release 3.2).
             # Release 3.1 asked only that one supporting atom hold a number in either slot.
-            missing_focal = [t for t in transfer_map if self.atoms[t].focal_quantity.kind == "missing_numeric"]
+            missing_focal = [t for t in transfer_map if t in rec.supporting_tuples and self.atoms[t].focal_quantity.kind == "missing_numeric"]
             if missing_focal:
                 violations.append(f"I5_ILLEGAL_QUANTITATIVE_PROMOTION_OF_MISSING_NUMERIC: {missing_focal}")
 
@@ -3313,10 +4380,13 @@ class ContextEvidenceGraph:
             decision: PromotionDecision = "REJECT_INADMISSIBLE_OR_INVALID"
         elif prom:
             decision = "PROMOTE_QUANTITATIVE_PARAMETER"
+        elif "INADMISSIBLE_TRANSFER" in transfer_map.values():
+            # A gate does not turn inadmissible support into a bounded bridge.
+            decision = "QUALITATIVE_SCOPING_ONLY"
         elif unresolved_union or any_unverified_or_undigitized:
             decision = (
                 "HOLD_FOR_PROSPECTIVE_FALSIFIER"
-                if rec.prospective_gate is not None
+                if rec.polarity == "CANDIDATE_UPGRADE" and rec.prospective_gate is not None and unresolved_union
                 else "QUALITATIVE_SCOPING_ONLY"
             )
         else:
@@ -3802,9 +4872,105 @@ def compute_ceg_section_digests(
         "initial_corpus_sha256": sha256_canonical(dict(initial_corpus)),
         "settled_corpus_sha256": sha256_canonical(dict(settled_corpus)),
         "ledger_sha256": ledger_sha256(patch_events),
+        "graph_sha256": compute_graph_digest(graph),
         "atoms_sha256": sha256_canonical({t: _atom_to_dict(a) for t, a in sorted(graph.atoms.items())}),
         "records_non_prose_sha256": sha256_canonical([non_prose_surface_sha256(env) for env in envelopes]),
     }
+
+
+def _observation_display(atom: EvidenceAtom, role: str, transfer: str) -> dict[str, Any]:
+    """A labelled projection. Never copy a claim sentence, source quote or rationale."""
+    # Free statistical annotations may mix multiple estimates. Keep only an
+    # isolated decimal p-expression and never infer its target or significance.
+    note = atom.p_value_or_interval or ""
+    p = (_scalar_p_pair(note) if re.fullmatch(
+        r"\s*p\s*(?:=|<|>|<=|>=|≤|≥|≈)\s*[01](?:\.\d+)?\s*", note, re.I) else None)
+    src = atom.provenance
+    pending = []
+    simulated = src.section_pointer.startswith("[ASSUMED FOR BENCHMARK] ")
+    if simulated:
+        pending.append("SIMULATED_SOURCE_CREDENTIAL")
+    if not src.primary_pdf_verified or src.requires_figure_digitization:
+        pending.append("SOURCE_OR_DIGITIZATION")
+    if not src.document_id.strip() or not src.section_pointer.strip():
+        pending.append("SOURCE_LOCATOR")
+    if not atom.endpoint.strip() or atom.focal_quantity.kind=="missing_numeric":
+        pending.append("ENDPOINT_OR_QUANTITY")
+    if atom.comparator_quantity is not None and atom.comparator_quantity.kind == "missing_numeric":
+        pending.append("COMPARATOR_QUANTITY")
+    if atom.sample_size is None:
+        pending.append("SAMPLE_SIZE")
+    if note and p is None:
+        pending.append("STATISTICAL_ANNOTATION")
+    def side(arms, q):
+        fields = _quantity_to_dict(q)
+        if fields is not None:
+            # A missingness reason is open text. Keep it in the source record.
+            fields.pop("missing_reason")
+        return {"arm_ids": list(arms), "quantity": fields}
+    return {
+        "tuple": atom.outcome_tuple, "role": role, "transfer": transfer,
+        "outcome": atom.endpoint, "statistic": atom.statistic_kind, "recorded_polarity": atom.polarity,
+        "source_context": dict(atom.context.axes),
+        "contrast": atom.contrast.contrast_kind,
+        "focal": side(atom.contrast.focal_arms, atom.focal_quantity),
+        "comparator": side(atom.contrast.comparator_arms, atom.comparator_quantity),
+        "recorded_sample_size": atom.sample_size,
+        "reported_p_target_unverified": {"value":p[0], "relation":p[1]} if p else None,
+        "annotation_digest": sha256_canonical(note) if note else None,
+        "source": {"document": src.document_id, "locator": src.section_pointer,
+                   "primary_verified_as_declared":src.primary_pdf_verified and not simulated,
+                   "simulated_source_credential":simulated,
+                   "needs_digitization":src.requires_figure_digitization},
+        "atom_sha256": sha256_canonical(_atom_to_dict(atom)),
+        "review_flags": pending,
+    }
+
+
+def _display_line(row: Mapping[str, Any]) -> str:
+    """Label each slot explicitly. No biological interpretation or inferred denominator."""
+    def label(value):
+        return json.dumps(value, ensure_ascii=False)
+    def quantity(q):
+        if not q:
+            return "no separate value"
+        if q["kind"]=="missing_numeric":
+            return "not quantified"
+        if q["kind"]=="interval_bound":
+            magnitude = f"{q['lower']} to {q['upper']}"
+        else:
+            magnitude = f"{q['relation'] or '='} {q['value']}"
+        return " ".join(str(v) for v in (q['kind'], q['change_direction'], magnitude, q['unit']) if v)
+    fields = [row['role'], label(row['outcome']), row['statistic']]
+    for k in ("focal","comparator"):
+        slot = row[k]
+        fields.append(f"{k} {label(slot['arm_ids'])} {quantity(slot['quantity'])}")
+    n = row['recorded_sample_size']
+    fields.append("recorded n "+(str(n) if n is not None else "unknown"))
+    fields.append("recorded polarity "+row["recorded_polarity"])
+    fields.append("transfer "+row["transfer"])
+    return " | ".join(fields)
+
+
+def _decision_view(graph, records, reports, sections):
+    """Rebuild on each verification. Atom text labels remain source assertions."""
+    items = []
+    for rec, report in zip(records,reports,strict=True):
+        rows = [_observation_display(graph.atoms[t],role,report.transfer_classes[t])
+                for role, keys in (("support",rec.supporting_tuples),
+                                   ("counterevidence",rec.counterevidence_tuples)) for t in keys]
+        for row in rows:
+            row["display"] = _display_line(row)
+        items.append({"record_id": rec.record_id, "declared_role": rec.polarity,
+                      "target_context": dict(rec.target_context.axes),
+                      "unresolved_axes": list(report.unresolved_axes_union),
+                      "structural_decision": report.promotion_decision,
+                      "observations": rows, "commentary_count":len(rec.prose_sentences),
+                      "commentary_status": "WITHHELD_FOR_REVIEW" if rec.prose_sentences else "ABSENT"})
+    view = {"schema":"ceg-evidence-view-2", "version":REFERENCE_VERSION,
+            "status":"STRUCTURED_FIELDS_ONLY", "release_authorized":False,
+            "source_review_required":True, "section_digests":dict(sections), "claims":items}
+    return {"view":view, "sha256":sha256_canonical(view)}
 
 
 def verify_ceg_package(
@@ -3828,11 +4994,15 @@ def verify_ceg_package(
     every synthesis record — with precomputed section and step digests disabled.
     Layer 2 (`check_top_digests=True`) adds independent cryptographic section,
     per-step study, per-claim attestation, and non-prose metadata digest locks.
-    When `section_digests` is supplied it must hold all five section digests;
-    a partial or empty mapping is refused (`DIGEST_LOCK_INCOMPLETE_KEYSET`).
+    A supplied section manifest must contain all six digests and each record
+    must carry a matching attestation. The non-prose digest covers that field,
+    which commits to each sentence hash in order. An absent attestation alone
+    is enough to invalidate a package under a supplied manifest.
     When it is omitted, no section digest is compared, and the result says so
     in `section_digests_checked`.
     """
+    if type(check_top_digests) is not bool or pooled_numeral_policy not in ("reject", "permit"):
+        raise ValueError("INVALID_CALLER_POLICY")
     violations: list[str] = []
     violations.extend(graph.verify_graph_integrity())
     try:
@@ -3859,6 +5029,9 @@ def verify_ceg_package(
             pooled_numeral_policy=pooled_numeral_policy,
             check_attestation_digest=check_top_digests,
         )
+        if check_top_digests and section_digests is not None and getattr(rec, "attestation_sha256", None) is None:
+            # Without this field the non-prose section would not commit to prose.
+            rep.violations.append("I6_MISSING_CLAIM_ATTESTATION")
         reports.append(rep)
         for v in rep.violations:
             violations.append(f"{rid}: {v}")
@@ -3901,9 +5074,23 @@ def verify_ceg_package(
                     f"DIGEST_LOCK_MISMATCH ({key}): expected {expected_val}, got {actual.get(key)}"
                 )
 
+    if violations:
+        for report in reports:
+            if report.passed_all_invariants:
+                report.passed_all_invariants = False
+                report.promotion_decision = "REJECT_INADMISSIBLE_OR_INVALID"
+                report.violations.append("PACKAGE_REJECTED")
+    view = None
+    if not violations and check_top_digests and section_digests is not None and pooled_numeral_policy == "reject":
+        view = _decision_view(graph, records, reports, section_digests)
     return {
+        "decision_evidence": view,
+        "commentary_verified": False,
+        "release_authorized": False,
+        "review_required": True,
         "passed": len(violations) == 0,
         "check_top_digests": check_top_digests,
+        "pooled_numeral_policy": pooled_numeral_policy,
         # False when no published section digests were supplied: nothing was compared against them.
         "section_digests_checked": bool(check_top_digests and section_digests is not None),
         "studies_verified": len(graph.studies),
@@ -3935,6 +5122,7 @@ _TOP_LEVEL_PACKAGE_KEYS: frozenset[str] = frozenset(
         "arm_aliases",
         "atoms",
         "raw_mentioned_arms_by_tuple",
+        "outcome_contexts",
         "initial_corpus",
         "settled_corpus",
         "patch_events",
@@ -3955,6 +5143,7 @@ _GRAPH_SECTION_KEYS: frozenset[str] = frozenset(
         "arm_aliases",
         "atoms",
         "raw_mentioned_arms_by_tuple",
+        "outcome_contexts",
     }
 )
 _LATTICE_KEYS: frozenset[str] = frozenset({"axis_posets", "bridge_floor"})
@@ -4426,10 +5615,16 @@ def compute_graph_digest(graph: ContextEvidenceGraph) -> str:
             tup: list(arms) for tup, arms in sorted(graph.raw_mentioned_arms_by_tuple.items())
         },
     }
+    if graph.outcome_contexts:
+        payload["outcome_contexts"] = {
+            tup: dict(context.axes) for tup, context in sorted(graph.outcome_contexts.items())
+        }
     return sha256_canonical(payload)
 
 
-def load_ceg_package_from_json(path_or_dict: str | Path | Mapping[str, Any]) -> dict[str, Any]:
+def load_ceg_package_from_json(
+    path_or_dict: str | Path | Mapping[str, Any], *, expected_sha256: str | None = None
+) -> dict[str, Any]:
     """Load a standalone CEG JSON package into keyword arguments for `verify_ceg_package`.
 
     Accepts either a file path (`str` or `Path`, read via `load_json_single_read`)
@@ -4439,10 +5634,12 @@ def load_ceg_package_from_json(path_or_dict: str | Path | Mapping[str, Any]) -> 
     """
     if isinstance(path_or_dict, (str, Path)):
         try:
-            raw_obj, _, _ = load_json_single_read(path_or_dict)
+            raw_obj, _, _ = load_json_single_read(path_or_dict, expected_sha256=expected_sha256)
         except (OSError, json.JSONDecodeError, ValueError) as exc:
             raise CEGPackageSchemaError(f"Failed to load CEG JSON package {str(path_or_dict)!r}: {exc}") from exc
     elif isinstance(path_or_dict, Mapping):
+        if expected_sha256 is not None:
+            raise CEGPackageSchemaError("An external file digest requires the original file bytes")
         raw_obj = path_or_dict
     else:
         raise CEGPackageSchemaError(
@@ -4463,7 +5660,7 @@ def load_ceg_package_from_json(path_or_dict: str | Path | Mapping[str, Any]) -> 
     graph_ctx: str
     if "graph" in pkg:
         top_graph_keys = sorted(
-            k for k in ("studies", "study_variables", "arm_aliases", "atoms", "raw_mentioned_arms_by_tuple") if k in pkg
+            k for k in _GRAPH_SECTION_KEYS if k != "lattice" and k in pkg
         )
         if top_graph_keys:
             raise CEGPackageSchemaError(
@@ -4495,6 +5692,22 @@ def load_ceg_package_from_json(path_or_dict: str | Path | Mapping[str, Any]) -> 
     study_variables: dict[str, set[str]] = {}
     arm_aliases: dict[str, tuple[str, ...]] = {}
 
+    def declare_arms(sid: str, value: Any, ctx: str) -> None:
+        arms = _schema_str_tuple(value, ctx)
+        if not arms or len(set(arms)) != len(arms) or any(not _is_identifier(k) for k in arms):
+            raise CEGPackageSchemaError(f"{ctx}: expected distinct, non-empty arm identifiers")
+        if sid in study_variables and study_variables[sid] != set(arms):
+            raise CEGPackageSchemaError(f"{ctx}: conflicting arm registries")
+        study_variables[sid] = set(arms)
+
+    def declare_aliases(var_id: str, aliases: Any, ctx: str) -> None:
+        key = _schema_str(var_id, ctx)
+        values = _schema_str_tuple(aliases, ctx)
+        if key in arm_aliases and arm_aliases[key] != values:
+            raise CEGPackageSchemaError(f"{ctx}: conflicting aliases for {key!r}")
+        arm_aliases[key] = values
+
+    local_aliases: dict[str, set[str]] = {}
     for sid_raw, raw_study in raw_studies.items():
         sid = _schema_str(sid_raw, f"{graph_ctx}.studies key")
         s_ctx = f"{graph_ctx}.studies.{sid}"
@@ -4505,36 +5718,35 @@ def load_ceg_package_from_json(path_or_dict: str | Path | Mapping[str, Any]) -> 
                 raise CEGPackageSchemaError(f"{s_ctx}: specify 'variables' or 'study_variables', not both")
             studies[sid] = _schema_context_signature(s_map["context"], f"{s_ctx}.context")
             vars_key = "variables" if "variables" in s_map else "study_variables"
-            if vars_key in s_map and s_map[vars_key] is not None:
-                study_variables.setdefault(sid, set()).update(
-                    _schema_str_tuple(s_map[vars_key], f"{s_ctx}.{vars_key}")
-                )
-            else:
-                study_variables.setdefault(sid, set())
+            if vars_key in s_map:
+                declare_arms(sid, s_map[vars_key], f"{s_ctx}.{vars_key}")
             if "arm_aliases" in s_map and s_map["arm_aliases"] is not None:
                 raw_sa = _schema_mapping(s_map["arm_aliases"], f"{s_ctx}.arm_aliases")
+                local_aliases[sid] = set(raw_sa)
                 for var_id, aliases in raw_sa.items():
-                    arm_aliases[_schema_str(var_id, f"{s_ctx}.arm_aliases key")] = _schema_str_tuple(
-                        aliases, f"{s_ctx}.arm_aliases.{var_id}"
-                    )
+                    declare_aliases(var_id, aliases, f"{s_ctx}.arm_aliases.{var_id}")
         else:
             studies[sid] = _schema_context_signature(s_map, s_ctx)
-            study_variables.setdefault(sid, set())
 
     if "study_variables" in graph_section and graph_section["study_variables"] is not None:
         raw_sv = _schema_mapping(graph_section["study_variables"], f"{graph_ctx}.study_variables")
         for sid_raw, var_list in raw_sv.items():
             sid = _schema_str(sid_raw, f"{graph_ctx}.study_variables key")
-            study_variables.setdefault(sid, set()).update(
-                _schema_str_tuple(var_list, f"{graph_ctx}.study_variables.{sid}")
-            )
+            if sid not in studies:
+                raise CEGPackageSchemaError(f"{graph_ctx}.study_variables: undeclared study {sid!r}")
+            declare_arms(sid, var_list, f"{graph_ctx}.study_variables.{sid}")
+
+    for sid in studies:
+        registered = study_variables.setdefault(sid, set())
+        if local_aliases.get(sid, set()) - registered:
+            raise CEGPackageSchemaError(f"{graph_ctx}.studies.{sid}: alias for an undeclared arm")
 
     if "arm_aliases" in graph_section and graph_section["arm_aliases"] is not None:
         raw_aa = _schema_mapping(graph_section["arm_aliases"], f"{graph_ctx}.arm_aliases")
         for var_id, aliases in raw_aa.items():
-            arm_aliases[_schema_str(var_id, f"{graph_ctx}.arm_aliases key")] = _schema_str_tuple(
-                aliases, f"{graph_ctx}.arm_aliases.{var_id}"
-            )
+            declare_aliases(var_id, aliases, f"{graph_ctx}.arm_aliases.{var_id}")
+    if set(arm_aliases).difference(*study_variables.values()):
+        raise CEGPackageSchemaError(f"{graph_ctx}.arm_aliases: undeclared arm")
 
     raw_mentioned_arms: dict[str, tuple[str, ...]] = {}
     if "raw_mentioned_arms_by_tuple" in graph_section and graph_section["raw_mentioned_arms_by_tuple"] is not None:
@@ -4546,6 +5758,16 @@ def load_ceg_package_from_json(path_or_dict: str | Path | Mapping[str, Any]) -> 
                 arms, f"{graph_ctx}.raw_mentioned_arms_by_tuple.{tup}"
             )
 
+    def register_mentions(key: str, raw_atom: Any, default: tuple[str, ...]) -> None:
+        explicit = "raw_mentioned_arms" in raw_atom
+        if explicit and raw_atom["raw_mentioned_arms"] is None:
+            raise CEGPackageSchemaError(f"{key}: null source-arm declaration")
+        if key in raw_mentioned_arms and explicit and set(raw_mentioned_arms[key]) != set(default):
+            raise CEGPackageSchemaError(f"{key}: conflicting source-arm declarations")
+        arms = raw_mentioned_arms.setdefault(key, default)
+        if not arms or len(set(arms)) != len(arms) or len(set(default)) != len(default):
+            raise CEGPackageSchemaError(f"{key}: empty or duplicate source-arm declaration")
+
     atoms: dict[str, EvidenceAtom] = {}
     raw_atoms = graph_section["atoms"]
     if isinstance(raw_atoms, list):
@@ -4554,10 +5776,7 @@ def load_ceg_package_from_json(path_or_dict: str | Path | Mapping[str, Any]) -> 
             if key in atoms:
                 raise CEGPackageSchemaError(f"{graph_ctx}.atoms[{idx}]: duplicate outcome_tuple {key!r}")
             atoms[key] = atom
-            if key not in raw_mentioned_arms or (
-                isinstance(raw_atom, Mapping) and "raw_mentioned_arms" in raw_atom and raw_atom["raw_mentioned_arms"] is not None
-            ):
-                raw_mentioned_arms[key] = default_mentioned
+            register_mentions(key, raw_atom, default_mentioned)
     elif isinstance(raw_atoms, Mapping):
         for tup_raw, raw_atom in raw_atoms.items():
             tup_key = _schema_str(tup_raw, f"{graph_ctx}.atoms key")
@@ -4565,17 +5784,23 @@ def load_ceg_package_from_json(path_or_dict: str | Path | Mapping[str, Any]) -> 
                 raw_atom, f"{graph_ctx}.atoms.{tup_key}", key_tuple=tup_key
             )
             atoms[key] = atom
-            if key not in raw_mentioned_arms or (
-                isinstance(raw_atom, Mapping) and "raw_mentioned_arms" in raw_atom and raw_atom["raw_mentioned_arms"] is not None
-            ):
-                raw_mentioned_arms[key] = default_mentioned
+            register_mentions(key, raw_atom, default_mentioned)
     else:
         raise CEGPackageSchemaError(
             f"{graph_ctx}.atoms: expected JSON array or object, got {type(raw_atoms).__name__}"
         )
 
+    if set(raw_mentioned_arms) - set(atoms):
+        raise CEGPackageSchemaError(f"{graph_ctx}: arm declaration for undeclared outcome")
+    context_key = f"{graph_ctx}.outcome_contexts"
+    raw_contexts = _schema_mapping(graph_section.get("outcome_contexts", {}), context_key)
+    outcome_contexts = {
+        _schema_str(tup, f"{context_key} key"): _schema_context_signature(sig, f"{context_key}.{tup}")
+        for tup, sig in raw_contexts.items()
+    }
     graph = ContextEvidenceGraph(
         lattice=lattice,
+        outcome_contexts=outcome_contexts,
         studies=studies,
         study_variables=study_variables,
         arm_aliases=arm_aliases,
@@ -4644,7 +5869,9 @@ def load_ceg_package_from_json(path_or_dict: str | Path | Mapping[str, Any]) -> 
             for i, env in enumerate(raw_envs)
         ]
 
-    check_top_digests = _schema_bool(pkg.get("check_top_digests", True), "package.check_top_digests")
+    # Validate legacy settings for compatibility, but never grant the package
+    # authority to relax the caller's verification policy.
+    _schema_bool(pkg.get("check_top_digests", True), "package.check_top_digests")
     pooled_policy_raw = _schema_str(pkg.get("pooled_numeral_policy", "reject"), "package.pooled_numeral_policy")
     if pooled_policy_raw not in ("reject", "permit"):
         raise CEGPackageSchemaError(
@@ -4659,8 +5886,8 @@ def load_ceg_package_from_json(path_or_dict: str | Path | Mapping[str, Any]) -> 
         "records": records,
         "section_digests": section_digests,
         "record_envelopes": record_envelopes,
-        "check_top_digests": check_top_digests,
-        "pooled_numeral_policy": pooled_policy_raw,
+        "check_top_digests": True,
+        "pooled_numeral_policy": "reject",
     }
 
 
@@ -4669,9 +5896,10 @@ def verify_ceg_package_json(
     *,
     check_top_digests: bool | None = None,
     pooled_numeral_policy: PooledPolicy | None = None,
+    expected_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Load a JSON CEG package, run `verify_ceg_package`, and return a JSON-serializable decision."""
-    pkg = load_ceg_package_from_json(path_or_dict)
+    pkg = load_ceg_package_from_json(path_or_dict, expected_sha256=expected_sha256)
     if check_top_digests is not None:
         pkg["check_top_digests"] = check_top_digests
     if pooled_numeral_policy is not None:
@@ -4690,6 +5918,11 @@ def verify_ceg_package_json(
     ]
     return {
         "reference_version": REFERENCE_VERSION,
+        "external_file_digest_checked": expected_sha256 is not None,
+        "decision_evidence": res["decision_evidence"],
+        "commentary_verified": False,
+        "review_required": True,
+        "release_authorized": False,
         "passed": bool(res["passed"]),
         "violation_count": len(res["violations"]),
         "violations": list(res["violations"]),
@@ -4700,16 +5933,35 @@ def verify_ceg_package_json(
         "events_verified": res["events_verified"],
         "records_verified": res["records_verified"],
         "check_top_digests": res["check_top_digests"],
+        "pooled_numeral_policy": res["pooled_numeral_policy"],
         "section_digests_checked": res["section_digests_checked"],
     }
+
+
+def export_decision_evidence(path: str | Path, *, expected_sha256: str) -> dict[str, Any]:
+    """Read once against a supplied file lock and emit only a strict, regenerated projection.
+
+    The caller must independently obtain the digest. It cannot establish source accuracy.
+    Refuse missing verification inputs, unverified sources and partial projections.
+    """
+    if not isinstance(expected_sha256, str) or not re.fullmatch("[0-9a-f]{64}", expected_sha256):
+        raise CEGPackageSchemaError("EXPECTED_EXTERNAL_FILE_DIGEST")
+    result = verify_ceg_package_json(path, expected_sha256=expected_sha256)
+    item = result["decision_evidence"]
+    if not result["passed"] or item is None or not item["view"]["claims"]:
+        raise CEGPackageSchemaError("HOLD_INCOMPLETE_OR_REJECTED_PACKAGE")
+    for claim in item["view"]["claims"]:
+        if not claim["observations"] or any(row["review_flags"] for row in claim["observations"]):
+            raise CEGPackageSchemaError("HOLD_INCOMPLETE_OBSERVATION")
+    return item
 
 
 def _build_cli_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="ceg_reference.py",
         usage=(
-            "ceg_reference.py verify <package.json> [--structure-only] [--pooled-policy {reject,permit}] [--compact]\n"
-            "       ceg_reference.py <package.json> [--structure-only] [--pooled-policy {reject,permit}] [--compact]"
+            "ceg_reference.py verify <package.json> [--expected-sha256 HEX] [--evidence-only] [--structure-only] [--pooled-policy {reject,permit}] [--compact]\n"
+            "       ceg_reference.py <package.json> [--expected-sha256 HEX] [--evidence-only] [--structure-only] [--pooled-policy {reject,permit}] [--compact]"
         ),
         description=(
             f"Context-Evidence Graph (CEG) reference verifier (v{REFERENCE_VERSION}). "
@@ -4729,6 +5981,10 @@ def _build_cli_parser() -> argparse.ArgumentParser:
         help="Path to a standalone CEG JSON package (with or without leading 'verify' subcommand).",
     )
     parser.add_argument(
+        "--expected-sha256",
+        help="Require an external SHA-256 of the exact package file (lowercase hex).",
+    )
+    parser.add_argument(
         "--structure-only",
         action="store_true",
         help="Run Layer-1 structural verification only (sets check_top_digests=False).",
@@ -4737,13 +5993,15 @@ def _build_cli_parser() -> argparse.ArgumentParser:
         "--pooled-policy",
         choices=("reject", "permit"),
         default=None,
-        help="Override pooled-citation numeral policy ('reject' or 'permit').",
+        help="Caller-owned pooled-citation policy (default 'reject').",
     )
     parser.add_argument(
         "--compact",
         action="store_true",
         help="Emit compact single-line JSON instead of indented JSON.",
     )
+    parser.add_argument("--evidence-only", action="store_true",
+                        help="Emit only the regenerated fields, requiring --expected-sha256 and strict section locks.")
     return parser
 
 
@@ -4758,10 +6016,17 @@ def _cli_main(argv: Sequence[str] | None = None) -> int:
     except SystemExit as exc:
         return int(exc.code) if isinstance(exc.code, int) else 2
     try:
+        if ns.evidence_only:
+            if ns.structure_only or ns.pooled_policy=="permit" or not ns.expected_sha256:
+                raise CEGPackageSchemaError("EVIDENCE_EXPORT_REQUIRES_EXTERNAL_DIGEST_AND_STRICT_POLICY")
+            item = export_decision_evidence(ns.package, expected_sha256=ns.expected_sha256)
+            print(canonical_json_bytes(item).decode("utf-8"))
+            return 0
         decision = verify_ceg_package_json(
             ns.package,
             check_top_digests=False if ns.structure_only else None,
             pooled_numeral_policy=ns.pooled_policy,
+            expected_sha256=ns.expected_sha256,
         )
     except CEGPackageSchemaError as exc:
         print(f"CEG_PACKAGE_SCHEMA_ERROR: {exc}", file=sys.stderr)

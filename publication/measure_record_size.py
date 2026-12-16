@@ -4,9 +4,9 @@
 Run from this folder:
 
     PYTHONDONTWRITEBYTECODE=1 python3 -B measure_record_size.py
-    PYTHONDONTWRITEBYTECODE=1 python3 -B measure_record_size.py --check ../CEG-JOURNAL-MANUSCRIPT-V3.3.md
+    PYTHONDONTWRITEBYTECODE=1 python3 -B measure_record_size.py --check ../CEG-JOURNAL-MANUSCRIPT-V3.9.md
 
-The first form writes record_size.json. The second form recomputes the figures and
+The first form writes record_size_v3.9.json. The second form recomputes the figures and
 verifies that the record-size sentences of section 7.3 of the manuscript state them.
 
 The script imports the package code read-only and writes nothing outside this folder.
@@ -18,6 +18,7 @@ import sys
 sys.dont_write_bytecode = True
 
 import json
+import re
 import statistics
 from collections.abc import Mapping
 from pathlib import Path
@@ -28,6 +29,8 @@ sys.path.insert(0, str(PKG))
 
 import ceg_reference as ref  # noqa: E402
 import ceg_real_text_evaluation as real_text  # noqa: E402
+
+RESULT_FILE = HERE / f"record_size_v{ref.REFERENCE_VERSION}.json"
 
 
 def measure() -> dict:
@@ -65,29 +68,41 @@ NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
 def manuscript_claims(m: dict) -> list:
     per_study_kb = m["total_bytes"] / m["studies"] / 1000
     return [
-        f"the {m['atoms']} `EvidenceAtom`s of §6.8 occupy {m['total_bytes']:,} bytes in total",
-        f"a median of {m['median_bytes_per_atom']:,} bytes per atom",
-        f"(range {m['min_bytes_per_atom']:,} to {m['max_bytes_per_atom']:,})",
-        f"about {per_study_kb:.1f} kB per study",
-        f"with {NUMBER_WORDS[m['atoms_per_study_min']]} to {NUMBER_WORDS[m['atoms_per_study_max']]} curated outcomes per study",
+        f"In v{ref.REFERENCE_VERSION} the {m['atoms']} revised atoms occupied {m['total_bytes']:,} bytes in total, "
+        f"with a median of {m['median_bytes_per_atom']:,} bytes and a range of "
+        f"{m['min_bytes_per_atom']:,} to {m['max_bytes_per_atom']:,}.",
+        f"The {m['studies']} sampled studies contributed {NUMBER_WORDS[m['atoms_per_study_min']]} "
+        f"to {NUMBER_WORDS[m['atoms_per_study_max']]} atoms each, averaging {per_study_kb:.1f} kB per study.",
     ]
+
+
+def claims_match(text: str, m: dict) -> bool:
+    """Require both measurements together in §7.3, excluding historical claims."""
+    sections = re.findall(r"^### 7\.3[ \t].*?(?=^#{1,3}[ \t]|\Z)", text, re.M | re.S)
+    if len(sections) != 1:
+        return False
+    block = " ".join(sections[0].split())
+    expected = " ".join(manuscript_claims(m))
+    starts = re.findall(rf"In v{re.escape(ref.REFERENCE_VERSION)} the [\d,]+ revised atoms occupied ", block)
+    return block.count(expected) == 1 and len(starts) == 1
 
 
 def main() -> int:
     m = measure()
     if len(sys.argv) == 3 and sys.argv[1] == "--check":
         text = Path(sys.argv[2]).read_text(encoding="utf-8")
-        missing = [c for c in manuscript_claims(m) if text.count(c) != 1]
-        if missing:
-            for c in missing:
-                print(f"RECORD SIZE MISMATCH: manuscript does not state exactly once: {c}")
+        if json.loads(RESULT_FILE.read_text(encoding="utf-8")) != m:
+            print("RECORD SIZE MISMATCH: stored measurement differs from revised corpus")
+            return 1
+        if not claims_match(text, m):
+            print("RECORD SIZE MISMATCH: expected exactly once in §7.3:", *manuscript_claims(m))
             return 1
         print(f"RECORD SIZE OK: {len(manuscript_claims(m))} statements in {Path(sys.argv[2]).name} match the measured sizes")
         return 0
     if len(sys.argv) != 1:
         print(__doc__)
         return 2
-    out = HERE / "record_size.json"
+    out = RESULT_FILE
     out.write_text(json.dumps(m, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"wrote {out.name}: {m['atoms']} atoms, {m['studies']} studies, {m['total_bytes']:,} bytes, "
           f"median {m['median_bytes_per_atom']:,} bytes per atom")

@@ -33,7 +33,7 @@ Five nested regimes:
   V3   full CEG: graph integrity, I2 replay, atom-corpus binding, V2s prose,
        I3_typed with promotion coverage, I4, I5, I6.
 
-Eight exhaustive self-tests (not sampled) accompany the suites: typed-proposition
+The results include 11 groups of self-tests. Examples include typed-proposition
 single-coordinate mutations, ledger tampering, agreement of the transfer
 classifier with a literal transcription of Definition 1 over every ordered
 pair of contexts, a search for scalar rankings of the diamond axis, the
@@ -42,7 +42,7 @@ controls plus non-prose surface locks, Layer-1 structure-only vs Layer-2
 digest-locked package verification plus colon-safe identifiers, and source-
 pinned module loading against poisoned bytecode caches plus package hygiene.
 
-Writes `benchmark_results.json`.
+Writes `benchmark_results_v3.9.json`.
 """
 from __future__ import annotations
 
@@ -187,7 +187,7 @@ def _evaluate_prose(case: BenchmarkCase, policy: str) -> bool:
         for ct in TUPLE_RE.findall(sent):
             if ct not in anchor_set:
                 return False
-        if verify_prose_sentence(sent, case.graph.atoms, case.graph.arm_aliases, pooled_numeral_policy=policy):
+        if verify_prose_sentence(sent, case.graph.atoms, case.graph.arm_aliases, pooled_numeral_policy=policy, study_variables=case.graph.study_variables):
             return False
     return True
 
@@ -2809,7 +2809,6 @@ def selftest_ratio_statistic_unit_guard() -> dict[str, Any]:
             QuantitySpec("relative_change", "=", "0.62", unit="ratio", change_direction="decrease"),
             QuantitySpec("point_level", "=", "0.62", unit="ratio", unit_dimension="ratio"),
         ):
-            valid_atoms_tried += 1
             ok_atom = dataclasses.replace(
                 base_atom,
                 focal_quantity=q_valid,
@@ -2817,6 +2816,13 @@ def selftest_ratio_statistic_unit_guard() -> dict[str, Any]:
                 statistic_kind=stat,  # type: ignore[arg-type]
             )
             g_ok = dataclasses.replace(bundle.graph, atoms={**bundle.graph.atoms, "S104:O1": ok_atom})
+            if q_valid.kind == "point_level":
+                # The archived release accepted these four legacy representations.
+                reasons = g_ok.verify_graph_integrity()
+                _require(any("RATIO_STATISTIC_NOT_AN_ARM_LEVEL" in v for v in reasons),
+                         "Pairwise ratio must not be a patient-level measurement")
+                continue
+            valid_atoms_tried += 1
             if not g_ok.verify_graph_integrity():
                 valid_atoms_accepted += 1
             sent = render_atom_sentence(ok_atom)
@@ -2855,6 +2861,7 @@ def selftest_ratio_statistic_unit_guard() -> dict[str, Any]:
         "percent_units_tested": list(percent_units),
         "invalid_ratio_percent_atoms_tried": invalid_atoms_tried,
         "invalid_ratio_percent_atoms_rejected": invalid_atoms_rejected,
+        "disallowed_pairwise_arm_levels_rejected": len(RATIO_STATISTIC_KINDS),
         "valid_ratio_unit_atoms_tried": valid_atoms_tried,
         "valid_ratio_unit_atoms_accepted": valid_atoms_accepted,
         "valid_ratio_unit_renderings_accepted": valid_renderings_accepted,
@@ -2947,7 +2954,7 @@ def run_benchmark(write_json: bool = True) -> dict[str, Any]:
     }
 
     if write_json:
-        out_path = Path(__file__).resolve().parent / "benchmark_results.json"
+        out_path = Path(__file__).resolve().parent / "benchmark_results_v3.9.json"
         out_path.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return results
 

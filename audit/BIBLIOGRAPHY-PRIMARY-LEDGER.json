@@ -1,18 +1,88 @@
 {
-  "ledger_version": "3.2",
-  "manuscript": "CEG-JOURNAL-MANUSCRIPT-V3.2.md",
-  "total_references": 53,
+  "ledger_version": "3.9",
+  "manuscript": "CEG-JOURNAL-MANUSCRIPT-V3.9.md",
+  "total_references": 54,
   "v2_references_audited": 32,
   "v3_new_references_added": 13,
   "v3_1_new_references_added": 8,
+  "v3_6_new_references_added": 1,
   "summary": {
-    "v2_memory_flagged_resolved": [23, 26, 28, 29, 30],
-    "v2_role_or_metadata_corrections": [7, 16, 25, 30],
-    "v2_missing_identifiers_completed": [1, 2, 3, 7, 8, 9, 12, 13, 14, 16, 17, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32],
-    "real_text_pubmed_studies": [33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44],
-    "unicode_normative_security_standard": [45],
-    "t1d_worked_example_studies": [46, 47, 48, 49, 50, 51, 52, 53],
-    "v3_2_manuscript_characterization_revised": [1, 2, 3, 5, 6, 10, 27, 31, 32]
+    "v2_memory_flagged_resolved": [
+      23,
+      26,
+      28,
+      29,
+      30
+    ],
+    "v2_role_or_metadata_corrections": [
+      7,
+      16,
+      25,
+      30
+    ],
+    "v2_missing_identifiers_completed": [
+      1,
+      2,
+      3,
+      7,
+      8,
+      9,
+      12,
+      13,
+      14,
+      16,
+      17,
+      20,
+      21,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "real_text_pubmed_studies": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44
+    ],
+    "unicode_normative_security_standard": [
+      45
+    ],
+    "t1d_worked_example_studies": [
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53
+    ],
+    "v3_2_manuscript_characterization_revised": [
+      1,
+      2,
+      3,
+      5,
+      6,
+      10,
+      27,
+      31,
+      32
+    ]
   },
   "references": [
     {
@@ -91,7 +161,14 @@
       "pmid": "28314802",
       "authority_checked": "PubMed (PMID:28314802) / APS",
       "v2_status": "verified_added_pmid",
-      "v2_to_v3_delta": "Verified all 7 authors, L896-L902 pagination, and DOI; added PMID 28314802."
+      "v2_to_v3_delta": "Verified all 7 authors, L896-L902 pagination, and DOI; added PMID 28314802.",
+      "linked_notice": {
+        "doi": "10.1152/ajplung.zh5-7811-corr.2020",
+        "url": "https://doi.org/10.1152/ajplung.zh5-7811-corr.2020",
+        "reported_scope": "Methods description",
+        "direct_copy": "Direct GET 403. No durable copy obtained.",
+        "verification": "Indexed publisher text, 16 December 2026. Source scope reviewed separately from direct-copy status."
+      }
     },
     {
       "ref_num": 7,
@@ -234,7 +311,13 @@
       "pmid": "26978244",
       "authority_checked": "PubMed (PMID:26978244) / Nature Portfolio",
       "v2_status": "verified_added_doi_pmid",
-      "v2_to_v3_delta": "Verified metadata; added DOI 10.1038/sdata.2016.18 and PMID 26978244."
+      "v2_to_v3_delta": "Verified metadata; added DOI 10.1038/sdata.2016.18 and PMID 26978244.",
+      "linked_notice": {
+        "doi": "10.1038/s41597-019-0009-6",
+        "url": "https://doi.org/10.1038/s41597-019-0009-6",
+        "reported_scope": "URL update",
+        "direct_copy": "Prior published PDF check"
+      }
     },
     {
       "ref_num": 18,
@@ -255,7 +338,7 @@
       "title": "Building a knowledge graph to enable precision medicine",
       "venue": "Scientific Data",
       "year": 2023,
-      "volume_issue_pages": "10:67",
+      "volume_issue_pages": "10(1):67",
       "doi": "10.1038/s41597-023-01960-3",
       "pmid": "36732524",
       "authority_checked": "PubMed (PMID:36732524) / Nature Portfolio",
@@ -443,7 +526,14 @@
       "pmid": "24836310",
       "authority_checked": "NCBI PubMed E-utilities XML (PMID:24836310)",
       "v2_status": "new_in_v3_real_text_ipf",
-      "v2_to_v3_delta": "Added in V3 for §6.8 real-text IPF evaluation (study R101: INPULSIS-1 and INPULSIS-2)."
+      "v2_to_v3_delta": "Added in V3 for §6.8 real-text IPF evaluation (study R101: INPULSIS-1 and INPULSIS-2).",
+      "linked_notice": {
+        "doi": "10.1056/NEJMx150012",
+        "url": "https://doi.org/10.1056/NEJMx150012",
+        "reported_scope": "Pooled summary",
+        "direct_copy": "Direct GET 403. No durable copy obtained.",
+        "verification": "Indexed publisher text, 16 December 2026. Source scope reviewed separately from direct-copy status."
+      }
     },
     {
       "ref_num": 34,
@@ -456,7 +546,14 @@
       "pmid": "24836312",
       "authority_checked": "NCBI PubMed E-utilities XML (PMID:24836312)",
       "v2_status": "new_in_v3_real_text_ipf",
-      "v2_to_v3_delta": "Added in V3 for §6.8 real-text IPF evaluation (study R102: ASCEND)."
+      "v2_to_v3_delta": "Added in V3 for §6.8 real-text IPF evaluation (study R102: ASCEND).",
+      "linked_notice": {
+        "doi": "10.1056/NEJMx140048",
+        "url": "https://doi.org/10.1056/NEJMx140048",
+        "reported_scope": "Linear slopes",
+        "direct_copy": "Direct GET 403. No durable copy obtained.",
+        "verification": "Indexed publisher text, 16 December 2026. Source scope reviewed separately from direct-copy status."
+      }
     },
     {
       "ref_num": 35,
@@ -704,6 +801,22 @@
       "authority_checked": "NCBI PubMed E-utilities summary record (PMID:42120510), stored in t1d/pack_references_pubmed.json",
       "v2_status": "new_in_v3_1_t1d_worked_example",
       "v2_to_v3_delta": "Added in release 3.1 for the type 1 diabetes worked example of section 5; entered in this ledger in release 3.2, with authors, title, journal, volume, issue, year and DOI compared with the stored PubMed record."
+    },
+    {
+      "ref_num": 54,
+      "authors": "Corte T, Bonella F, Crestani B, Demedts MG, Richeldi L, Coeck C, et al.",
+      "title": "Safety, tolerability and appropriate use of nintedanib in idiopathic pulmonary fibrosis",
+      "venue": "Respiratory Research",
+      "year": 2015,
+      "volume_issue_pages": "16:116",
+      "doi": "10.1186/s12931-015-0276-5",
+      "pmid": "26400368",
+      "authority_checked": "PubMed XML article and DOI. Previously cited inline in the population correction.",
+      "v2_status": "ADDED",
+      "v2_to_v3_delta": "Inline source assigned a number in 3.6."
     }
-  ]
+  ],
+  "previous_ledger_version": "3.7",
+  "previous_ledger_sha256": "398f7876adcccea0119efb4074120383e1cb1fc29f576ab6733d58c535cf1b7a",
+  "review_scope": "Entries 1–54 retain their v3.6 scope. Version 3.9 counts the pooled safety analysis as the addition made in v3.6 and preserves the earlier audit fields. No new source clearance is implied."
 }

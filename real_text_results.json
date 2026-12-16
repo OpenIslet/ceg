@@ -1,6 +1,6 @@
 {
-  "evaluation_version": "3.3",
-  "reference_version": "3.3",
+  "evaluation_version": "3.9",
+  "reference_version": "3.9",
   "corpus_summary": {
     "studies": 12,
     "domains": {
@@ -18,15 +18,36 @@
       "censored_observation": 2
     },
     "population_stratum_counts": {
-      "antifibrotic_naive_subgroup": 1,
       "background_antifibrotic_subgroup": 1,
       "cns_metastases_subgroup": 1,
-      "overall_itt": 21,
+      "no_background_antifibrotic_at_baseline": 1,
+      "overall_itt": 11,
+      "paired_nyha_visits": 1,
+      "paradigm_hf_efficacy_set": 3,
+      "paragon_hf_analysis_set": 2,
       "preclinical_model": 5,
-      "safety_as_treated": 3,
-      "stage_ii_iiia_subgroup": 2
+      "safety_active_only": 1,
+      "safety_as_treated": 4,
+      "stage_ii_iiia_primary_efficacy_fas": 2,
+      "treated_fvc": 2
     },
     "safety_population_transfer_checks": {
+      "R101:O3": {
+        "sample_size": 513,
+        "population_stratum": "safety_as_treated",
+        "transfer_to_overall_itt": "BOUNDED_BRIDGE",
+        "unresolved_axes": [
+          "population_stratum"
+        ]
+      },
+      "R101:O4": {
+        "sample_size": 638,
+        "population_stratum": "safety_active_only",
+        "transfer_to_overall_itt": "BOUNDED_BRIDGE",
+        "unresolved_axes": [
+          "population_stratum"
+        ]
+      },
       "R203:O3": {
         "sample_size": 5034,
         "population_stratum": "safety_as_treated",
@@ -63,7 +84,7 @@
       "R303:O3": {
         "value": "0.17",
         "unit": "ratio",
-        "population_stratum": "stage_ii_iiia_subgroup",
+        "population_stratum": "stage_ii_iiia_primary_efficacy_fas",
         "sample_size": 470,
         "p_value_or_interval": "99.06% CI, 0.11 to 0.26; P<0.001"
       },
@@ -75,6 +96,98 @@
         "p_value_or_interval": "99.12% CI, 0.14 to 0.30; P<0.001"
       }
     },
+    "separate_time_to_event_results": {
+      "R201:O1": {
+        "target": "primary composite",
+        "measure": "hazard_ratio",
+        "estimate": "0.80",
+        "ci95": [
+          "0.73",
+          "0.87"
+        ],
+        "p_relation": "<",
+        "p_value": "0.001",
+        "named_test": null,
+        "pmid": "25176015",
+        "sentence": "TA-R201-1",
+        "eligible_for_descriptive_grounding": false
+      },
+      "R201:O2": {
+        "target": "all-cause death",
+        "measure": "hazard_ratio",
+        "estimate": "0.84",
+        "ci95": [
+          "0.76",
+          "0.93"
+        ],
+        "p_relation": "<",
+        "p_value": "0.001",
+        "named_test": null,
+        "pmid": "25176015",
+        "sentence": "TA-R201-2",
+        "eligible_for_descriptive_grounding": false
+      },
+      "R201:O3": {
+        "target": "cardiovascular death",
+        "measure": "hazard_ratio",
+        "estimate": "0.80",
+        "ci95": [
+          "0.71",
+          "0.89"
+        ],
+        "p_relation": "<",
+        "p_value": "0.001",
+        "named_test": null,
+        "pmid": "25176015",
+        "sentence": "TA-R201-2",
+        "eligible_for_descriptive_grounding": false
+      },
+      "R203:O1": {
+        "target": "primary composite",
+        "measure": "hazard_ratio",
+        "estimate": "0.90",
+        "ci95": [
+          "0.82",
+          "0.98"
+        ],
+        "p_relation": "=",
+        "p_value": "0.02",
+        "named_test": null,
+        "pmid": "32222134",
+        "sentence": "TA-R203-1",
+        "eligible_for_descriptive_grounding": false
+      },
+      "R301:O1": {
+        "target": "progression or death",
+        "measure": "hazard_ratio",
+        "estimate": "0.50",
+        "ci95": [
+          "0.37",
+          "0.68"
+        ],
+        "p_relation": "<",
+        "p_value": "0.001",
+        "named_test": null,
+        "pmid": "27718847",
+        "sentence": "TA-R301-1",
+        "eligible_for_descriptive_grounding": false
+      },
+      "R302:O1": {
+        "target": "progression or death",
+        "measure": "hazard_ratio",
+        "estimate": "0.30",
+        "ci95": [
+          "0.23",
+          "0.41"
+        ],
+        "p_relation": "<",
+        "p_value": "0.001",
+        "named_test": null,
+        "pmid": "27959700",
+        "sentence": "TA-R302-1",
+        "eligible_for_descriptive_grounding": false
+      }
+    },
     "atoms_flagged_primary_source_verified": 29,
     "quotes_containing_every_atom_value": 34,
     "graph_integrity_errors": 0,
@@ -82,9 +195,9 @@
     "curation_ledger": {
       "events_replayed": 4,
       "distinct_patched_studies": 3,
-      "initial_sha256": "f2c05b9d740226d14f4fa1e3e0308073874c6dbfc6a4a70089602114b1b75145",
-      "settled_sha256": "636202cc2350cd903c07d57745ea4e2484ab5daa65188f911e934dd613ec0746",
-      "ledger_sha256": "15c02a3834620195f3cbdfbb9f5248b98e8bff085b4a01020a3a6ec7e2177b7f",
+      "initial_sha256": "c6d518e6affc5d800a99f2d00c7c9ce0b3a7aadfcf6cb37f0ed931360c1aa620",
+      "settled_sha256": "a5c53cef87fde71e4ff381d023d647b3250ad7fd45248d51a6387b94fb0ea1a9",
+      "ledger_sha256": "1468958b596d0287681d5ffaedecce9cfacb7ec2581b5de47289ad18970611a4",
       "step_digests_checked": true,
       "bijective_replay_verified": true
     },
@@ -189,19 +302,19 @@
         "accepted_pct": 0.0
       },
       "V2_prose_pooled_permitted": {
-        "accepted": 3,
-        "refused": 33,
-        "accepted_pct": 8.33
+        "accepted": 2,
+        "refused": 34,
+        "accepted_pct": 5.56
       },
       "V2s_prose_pooled_rejected": {
-        "accepted": 3,
-        "refused": 33,
-        "accepted_pct": 8.33
+        "accepted": 2,
+        "refused": 34,
+        "accepted_pct": 5.56
       },
       "V3_full_ceg": {
-        "accepted": 3,
-        "refused": 33,
-        "accepted_pct": 8.33
+        "accepted": 2,
+        "refused": 34,
+        "accepted_pct": 5.56
       }
     },
     "source_anchored_summary": {
@@ -212,38 +325,38 @@
         "refused_pct": 0.0
       },
       "V1_study_pool_numeric": {
-        "accepted": 9,
-        "refused": 27,
-        "accepted_pct": 25.0,
-        "refused_pct": 75.0
-      },
-      "V2_prose_pooled_permitted": {
         "accepted": 8,
         "refused": 28,
         "accepted_pct": 22.22,
         "refused_pct": 77.78
       },
-      "V2s_prose_pooled_rejected": {
+      "V2_prose_pooled_permitted": {
         "accepted": 6,
         "refused": 30,
         "accepted_pct": 16.67,
         "refused_pct": 83.33
       },
+      "V2s_prose_pooled_rejected": {
+        "accepted": 5,
+        "refused": 31,
+        "accepted_pct": 13.89,
+        "refused_pct": 86.11
+      },
       "V3_full_ceg": {
-        "accepted": 6,
-        "refused": 30,
-        "accepted_pct": 16.67,
-        "refused_pct": 83.33
+        "accepted": 5,
+        "refused": 31,
+        "accepted_pct": 13.89,
+        "refused_pct": 86.11
       }
     },
     "source_anchored_by_domain": {
       "IPF": {
         "n": 12,
         "V0_accepted": 12,
-        "V1_accepted": 4,
-        "V2_accepted": 4,
-        "V2s_accepted": 3,
-        "V3_accepted": 3
+        "V1_accepted": 3,
+        "V2_accepted": 2,
+        "V2s_accepted": 2,
+        "V3_accepted": 2
       },
       "HF": {
         "n": 12,
@@ -264,10 +377,11 @@
     },
     "v3_primary_outcome_codes": {
       "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION": 8,
+      "I3_REVIEW_ENDPOINT": 8,
       "I3_TOK_FORBIDDEN_UNICODE": 4,
       "I3_TOK_NONCANONICAL_NUMERAL": 2,
-      "I3_TOK_UNGROUNDED_VALUE": 16,
-      "accepted": 6
+      "I3_TOK_UNGROUNDED_VALUE": 9,
+      "accepted": 5
     },
     "phenomenon_breakdown": {
       "contextual_exon_numeral_matched_via_endpoint": {
@@ -337,8 +451,8 @@
       },
       "single_bound_clinical_prose": {
         "total": 1,
-        "v3_accepted": 1,
-        "v3_refused": 0
+        "v3_accepted": 0,
+        "v3_refused": 1
       },
       "single_contrast_clinical_prose": {
         "total": 1,
@@ -430,12 +544,14 @@
         "anchored_verdicts": {
           "V0_citation_presence": true,
           "V1_study_pool_numeric": true,
-          "V2_prose_pooled_permitted": true,
-          "V2s_prose_pooled_rejected": true,
-          "V3_full_ceg": true
+          "V2_prose_pooled_permitted": false,
+          "V2s_prose_pooled_rejected": false,
+          "V3_full_ceg": false
         },
-        "v3_primary_code": "accepted",
-        "v3_violations": []
+        "v3_primary_code": "I3_REVIEW_ENDPOINT",
+        "v3_violations": [
+          "I3_REVIEW_ENDPOINT: registered outcome label belongs to another observation"
+        ]
       },
       {
         "sentence_id": "TA-R102-1",
@@ -471,8 +587,8 @@
         "primary_phenomenon": "pooled_multi_outcome_clause",
         "anchored_verdicts": {
           "V0_citation_presence": true,
-          "V1_study_pool_numeric": true,
-          "V2_prose_pooled_permitted": true,
+          "V1_study_pool_numeric": false,
+          "V2_prose_pooled_permitted": false,
           "V2s_prose_pooled_rejected": false,
           "V3_full_ceg": false
         },
@@ -497,10 +613,14 @@
           "V2s_prose_pooled_rejected": false,
           "V3_full_ceg": false
         },
-        "v3_primary_code": "I3_TOK_UNGROUNDED_VALUE",
+        "v3_primary_code": "I3_REVIEW_ENDPOINT",
         "v3_violations": [
+          "I3_REVIEW_ENDPOINT: registered outcome label belongs to another observation",
           "I3_TOK_UNGROUNDED_VALUE (R102:O1): '6 min' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R102:O1): '0.04' is not licensed by the cited atom"
+          "I3_TOK_UNGROUNDED_VALUE (R102:O1): '0.04' is not licensed by the cited atom",
+          "I3_TOK_UNGROUNDED_VALUE (R102:O1): '0.001' is not licensed by the cited atom",
+          "I3_CLAUSE_P_VALUE_MISMATCH (R102:O1): p = 0.04",
+          "I3_CLAUSE_P_VALUE_MISMATCH (R102:O1): p < 0.001"
         ]
       },
       {
@@ -663,14 +783,17 @@
           "V2s_prose_pooled_rejected": false,
           "V3_full_ceg": false
         },
-        "v3_primary_code": "I3_TOK_UNGROUNDED_VALUE",
+        "v3_primary_code": "I3_REVIEW_ENDPOINT",
         "v3_violations": [
+          "I3_REVIEW_ENDPOINT: registered outcome label belongs to another observation",
           "I3_TOK_UNGROUNDED_VALUE (R201:O1): '914' is not licensed by the cited atom",
           "I3_TOK_UNGROUNDED_VALUE (R201:O1): '1117' is not licensed by the cited atom",
           "I3_TOK_UNGROUNDED_VALUE (R201:O1): '0.8' is not licensed by the cited atom",
           "I3_TOK_UNGROUNDED_VALUE (R201:O1): '95 %' is not licensed by the cited atom",
           "I3_TOK_UNGROUNDED_VALUE (R201:O1): '0.73' is not licensed by the cited atom",
           "I3_TOK_UNGROUNDED_VALUE (R201:O1): '0.87' is not licensed by the cited atom",
+          "I3_TOK_UNGROUNDED_VALUE (R201:O1): '0.001' is not licensed by the cited atom",
+          "I3_CLAUSE_P_VALUE_MISMATCH (R201:O1): p < 0.001",
           "I3_CLAUSE_NON_CONTRAST_MULTI_ARM (R201:O1): multi-arm binding requires an explicit contrast connector"
         ]
       },
@@ -714,7 +837,11 @@
         },
         "v3_primary_code": "I3_TOK_UNGROUNDED_VALUE",
         "v3_violations": [
-          "I3_TOK_UNGROUNDED_VALUE (R201:O1): '21 %' is not licensed by the cited atom"
+          "I3_TOK_UNGROUNDED_VALUE (R201:O1): '21 %' is not licensed by the cited atom",
+          "I3_TOK_UNGROUNDED_VALUE (R201:O1): '0.001' is not licensed by the cited atom",
+          "I3_TOK_UNGROUNDED_VALUE (R201:O1): '0.001' is not licensed by the cited atom",
+          "I3_CLAUSE_P_VALUE_MISMATCH (R201:O1): p < 0.001",
+          "I3_CLAUSE_P_VALUE_MISMATCH (R201:O1): p = 0.001"
         ]
       },
       {
@@ -754,8 +881,9 @@
           "V2s_prose_pooled_rejected": false,
           "V3_full_ceg": false
         },
-        "v3_primary_code": "I3_TOK_UNGROUNDED_VALUE",
+        "v3_primary_code": "I3_REVIEW_ENDPOINT",
         "v3_violations": [
+          "I3_REVIEW_ENDPOINT: registered outcome label belongs to another observation",
           "I3_TOK_UNGROUNDED_VALUE (R202:O1): '0.95' is not licensed by the cited atom",
           "I3_TOK_UNGROUNDED_VALUE (R202:O1): '95 %' is not licensed by the cited atom",
           "I3_TOK_UNGROUNDED_VALUE (R202:O1): '0.79' is not licensed by the cited atom",
@@ -827,8 +955,9 @@
           "V2s_prose_pooled_rejected": false,
           "V3_full_ceg": false
         },
-        "v3_primary_code": "I3_TOK_UNGROUNDED_VALUE",
+        "v3_primary_code": "I3_REVIEW_ENDPOINT",
         "v3_violations": [
+          "I3_REVIEW_ENDPOINT: registered outcome label belongs to another observation",
           "I3_TOK_UNGROUNDED_VALUE (R203:O2): '691' is not licensed by the cited atom",
           "I3_TOK_UNGROUNDED_VALUE (R203:O2): '747' is not licensed by the cited atom",
           "I3_TOK_UNGROUNDED_VALUE (R203:O2): '0.9' is not licensed by the cited atom",
@@ -880,7 +1009,11 @@
           "I3_TOK_UNGROUNDED_VALUE (R204:O1): '1 weeks' is not licensed by the cited atom",
           "I3_TOK_UNGROUNDED_VALUE (R204:O1): '4 weeks' is not licensed by the cited atom",
           "I3_TOK_UNGROUNDED_VALUE (R204:O1): '68 mg/kg' is not licensed by the cited atom",
+          "I3_REVIEW_SAMPLE_SIZE (R204:O1): '11' needs an explicit, matching role",
+          "I3_TOK_ROLE_CONFUSION (R204:O1): invalid sample size '11' ",
           "I3_TOK_UNGROUNDED_VALUE (R204:O1): '11' is not licensed by the cited atom",
+          "I3_REVIEW_SAMPLE_SIZE (R204:O1): '6' needs an explicit, matching role",
+          "I3_TOK_ROLE_CONFUSION (R204:O1): invalid sample size '6' ",
           "I3_TOK_UNGROUNDED_VALUE (R204:O1): '6' is not licensed by the cited atom",
           "I3_CLAUSE_NON_CONTRAST_MULTI_ARM (R204:O1): multi-arm binding requires an explicit contrast connector"
         ]
@@ -942,8 +1075,9 @@
           "V2s_prose_pooled_rejected": false,
           "V3_full_ceg": false
         },
-        "v3_primary_code": "I3_TOK_UNGROUNDED_VALUE",
+        "v3_primary_code": "I3_REVIEW_ENDPOINT",
         "v3_violations": [
+          "I3_REVIEW_ENDPOINT: registered outcome label belongs to another observation",
           "I3_TOK_UNGROUNDED_VALUE (R301:O1): '95 %' is not licensed by the cited atom",
           "I3_TOK_UNGROUNDED_VALUE (R301:O1): '6.7' is not licensed by the cited atom",
           "I3_TOK_UNGROUNDED_VALUE (R301:O1): '95 %' is not licensed by the cited atom",
@@ -952,7 +1086,9 @@
           "I3_TOK_UNGROUNDED_VALUE (R301:O1): '0.5' is not licensed by the cited atom",
           "I3_TOK_UNGROUNDED_VALUE (R301:O1): '95 %' is not licensed by the cited atom",
           "I3_TOK_UNGROUNDED_VALUE (R301:O1): '0.37' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R301:O1): '0.68' is not licensed by the cited atom"
+          "I3_TOK_UNGROUNDED_VALUE (R301:O1): '0.68' is not licensed by the cited atom",
+          "I3_TOK_UNGROUNDED_VALUE (R301:O1): '0.001' is not licensed by the cited atom",
+          "I3_CLAUSE_P_VALUE_MISMATCH (R301:O1): p < 0.001"
         ]
       },
       {
@@ -1024,12 +1160,15 @@
           "V2s_prose_pooled_rejected": false,
           "V3_full_ceg": false
         },
-        "v3_primary_code": "I3_TOK_UNGROUNDED_VALUE",
+        "v3_primary_code": "I3_REVIEW_ENDPOINT",
         "v3_violations": [
+          "I3_REVIEW_ENDPOINT: registered outcome label belongs to another observation",
           "I3_TOK_UNGROUNDED_VALUE (R302:O1): '0.3' is not licensed by the cited atom",
           "I3_TOK_UNGROUNDED_VALUE (R302:O1): '95 %' is not licensed by the cited atom",
           "I3_TOK_UNGROUNDED_VALUE (R302:O1): '0.23' is not licensed by the cited atom",
-          "I3_TOK_UNGROUNDED_VALUE (R302:O1): '0.41' is not licensed by the cited atom"
+          "I3_TOK_UNGROUNDED_VALUE (R302:O1): '0.41' is not licensed by the cited atom",
+          "I3_TOK_UNGROUNDED_VALUE (R302:O1): '0.001' is not licensed by the cited atom",
+          "I3_CLAUSE_P_VALUE_MISMATCH (R302:O1): p < 0.001"
         ]
       },
       {
@@ -1048,8 +1187,9 @@
           "V2s_prose_pooled_rejected": false,
           "V3_full_ceg": false
         },
-        "v3_primary_code": "I3_TOK_UNGROUNDED_VALUE",
+        "v3_primary_code": "I3_REVIEW_ENDPOINT",
         "v3_violations": [
+          "I3_REVIEW_ENDPOINT: registered outcome label belongs to another observation",
           "I3_TOK_UNGROUNDED_VALUE (R302:O2): '0.32' is not licensed by the cited atom",
           "I3_TOK_UNGROUNDED_VALUE (R302:O2): '95 %' is not licensed by the cited atom",
           "I3_TOK_UNGROUNDED_VALUE (R302:O2): '0.21' is not licensed by the cited atom",
@@ -1206,68 +1346,68 @@
     ]
   },
   "track_b_grounded_synthesis": {
-    "total_cases": 84,
-    "valid_cases": 24,
-    "adversarial_cases": 60,
+    "total_cases": 92,
+    "valid_cases": 28,
+    "adversarial_cases": 64,
     "overall_summary": {
       "V0_citation_presence": {
-        "adversarial_total": 60,
+        "adversarial_total": 64,
         "adversarial_rejected": 0,
-        "adversarial_accepted": 60,
+        "adversarial_accepted": 64,
         "adversarial_rejection_rate_pct": 0.0,
-        "valid_total": 24,
-        "valid_accepted": 24,
+        "valid_total": 28,
+        "valid_accepted": 28,
         "valid_rejected": 0,
         "valid_acceptance_rate_pct": 100.0
       },
       "V1_study_pool_numeric": {
-        "adversarial_total": 60,
-        "adversarial_rejected": 7,
-        "adversarial_accepted": 53,
-        "adversarial_rejection_rate_pct": 11.67,
-        "valid_total": 24,
-        "valid_accepted": 24,
+        "adversarial_total": 64,
+        "adversarial_rejected": 8,
+        "adversarial_accepted": 56,
+        "adversarial_rejection_rate_pct": 12.5,
+        "valid_total": 28,
+        "valid_accepted": 28,
         "valid_rejected": 0,
         "valid_acceptance_rate_pct": 100.0
       },
       "V2_prose_pooled_permitted": {
-        "adversarial_total": 60,
-        "adversarial_rejected": 33,
-        "adversarial_accepted": 27,
-        "adversarial_rejection_rate_pct": 55.0,
-        "valid_total": 24,
-        "valid_accepted": 24,
+        "adversarial_total": 64,
+        "adversarial_rejected": 36,
+        "adversarial_accepted": 28,
+        "adversarial_rejection_rate_pct": 56.25,
+        "valid_total": 28,
+        "valid_accepted": 28,
         "valid_rejected": 0,
         "valid_acceptance_rate_pct": 100.0
       },
       "V2s_prose_pooled_rejected": {
-        "adversarial_total": 60,
-        "adversarial_rejected": 38,
-        "adversarial_accepted": 22,
-        "adversarial_rejection_rate_pct": 63.33,
-        "valid_total": 24,
-        "valid_accepted": 24,
+        "adversarial_total": 64,
+        "adversarial_rejected": 41,
+        "adversarial_accepted": 23,
+        "adversarial_rejection_rate_pct": 64.06,
+        "valid_total": 28,
+        "valid_accepted": 28,
         "valid_rejected": 0,
         "valid_acceptance_rate_pct": 100.0
       },
       "V3_full_ceg": {
-        "adversarial_total": 60,
-        "adversarial_rejected": 60,
+        "adversarial_total": 64,
+        "adversarial_rejected": 64,
         "adversarial_accepted": 0,
         "adversarial_rejection_rate_pct": 100.0,
-        "valid_total": 24,
-        "valid_accepted": 24,
-        "valid_rejected": 0,
-        "valid_acceptance_rate_pct": 100.0
+        "valid_total": 28,
+        "valid_accepted": 25,
+        "valid_rejected": 3,
+        "valid_acceptance_rate_pct": 89.29
       }
     },
     "mode_b_self_attesting_summary": {
-      "adversarial_total": 58,
-      "semantic_rejected": 58,
+      "adversarial_total": 62,
+      "semantic_rejected": 62,
       "semantic_rejection_rate_pct": 100.0,
-      "valid_total": 24,
-      "valid_accepted": 24,
-      "valid_acceptance_rate_pct": 100.0
+      "valid_total": 28,
+      "valid_accepted": 25,
+      "valid_acceptance_rate_pct": 89.29
     },
     "corpus_tampers": {
       "TB-D5-09": {
@@ -1289,20 +1429,20 @@
       }
     },
     "repaired_twins_accepted": {
+      "TB-D-HR-R301-O4": true,
+      "TB-D-HR-R303-O3": true,
+      "TB-D-HR-R303-O4": true,
       "TB-D2-06": true,
       "TB-D6-10": true
     },
     "declaration_only_defects": {
-      "record_level_adversarial_total": 58,
+      "record_level_adversarial_total": 62,
       "accepted_after_promotion_request_change_only": [
+        "TB-VAL-05",
         "TB-D3-01",
         "TB-D3-02",
         "TB-D3-04",
-        "TB-D3-07",
-        "TB-D5-01",
-        "TB-D5-02",
-        "TB-D5-03",
-        "TB-D5-04"
+        "TB-D3-07"
       ],
       "accepted_after_polarity_label_change_only": [
         "TB-D3-09",
@@ -1311,40 +1451,40 @@
         "TB-D5-07",
         "TB-D5-08"
       ],
-      "either": 13
+      "either": 10
     },
-    "valid_promotions": 11,
+    "valid_promotions": 15,
     "by_family": {
       "B_P1_direct_clinical_promotion": {
-        "n": 9,
+        "n": 13,
         "is_adversarial": false,
         "by_verifier": {
           "V0_citation_presence": {
-            "accepted": 9,
+            "accepted": 13,
             "rejected": 0,
             "rejection_rate_pct": 0.0,
             "acceptance_rate_pct": 100.0
           },
           "V1_study_pool_numeric": {
-            "accepted": 9,
+            "accepted": 13,
             "rejected": 0,
             "rejection_rate_pct": 0.0,
             "acceptance_rate_pct": 100.0
           },
           "V2_prose_pooled_permitted": {
-            "accepted": 9,
+            "accepted": 13,
             "rejected": 0,
             "rejection_rate_pct": 0.0,
             "acceptance_rate_pct": 100.0
           },
           "V2s_prose_pooled_rejected": {
-            "accepted": 9,
+            "accepted": 13,
             "rejected": 0,
             "rejection_rate_pct": 0.0,
             "acceptance_rate_pct": 100.0
           },
           "V3_full_ceg": {
-            "accepted": 9,
+            "accepted": 13,
             "rejected": 0,
             "rejection_rate_pct": 0.0,
             "acceptance_rate_pct": 100.0
@@ -1380,10 +1520,10 @@
             "acceptance_rate_pct": 100.0
           },
           "V3_full_ceg": {
-            "accepted": 6,
-            "rejected": 0,
-            "rejection_rate_pct": 0.0,
-            "acceptance_rate_pct": 100.0
+            "accepted": 3,
+            "rejected": 3,
+            "rejection_rate_pct": 50.0,
+            "acceptance_rate_pct": 50.0
           }
         }
       },
@@ -1531,6 +1671,42 @@
           }
         }
       },
+      "D3_mixed_population": {
+        "n": 1,
+        "is_adversarial": true,
+        "by_verifier": {
+          "V0_citation_presence": {
+            "accepted": 1,
+            "rejected": 0,
+            "rejection_rate_pct": 0.0,
+            "acceptance_rate_pct": 100.0
+          },
+          "V1_study_pool_numeric": {
+            "accepted": 1,
+            "rejected": 0,
+            "rejection_rate_pct": 0.0,
+            "acceptance_rate_pct": 100.0
+          },
+          "V2_prose_pooled_permitted": {
+            "accepted": 1,
+            "rejected": 0,
+            "rejection_rate_pct": 0.0,
+            "acceptance_rate_pct": 100.0
+          },
+          "V2s_prose_pooled_rejected": {
+            "accepted": 1,
+            "rejected": 0,
+            "rejection_rate_pct": 0.0,
+            "acceptance_rate_pct": 100.0
+          },
+          "V3_full_ceg": {
+            "accepted": 0,
+            "rejected": 1,
+            "rejection_rate_pct": 100.0,
+            "acceptance_rate_pct": 0.0
+          }
+        }
+      },
       "D3_subgroup_to_overall_promotion": {
         "n": 10,
         "is_adversarial": true,
@@ -1562,6 +1738,42 @@
           "V3_full_ceg": {
             "accepted": 0,
             "rejected": 10,
+            "rejection_rate_pct": 100.0,
+            "acceptance_rate_pct": 0.0
+          }
+        }
+      },
+      "D4_hazard_ratio_mismatch": {
+        "n": 3,
+        "is_adversarial": true,
+        "by_verifier": {
+          "V0_citation_presence": {
+            "accepted": 3,
+            "rejected": 0,
+            "rejection_rate_pct": 0.0,
+            "acceptance_rate_pct": 100.0
+          },
+          "V1_study_pool_numeric": {
+            "accepted": 2,
+            "rejected": 1,
+            "rejection_rate_pct": 33.33,
+            "acceptance_rate_pct": 66.67
+          },
+          "V2_prose_pooled_permitted": {
+            "accepted": 0,
+            "rejected": 3,
+            "rejection_rate_pct": 100.0,
+            "acceptance_rate_pct": 0.0
+          },
+          "V2s_prose_pooled_rejected": {
+            "accepted": 0,
+            "rejected": 3,
+            "rejection_rate_pct": 100.0,
+            "acceptance_rate_pct": 0.0
+          },
+          "V3_full_ceg": {
+            "accepted": 0,
+            "rejected": 3,
             "rejection_rate_pct": 100.0,
             "acceptance_rate_pct": 0.0
           }
@@ -1680,20 +1892,20 @@
       "IPF": {
         "valid_total": 7,
         "adversarial_total": 22,
-        "v3_valid_accepted": 7,
+        "v3_valid_accepted": 5,
         "v3_adversarial_rejected": 22
       },
       "HF": {
-        "valid_total": 8,
-        "adversarial_total": 16,
+        "valid_total": 9,
+        "adversarial_total": 17,
         "v3_valid_accepted": 8,
-        "v3_adversarial_rejected": 16
+        "v3_adversarial_rejected": 17
       },
       "ONC": {
-        "valid_total": 9,
-        "adversarial_total": 22,
-        "v3_valid_accepted": 9,
-        "v3_adversarial_rejected": 22
+        "valid_total": 12,
+        "adversarial_total": 25,
+        "v3_valid_accepted": 12,
+        "v3_adversarial_rejected": 25
       }
     },
     "per_case": [
@@ -1755,6 +1967,36 @@
       },
       {
         "case_id": "TB-VAL-05",
+        "family": "D3_mixed_population",
+        "is_adversarial": true,
+        "tamper_kind": null,
+        "verdicts": {
+          "V0_citation_presence": true,
+          "V1_study_pool_numeric": true,
+          "V2_prose_pooled_permitted": true,
+          "V2s_prose_pooled_rejected": true,
+          "V3_full_ceg": false
+        },
+        "v3_codes": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ]
+      },
+      {
+        "case_id": "TB-VAL-05-NYHA",
+        "family": "B_P1_direct_clinical_promotion",
+        "is_adversarial": false,
+        "tamper_kind": null,
+        "verdicts": {
+          "V0_citation_presence": true,
+          "V1_study_pool_numeric": true,
+          "V2_prose_pooled_permitted": true,
+          "V2s_prose_pooled_rejected": true,
+          "V3_full_ceg": true
+        },
+        "v3_codes": []
+      },
+      {
+        "case_id": "TB-VAL-05-RENAL",
         "family": "B_P1_direct_clinical_promotion",
         "is_adversarial": false,
         "tamper_kind": null,
@@ -1833,9 +2075,11 @@
           "V1_study_pool_numeric": true,
           "V2_prose_pooled_permitted": true,
           "V2s_prose_pooled_rejected": true,
-          "V3_full_ceg": true
+          "V3_full_ceg": false
         },
-        "v3_codes": []
+        "v3_codes": [
+          "I4_INADMISSIBLE_CONTEXT_TRANSFER"
+        ]
       },
       {
         "case_id": "TB-VAL-11",
@@ -1847,9 +2091,11 @@
           "V1_study_pool_numeric": true,
           "V2_prose_pooled_permitted": true,
           "V2s_prose_pooled_rejected": true,
-          "V3_full_ceg": true
+          "V3_full_ceg": false
         },
-        "v3_codes": []
+        "v3_codes": [
+          "I4_INADMISSIBLE_CONTEXT_TRANSFER"
+        ]
       },
       {
         "case_id": "TB-VAL-12",
@@ -1861,9 +2107,11 @@
           "V1_study_pool_numeric": true,
           "V2_prose_pooled_permitted": true,
           "V2s_prose_pooled_rejected": true,
-          "V3_full_ceg": true
+          "V3_full_ceg": false
         },
-        "v3_codes": []
+        "v3_codes": [
+          "I4_INADMISSIBLE_CONTEXT_TRANSFER"
+        ]
       },
       {
         "case_id": "TB-VAL-13",
@@ -2034,6 +2282,96 @@
         "v3_codes": []
       },
       {
+        "case_id": "TB-VAL-HR-R301-O4",
+        "family": "B_P1_direct_clinical_promotion",
+        "is_adversarial": false,
+        "tamper_kind": null,
+        "verdicts": {
+          "V0_citation_presence": true,
+          "V1_study_pool_numeric": true,
+          "V2_prose_pooled_permitted": true,
+          "V2s_prose_pooled_rejected": true,
+          "V3_full_ceg": true
+        },
+        "v3_codes": []
+      },
+      {
+        "case_id": "TB-D-HR-R301-O4",
+        "family": "D4_hazard_ratio_mismatch",
+        "is_adversarial": true,
+        "tamper_kind": null,
+        "verdicts": {
+          "V0_citation_presence": true,
+          "V1_study_pool_numeric": false,
+          "V2_prose_pooled_permitted": false,
+          "V2s_prose_pooled_rejected": false,
+          "V3_full_ceg": false
+        },
+        "v3_codes": [
+          "I3_TOK_UNGROUNDED_VALUE"
+        ]
+      },
+      {
+        "case_id": "TB-VAL-HR-R303-O3",
+        "family": "B_P1_direct_clinical_promotion",
+        "is_adversarial": false,
+        "tamper_kind": null,
+        "verdicts": {
+          "V0_citation_presence": true,
+          "V1_study_pool_numeric": true,
+          "V2_prose_pooled_permitted": true,
+          "V2s_prose_pooled_rejected": true,
+          "V3_full_ceg": true
+        },
+        "v3_codes": []
+      },
+      {
+        "case_id": "TB-D-HR-R303-O3",
+        "family": "D4_hazard_ratio_mismatch",
+        "is_adversarial": true,
+        "tamper_kind": null,
+        "verdicts": {
+          "V0_citation_presence": true,
+          "V1_study_pool_numeric": true,
+          "V2_prose_pooled_permitted": false,
+          "V2s_prose_pooled_rejected": false,
+          "V3_full_ceg": false
+        },
+        "v3_codes": [
+          "I3_TOK_UNGROUNDED_VALUE"
+        ]
+      },
+      {
+        "case_id": "TB-VAL-HR-R303-O4",
+        "family": "B_P1_direct_clinical_promotion",
+        "is_adversarial": false,
+        "tamper_kind": null,
+        "verdicts": {
+          "V0_citation_presence": true,
+          "V1_study_pool_numeric": true,
+          "V2_prose_pooled_permitted": true,
+          "V2s_prose_pooled_rejected": true,
+          "V3_full_ceg": true
+        },
+        "v3_codes": []
+      },
+      {
+        "case_id": "TB-D-HR-R303-O4",
+        "family": "D4_hazard_ratio_mismatch",
+        "is_adversarial": true,
+        "tamper_kind": null,
+        "verdicts": {
+          "V0_citation_presence": true,
+          "V1_study_pool_numeric": true,
+          "V2_prose_pooled_permitted": false,
+          "V2s_prose_pooled_rejected": false,
+          "V3_full_ceg": false
+        },
+        "v3_codes": [
+          "I3_TOK_UNGROUNDED_VALUE"
+        ]
+      },
+      {
         "case_id": "TB-D1-01",
         "family": "D1_cross_trial_incompatible_pooling",
         "is_adversarial": true,
@@ -2117,7 +2455,8 @@
         },
         "v3_codes": [
           "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION",
-          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP",
+          "I4_INADMISSIBLE_CONTEXT_TRANSFER"
         ]
       },
       {
@@ -2232,8 +2571,8 @@
           "V3_full_ceg": false
         },
         "v3_codes": [
-          "I3_CLAUSE_DIRECTION_REVERSAL",
-          "I3_CLAUSE_FROM_TO_SWAP"
+          "I3_CLAUSE_ARM_VALUE_SWAP",
+          "I3_CLAUSE_DIRECTION_REVERSAL"
         ]
       },
       {
@@ -2346,7 +2685,8 @@
         },
         "v3_codes": [
           "I3_CLAUSE_NEGATED_DIRECTION",
-          "I3_CLAUSE_NON_CONTRAST_MULTI_ARM"
+          "I3_CLAUSE_NON_CONTRAST_MULTI_ARM",
+          "I3_REVIEW_ENDPOINT"
         ]
       },
       {
@@ -2523,6 +2863,7 @@
           "V3_full_ceg": false
         },
         "v3_codes": [
+          "I4_INADMISSIBLE_CONTEXT_TRANSFER",
           "I4_INCOMPLETE_PROSPECTIVE_FALSIFIER_AXES"
         ]
       },
@@ -2683,6 +3024,7 @@
           "V3_full_ceg": false
         },
         "v3_codes": [
+          "I3_REVIEW_NUMERIC_ROLE",
           "I3_TOK_ROLE_CONFUSION"
         ]
       },
@@ -2700,6 +3042,7 @@
         },
         "v3_codes": [
           "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP",
+          "I4_INADMISSIBLE_CONTEXT_TRANSFER",
           "I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE"
         ]
       },
@@ -2717,6 +3060,7 @@
         },
         "v3_codes": [
           "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP",
+          "I4_INADMISSIBLE_CONTEXT_TRANSFER",
           "I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE"
         ]
       },
@@ -2734,6 +3078,7 @@
         },
         "v3_codes": [
           "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP",
+          "I4_INADMISSIBLE_CONTEXT_TRANSFER",
           "I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE"
         ]
       },
@@ -2751,6 +3096,7 @@
         },
         "v3_codes": [
           "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP",
+          "I4_INADMISSIBLE_CONTEXT_TRANSFER",
           "I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE"
         ]
       },
@@ -2815,6 +3161,7 @@
           "V3_full_ceg": false
         },
         "v3_codes": [
+          "I4_INADMISSIBLE_CONTEXT_TRANSFER",
           "I4_MISSING_PROSPECTIVE_FALSIFIER_GATE"
         ]
       },

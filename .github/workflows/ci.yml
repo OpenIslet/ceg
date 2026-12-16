@@ -20,54 +20,83 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Verify SHA-256 manifests
+      - name: Verify manifests and public aliases
         run: |
+          set -eu
+          cp SHA256SUMS "$RUNNER_TEMP/ceg-pins"
           sha256sum -c SHA256SUMS
           (cd t1d && sha256sum -c SHA256SUMS)
           (cd publication && sha256sum -c SHA256SUMS)
+          cmp CEG-JOURNAL-MANUSCRIPT-V3.9.pdf context-evidence-graph.pdf
+          cmp CEG-JOURNAL-MANUSCRIPT-V3.9.pdf publication/CEG-JOURNAL-MANUSCRIPT-V3.9.pdf
+          cmp CEG-JOURNAL-MANUSCRIPT-V3.3.pdf publication/CEG-JOURNAL-MANUSCRIPT-V3.3.pdf
+          cmp benchmark_results_v3.9.json benchmark_results.json
+          cmp real_text_results_v3.9.json real_text_results.json
+          cmp publication/record_size_v3.9.json publication/record_size.json
 
-      - name: Run CLI and JSON verifier unit tests
+      - name: Run all verifier tests in both modes
         env:
           PYTHONWARNINGS: "error"
         run: |
+          set -eu
           python -B -m unittest discover -s tests -v
           python -B -O -m unittest discover -s tests -v
 
-      - name: Verify standalone JSON CLI fixtures
+      - name: Verify standalone CLI fixtures and pinned export
         env:
           PYTHONWARNINGS: "error"
         run: |
+          set -eu
           python -B ceg_reference.py --help > /dev/null
           python -B ceg_reference.py verify examples/minimal_valid_package.json
-          set +e
-          python -B ceg_reference.py verify examples/minimal_invalid_package.json
-          rc=$?
-          set -e
-          if [ "$rc" -ne 1 ]; then
-            echo "Expected exit code 1 for examples/minimal_invalid_package.json, got $rc" >&2
-            exit 1
-          fi
+          rc=0
+          python -B ceg_reference.py verify examples/minimal_invalid_package.json > "$RUNNER_TEMP/invalid.json" || rc=$?
+          test "$rc" -eq 1
+          grep -q I4_INADMISSIBLE_CONTEXT_TRANSFER "$RUNNER_TEMP/invalid.json"
+          python -B ceg_reference.py verify examples/pinned_example.json --evidence-only \
+            --expected-sha256 894cfa1faaa4852aa2ce6efea3a826d082f6d5d81aaa3106e7429105540f269b > "$RUNNER_TEMP/evidence.json"
+          test -s "$RUNNER_TEMP/evidence.json"
 
-      - name: Run synthetic benchmark and real-text evaluation with byte-parity check
+      - name: Rebuild all current results and require byte parity
         env:
           PYTHONWARNINGS: "error"
         run: |
+          set -eu
+          for result in benchmark_results_v3.9.json real_text_results_v3.9.json evaluation39.json publication/record_size_v3.9.json; do
+            mv "$result" "$RUNNER_TEMP/"
+          done
           python -B ceg_synthetic_benchmark.py
           python -B ceg_real_text_evaluation.py
-          git diff --exit-code benchmark_results.json real_text_results.json
-          sha256sum -c SHA256SUMS
+          python -B evaluate39.py
+          python -B publication/measure_record_size.py
+          python -B publication/measure_record_size.py --check CEG-JOURNAL-MANUSCRIPT-V3.9.md
+          for probe in anchor_probe export_probes negative_replay sensitivity final_pairs; do
+            result="$probe"
+            if [ "$probe" = final_pairs ]; then result=final-pairs; fi
+            python -B "audit/$probe.py" > "$RUNNER_TEMP/$result.json"
+            cmp "audit/$result.json" "$RUNNER_TEMP/$result.json"
+          done
+          sha256sum -c "$RUNNER_TEMP/ceg-pins"
 
-      - name: Verify T1D vignette against manuscript
-        run: python -B t1d/check_t1d_vignette.py --check CEG-JOURNAL-MANUSCRIPT-V3.3.md
+      - name: Check the historical v3.3 manuscript against the retained inputs
+        run: |
+          set -eu
+          python -B t1d/check_t1d_vignette.py --check CEG-JOURNAL-MANUSCRIPT-V3.3.md
           python -B t1d/t1d_corpus_metrics.py --check CEG-JOURNAL-MANUSCRIPT-V3.3.md
           python -B t1d/replay_production_ledger.py --check CEG-JOURNAL-MANUSCRIPT-V3.3.md
-          python -B publication/measure_record_size.py --check CEG-JOURNAL-MANUSCRIPT-V3.3.md
+          python -B archive/v3.3/publication/measure_record_size.py --check CEG-JOURNAL-MANUSCRIPT-V3.3.md
 
-      - name: Verify no bytecode artifacts were created
-        run: test -z "$(find . -name '*.pyc' -o -name '__pycache__')"
+      - name: Check for bytecode and unexpected file changes
+        run: |
+          set -eu
+          test -z "$(find . -name '*.pyc' -o -name '__pycache__')"
+          cmp SHA256SUMS "$RUNNER_TEMP/ceg-pins"
+          sha256sum -c "$RUNNER_TEMP/ceg-pins"

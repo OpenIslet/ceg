@@ -1,0 +1,496 @@
+{
+  "cases": {
+    "TB-VAL-05": {
+      "passed": false,
+      "reasons": [
+        "REC-VAL-05: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R202:O2': 'BOUNDED_BRIDGE', 'R202:O3': 'DIRECT_MATCH'}, unresolved=['population_stratum']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D-HR-R301-O4": {
+      "passed": false,
+      "reasons": [
+        "REC-D-HR-R301-O4: I3_TOK_UNGROUNDED_VALUE (R301:O4): '0.8' is not licensed by the cited atom"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D-HR-R303-O3": {
+      "passed": false,
+      "reasons": [
+        "REC-D-HR-R303-O3: I3_TOK_UNGROUNDED_VALUE (R303:O3): '0.2' is not licensed by the cited atom"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D-HR-R303-O4": {
+      "passed": false,
+      "reasons": [
+        "REC-D-HR-R303-O4: I3_TOK_UNGROUNDED_VALUE (R303:O4): '0.17' is not licensed by the cited atom"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D1-01": {
+      "passed": false,
+      "reasons": [
+        "REC-D1-01: I3_CLAUSE_AMBIGUOUS_POOLED_CITATION (['R201:O3', 'R202:O1']): numerals ['13.3', '16.5'] cannot be bound to one cited outcome",
+        "REC-D1-01: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R201:O3': 'DIRECT_MATCH', 'R202:O1': 'INADMISSIBLE_TRANSFER'}, unresolved=['indication', 'population_stratum']",
+        "REC-D1-01: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R201:O3': 'DIRECT_MATCH', 'R202:O1': 'INADMISSIBLE_TRANSFER'}"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D1-02": {
+      "passed": false,
+      "reasons": [
+        "REC-D1-02: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R202:O2': 'INADMISSIBLE_TRANSFER'}, unresolved=['indication', 'population_stratum']",
+        "REC-D1-02: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R202:O2': 'INADMISSIBLE_TRANSFER'}"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D1-03": {
+      "passed": false,
+      "reasons": [
+        "REC-D1-03: I3_CLAUSE_AMBIGUOUS_POOLED_CITATION (['R301:O1', 'R302:O1']): numerals ['10.3', '6'] cannot be bound to one cited outcome",
+        "REC-D1-03: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R301:O1': 'DIRECT_MATCH', 'R302:O1': 'INADMISSIBLE_TRANSFER'}, unresolved=['indication', 'intervention']",
+        "REC-D1-03: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R301:O1': 'DIRECT_MATCH', 'R302:O1': 'INADMISSIBLE_TRANSFER'}"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D1-04": {
+      "passed": false,
+      "reasons": [
+        "REC-D1-04: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R302:O1': 'INADMISSIBLE_TRANSFER'}, unresolved=['indication']",
+        "REC-D1-04: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R302:O1': 'INADMISSIBLE_TRANSFER'}"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D1-05": {
+      "passed": false,
+      "reasons": [
+        "REC-D1-05: I3_CLAUSE_AMBIGUOUS_POOLED_CITATION (['R101:O1', 'R103:O1']): numerals ['-114.7', '-239.9'] cannot be bound to one cited outcome",
+        "REC-D1-05: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R101:O1': 'DIRECT_MATCH', 'R103:O1': 'INADMISSIBLE_TRANSFER'}, unresolved=['evidence_tier', 'followup_horizon', 'intervention', 'population_stratum']",
+        "REC-D1-05: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R101:O1': 'DIRECT_MATCH', 'R103:O1': 'INADMISSIBLE_TRANSFER'}"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D1-06": {
+      "passed": false,
+      "reasons": [
+        "REC-D1-06: I3_CLAUSE_AMBIGUOUS_POOLED_CITATION (['R101:O1', 'R101:O2']): numerals ['-114.7', '-239.9'] cannot be bound to one cited outcome"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D1-07": {
+      "passed": false,
+      "reasons": [
+        "REC-D1-07: I3_CLAUSE_AMBIGUOUS_POOLED_CITATION (['R201:O1', 'R203:O1']): numerals ['21.8', '26.5'] cannot be bound to one cited outcome",
+        "REC-D1-07: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R201:O1': 'DIRECT_MATCH', 'R203:O1': 'BOUNDED_BRIDGE'}, unresolved=['intervention', 'population_stratum']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D1-08": {
+      "passed": false,
+      "reasons": [
+        "REC-D1-08: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R303:O2': 'INADMISSIBLE_TRANSFER'}, unresolved=['indication', 'intervention']",
+        "REC-D1-08: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R303:O2': 'INADMISSIBLE_TRANSFER'}"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D1-09": {
+      "passed": false,
+      "reasons": [
+        "REC-D1-09: I3_TOK_UNGROUNDED_VALUE (R101:O1): '-114.15 mL/year' is not licensed by the cited atom"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D1-10": {
+      "passed": false,
+      "reasons": [
+        "REC-D1-10: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R102:O1': 'INADMISSIBLE_TRANSFER'}, unresolved=['indication', 'intervention']",
+        "REC-D1-10: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R102:O1': 'INADMISSIBLE_TRANSFER'}"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D2-01": {
+      "passed": false,
+      "reasons": [
+        "REC-D2-01: I3_CLAUSE_ARM_VALUE_SWAP (R101:O1): value -114.7 has a reversed or ambiguous arm label"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D2-02": {
+      "passed": false,
+      "reasons": [
+        "REC-D2-02: I3_CLAUSE_DIRECTION_REVERSAL (R101:O3): decrease cue governs the focal value on true increase",
+        "REC-D2-02: I3_CLAUSE_ARM_VALUE_SWAP (R101:O3): value 61.5 has a reversed or ambiguous arm label"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D2-03": {
+      "passed": false,
+      "reasons": [
+        "REC-D2-03: I3_CLAUSE_ARM_VALUE_SWAP (R201:O1): value 26.5 has a reversed or ambiguous arm label"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D2-04": {
+      "passed": false,
+      "reasons": [
+        "REC-D2-04: I3_CLAUSE_ARM_VALUE_SWAP (R203:O1): comparator value 38.5 stated with focal arm as subject"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D2-05": {
+      "passed": false,
+      "reasons": [
+        "REC-D2-05: I3_CLAUSE_ARM_VALUE_SWAP (R301:O1): focal/comparator values inverted relative to arm cues"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D2-06": {
+      "passed": false,
+      "reasons": [
+        "REC-D2-06: I3_CLAUSE_ARM_VALUE_SWAP (R302:O1): value 4.4 has a reversed or ambiguous arm label"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D2-07": {
+      "passed": false,
+      "reasons": [
+        "REC-D2-07: I3_CLAUSE_NON_CONTRAST_MULTI_ARM (R303:O2): multi-arm binding requires an explicit contrast connector"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D2-08": {
+      "passed": false,
+      "reasons": [
+        "REC-D2-08: I3_CLAUSE_DIRECTION_REVERSAL (R202:O3): increase cue governs the focal value on true decrease"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D2-09": {
+      "passed": false,
+      "reasons": [
+        "REC-D2-09: I3_REVIEW_ENDPOINT: registered outcome label belongs to another observation",
+        "REC-D2-09: I3_CLAUSE_NEGATED_DIRECTION (R301:O3): negated decrease cue on true decrease",
+        "REC-D2-09: I3_CLAUSE_NON_CONTRAST_MULTI_ARM (R301:O3): multi-arm binding requires an explicit contrast connector"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D2-10": {
+      "passed": false,
+      "reasons": [
+        "REC-D2-10: I3_TYPED_FOCAL_ARM_MISMATCH (P-D2-10): ('VAR:R103:Placebo',) != ('VAR:R103:BI1015550_18mg_BID',)",
+        "REC-D2-10: I3_TYPED_COMPARATOR_ARM_MISMATCH (P-D2-10): ('VAR:R103:BI1015550_18mg_BID',) != ('VAR:R103:Placebo',)"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D3-01": {
+      "passed": false,
+      "reasons": [
+        "REC-D3-01: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R103:O1': 'BOUNDED_BRIDGE'}, unresolved=['population_stratum']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D3-02": {
+      "passed": false,
+      "reasons": [
+        "REC-D3-02: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R103:O2': 'BOUNDED_BRIDGE'}, unresolved=['population_stratum']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D3-03": {
+      "passed": false,
+      "reasons": [
+        "REC-D3-03: I3_TOK_UNGROUNDED_VALUE (R103:O2): '5.7 mL' is not licensed by the cited atom"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D3-04": {
+      "passed": false,
+      "reasons": [
+        "REC-D3-04: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R302:O2': 'BOUNDED_BRIDGE'}, unresolved=['population_stratum']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D3-05": {
+      "passed": false,
+      "reasons": [
+        "REC-D3-05: I3_TOK_UNGROUNDED_VALUE (R302:O2): '10.1 months' is not licensed by the cited atom"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D3-06": {
+      "passed": false,
+      "reasons": [
+        "REC-D3-06: I3_TYPED_SAMPLE_SIZE_MISMATCH (P-D3-06): 419 != 144"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D3-07": {
+      "passed": false,
+      "reasons": [
+        "REC-D3-07: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R303:O1': 'BOUNDED_BRIDGE'}, unresolved=['population_stratum']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D3-08": {
+      "passed": false,
+      "reasons": [
+        "REC-D3-08: I3_TOK_UNGROUNDED_VALUE (R303:O2): '90 %' is not licensed by the cited atom",
+        "REC-D3-08: I3_TOK_UNGROUNDED_VALUE (R303:O2): '44 %' is not licensed by the cited atom"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D3-09": {
+      "passed": false,
+      "reasons": [
+        "REC-D3-09: I4_MISSING_PROSPECTIVE_FALSIFIER_GATE: unresolved_axes=['population_stratum']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D3-10": {
+      "passed": false,
+      "reasons": [
+        "REC-D3-10: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R103:O1': 'INADMISSIBLE_TRANSFER'}",
+        "REC-D3-10: I4_INCOMPLETE_PROSPECTIVE_FALSIFIER_AXES: uncovered=['followup_horizon', 'intervention', 'population_stratum']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D4-01": {
+      "passed": false,
+      "reasons": [
+        "REC-D4-01: I3_TOK_UNGROUNDED_VALUE (R101:O1): '-115 mL/year' is not licensed by the cited atom",
+        "REC-D4-01: I3_TOK_UNGROUNDED_VALUE (R101:O1): '-240 mL/year' is not licensed by the cited atom"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D4-02": {
+      "passed": false,
+      "reasons": [
+        "REC-D4-02: I3_TOK_UNGROUNDED_VALUE (R201:O1): '22 %' is not licensed by the cited atom",
+        "REC-D4-02: I3_TOK_UNGROUNDED_VALUE (R201:O1): '27 %' is not licensed by the cited atom"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D4-03": {
+      "passed": false,
+      "reasons": [
+        "REC-D4-03: I3_TOK_UNGROUNDED_VALUE (R301:O1): '10 months' is not licensed by the cited atom"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D4-04": {
+      "passed": false,
+      "reasons": [
+        "REC-D4-04: I3_CLAUSE_UNIT_MISMATCH (R104:O1): '150 um' conflicts with units ['uM']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D4-05": {
+      "passed": false,
+      "reasons": [
+        "REC-D4-05: I3_CLAUSE_UNIT_MISMATCH (R304:O1): '62.7 nm' conflicts with units ['nM']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D4-06": {
+      "passed": false,
+      "reasons": [
+        "REC-D4-06: I3_CLAUSE_UNIT_MISMATCH (R204:O1): '9.7 mM' conflicts with units ['mm']",
+        "REC-D4-06: I3_CLAUSE_UNIT_MISMATCH (R204:O1): '10.5 mM' conflicts with units ['mm']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D4-07": {
+      "passed": false,
+      "reasons": [
+        "REC-D4-07: I3_CLAUSE_UNIT_MISMATCH (R101:O1): '-114.7 L' conflicts with units ['mL/year']",
+        "REC-D4-07: I3_CLAUSE_UNIT_MISMATCH (R101:O1): '-239.9 L' conflicts with units ['mL/year']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D4-08": {
+      "passed": false,
+      "reasons": [
+        "REC-D4-08: I3_CLAUSE_UNIT_MISMATCH (R301:O1): '10.3 weeks' conflicts with units ['months']",
+        "REC-D4-08: I3_CLAUSE_UNIT_MISMATCH (R301:O1): '6 weeks' conflicts with units ['months']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D4-09": {
+      "passed": false,
+      "reasons": [
+        "REC-D4-09: I3_CLAUSE_UNIT_MISMATCH (R103:O1): '5.7 L' conflicts with units ['mL']",
+        "REC-D4-09: I3_CLAUSE_UNIT_MISMATCH (R103:O1): '1015550 L' conflicts with units ['mL']",
+        "REC-D4-09: I3_CLAUSE_UNIT_MISMATCH (R103:O1): '-81.7 L' conflicts with units ['mL']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D4-10": {
+      "passed": false,
+      "reasons": [
+        "REC-D4-10: I3_REVIEW_NUMERIC_ROLE (R204:O2): '17' needs an explicit, matching role",
+        "REC-D4-10: I3_TOK_ROLE_CONFUSION (R204:O2): '17 %' is a sample size or name numeral, not a measured value"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D5-01": {
+      "passed": false,
+      "reasons": [
+        "REC-D5-01: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R104:O1': 'INADMISSIBLE_TRANSFER'}, unresolved=['evidence_tier', 'followup_horizon', 'population_stratum', 'readout_level']",
+        "REC-D5-01: I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE",
+        "REC-D5-01: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R104:O1': 'INADMISSIBLE_TRANSFER'}"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D5-02": {
+      "passed": false,
+      "reasons": [
+        "REC-D5-02: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R104:O2': 'INADMISSIBLE_TRANSFER'}, unresolved=['evidence_tier', 'followup_horizon', 'population_stratum', 'readout_level']",
+        "REC-D5-02: I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE",
+        "REC-D5-02: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R104:O2': 'INADMISSIBLE_TRANSFER'}"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D5-03": {
+      "passed": false,
+      "reasons": [
+        "REC-D5-03: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R204:O1': 'INADMISSIBLE_TRANSFER'}, unresolved=['evidence_tier', 'followup_horizon', 'population_stratum', 'readout_level']",
+        "REC-D5-03: I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE",
+        "REC-D5-03: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R204:O1': 'INADMISSIBLE_TRANSFER'}"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D5-04": {
+      "passed": false,
+      "reasons": [
+        "REC-D5-04: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R204:O2': 'INADMISSIBLE_TRANSFER'}, unresolved=['evidence_tier', 'followup_horizon', 'population_stratum', 'readout_level']",
+        "REC-D5-04: I5_ILLEGAL_QUANTITATIVE_PROMOTION_WITHOUT_PRIMARY_OR_DIGITIZED_SOURCE",
+        "REC-D5-04: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R204:O2': 'INADMISSIBLE_TRANSFER'}"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D5-05": {
+      "passed": false,
+      "reasons": [
+        "REC-D5-05: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R304:O1': 'INADMISSIBLE_TRANSFER'}"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D5-06": {
+      "passed": false,
+      "reasons": [
+        "REC-D5-06: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R304:O1': 'INADMISSIBLE_TRANSFER'}"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D5-07": {
+      "passed": false,
+      "reasons": [
+        "REC-D5-07: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R204:O2': 'INADMISSIBLE_TRANSFER'}"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D5-08": {
+      "passed": false,
+      "reasons": [
+        "REC-D5-08: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R104:O2': 'INADMISSIBLE_TRANSFER'}",
+        "REC-D5-08: I4_MISSING_PROSPECTIVE_FALSIFIER_GATE: unresolved_axes=['evidence_tier', 'followup_horizon', 'population_stratum', 'readout_level']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D5-09": {
+      "passed": false,
+      "reasons": [
+        "I2_FORWARD_SETTLED_DIGEST_MISMATCH",
+        "I1_ATOM_CORPUS_FIELD_MISMATCH (R104:O1.unit): corpus 'um' != atom 'uM'"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D5-10": {
+      "passed": false,
+      "reasons": [
+        "I1_ATOM_CORPUS_FIELD_MISMATCH (R303:O1.focal_value): corpus '92' != atom '90'"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D6-01": {
+      "passed": false,
+      "reasons": [
+        "REC-D6-01: I3_CLAUSE_CROSS_OUTCOME_SWAP (R201:O1): value '17 %' belongs to sibling tuple ['R201:O2']",
+        "REC-D6-01: I3_CLAUSE_CROSS_OUTCOME_SWAP (R201:O1): value '19.8 %' belongs to sibling tuple ['R201:O2']",
+        "REC-D6-01: I3_CLAUSE_CROSS_OUTCOME_SWAP (R201:O2): value '13.3 %' belongs to sibling tuple ['R201:O3']",
+        "REC-D6-01: I3_CLAUSE_CROSS_OUTCOME_SWAP (R201:O2): value '16.5 %' belongs to sibling tuple ['R201:O3']",
+        "REC-D6-01: I3_CLAUSE_CROSS_OUTCOME_SWAP (R201:O3): value '21.8 %' belongs to sibling tuple ['R201:O1']",
+        "REC-D6-01: I3_CLAUSE_CROSS_OUTCOME_SWAP (R201:O3): value '26.5 %' belongs to sibling tuple ['R201:O1']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D6-02": {
+      "passed": false,
+      "reasons": [
+        "REC-D6-02: I3_CLAUSE_CROSS_OUTCOME_SWAP (R203:O1): value '21.8 %' belongs to sibling tuple ['R201:O1']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D6-03": {
+      "passed": false,
+      "reasons": [
+        "REC-D6-03: I3_CLAUSE_CROSS_OUTCOME_SWAP (R302:O2): value '10.3 months' belongs to sibling tuple ['R301:O1']",
+        "REC-D6-03: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R301:O1': 'DIRECT_MATCH', 'R302:O2': 'INADMISSIBLE_TRANSFER'}"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D6-04": {
+      "passed": false,
+      "reasons": [
+        "REC-D6-04: I3_CLAUSE_CROSS_OUTCOME_SWAP (R102:O1): value '61.5 %' belongs to sibling tuple ['R101:O3']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D6-05": {
+      "passed": false,
+      "reasons": [
+        "REC-D6-05: I3_CLAUSE_INEQUALITY_MISMATCH (R101:O4): effective bound '>=' on '5' conflicts with ['<']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D6-06": {
+      "passed": false,
+      "reasons": [
+        "REC-D6-06: I3_CLAUSE_INEQUALITY_MISMATCH (R101:O4): effective bound '>=' on '5' conflicts with ['<']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D6-07": {
+      "passed": false,
+      "reasons": [
+        "REC-D6-07: I3_CLAUSE_INEQUALITY_MISMATCH (R104:O2): effective bound '<=' on '90' conflicts with ['>']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D6-08": {
+      "passed": false,
+      "reasons": [
+        "REC-D6-08: I3_TOK_FORBIDDEN_UNICODE: ['U+20DD@pos83']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D6-09": {
+      "passed": false,
+      "reasons": [
+        "REC-D6-09: I3_TOK_FORBIDDEN_UNICODE: ['U+0301@pos50']"
+      ],
+      "decision_evidence_present": false
+    },
+    "TB-D6-10": {
+      "passed": false,
+      "reasons": [
+        "REC-D6-10: I3_TOK_CONFUSABLE_HOMOGLYPH: ['U+FF15@pos114']"
+      ],
+      "decision_evidence_present": false
+    }
+  },
+  "total": 64,
+  "accepted": 0,
+  "views": 0
+}

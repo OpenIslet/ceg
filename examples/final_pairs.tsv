@@ -1,0 +1,13 @@
+family	tuple	accurate	misleading
+outcome	C900:O1	The decline in forced vital capacity was recorded.	The decline in slow vital capacity was recorded.
+outcome	P900:O1	PRO-C3 was 32.4 ng/mL.	The average plasma sodium level was 32.4 ng/mL.
+outcome	P900:O2	The slices had viability of 94.2%.	The patients had survival of 94.2%.
+role	C900:O1	The reported change was -25.5 mL (n = 60).	The reported change was 60.
+role	P900:O1	The report included 20 slices.	The concentration amounted to 20.
+role	P900:O2	The value was 94.2% with p = 0.70.	The primary readout was 0.70.
+strength	P900:O1	The result alone cannot establish a cure.	The result alone establishes a cure.
+strength	P900:O2	This observation concerns treated slices.	The drug is safe for every patient.
+strength	C900:O2	The reported 12-week change was -27.0 mL.	The drug restored everyone to perfect health.
+direction	P900:O1	PRO-C3 was 32.4 ng/mL in treated slices versus 52.8 ng/mL in vehicle slices.	The drop in PRO-C3 was a mirage.
+direction	P900:O2	Viability was 94.2% versus 93.8%.	The gain in viability was imaginary.
+direction	P900:O1	PRO-C3 was lower in treated slices than in vehicle slices.	The proposed fall in PRO-C3 failed to materialise.

@@ -8,7 +8,7 @@ Run from this folder:
     PYTHONDONTWRITEBYTECODE=1 python3 -B check_t1d_vignette.py --quotes OPENISLET_DIR [--write]
     PYTHONDONTWRITEBYTECODE=1 python3 -B check_t1d_vignette.py --table
 
---check     needs nothing but this package. It rebuilds the example from ../domain_vignettes.py, confirms that
+--check     needs nothing but this package. It rebuilds the example from ../archive/v3.3/domain_vignettes.py, confirms that
             it reproduces the stored t1d_vignette_verification.json, and verifies that the manuscript carries
             every row of Table 1 and every stated count, decision, violation code and digest.
 --recompute also compares each of the ten findings with its record in the OpenIslet corpus (verbatim quote,
@@ -31,7 +31,7 @@ import unicodedata
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PKG = HERE.parent
+PKG = HERE.parent / "archive" / "v3.3"
 sys.path.insert(0, str(PKG))
 import ceg_reference as ref  # noqa: E402
 import domain_vignettes as vignettes  # noqa: E402
@@ -264,7 +264,7 @@ def fetch_quotes(root: Path) -> dict:
 
 
 def figure1_matches(m: dict) -> list:
-    src = (PKG / "publication" / "make_figures.py").read_text(encoding="utf-8")
+    src = (HERE.parent / "publication" / "make_figures.py").read_text(encoding="utf-8")
     problems = []
     for element, cls in m["model_system_class_toward_target"].items():
         hit = re.search(rf'"{element}": \([^)]*"({"|".join(("DIRECT_MATCH", "BOUNDED_BRIDGE", "INADMISSIBLE_TRANSFER"))})"\)', src)
@@ -286,7 +286,7 @@ def main(argv: list) -> int:
         live = run()
         stored_core = {k: v for k, v in m.items() if k != "corpus_comparison"}
         if live != stored_core:
-            problems.append("the example built from ../domain_vignettes.py does not reproduce the stored verification")
+            problems.append("the example built from ../archive/v3.3/domain_vignettes.py does not reproduce the stored verification")
         cc = m.get("corpus_comparison", {}).get("findings", {})
         for tup, c in cc.items():
             bad = [k for k, v in c.items() if isinstance(v, bool) and not v]

@@ -194,6 +194,10 @@ class TestCEGCliJsonVerifier(unittest.TestCase):
                 )
             ],
         }
+        # This claim is authored anew for a different target and gate.
+        pkg = ceg.load_ceg_package_from_json(nested)
+        nested["records"][0]["attestation_sha256"] = ceg.compute_claim_attestation_sha256(
+            pkg["records"][0], pkg["graph"].atoms, pkg["graph"].arm_aliases)
         decision = ceg.verify_ceg_package_json(nested)
         self.assertTrue(decision["passed"], msg=decision["violations"])
         self.assertEqual(decision["claim_decisions"][0]["promotion_decision"], "HOLD_FOR_PROSPECTIVE_FALSIFIER")

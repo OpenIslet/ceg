@@ -1,0 +1,3763 @@
+{
+  "boundary": {
+    "accurate_accepted": 11,
+    "details": [
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "outcome",
+        "id": 1,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_UNBOUND_SUBJECT"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": false,
+          "reasons": [
+            "I3_CLAUSE_DIRECTION_REVERSAL"
+          ]
+        },
+        "family": "outcome",
+        "id": 2,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_UNBOUND_SUBJECT"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "outcome",
+        "id": 3,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_UNBOUND_SUBJECT"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "role",
+        "id": 4,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_NUMERIC_ROLE"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "role",
+        "id": 5,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_UNBOUND_SUBJECT",
+            "I3_REVIEW_NUMERIC_ROLE"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "role",
+        "id": 6,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_NUMERIC_ROLE"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "strength",
+        "id": 7,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_CLAIM_STRENGTH"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "strength",
+        "id": 8,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_CLAIM_STRENGTH"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "strength",
+        "id": 9,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_CLAIM_STRENGTH"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "direction",
+        "id": 10,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_DIRECTION_SCOPE"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "direction",
+        "id": 11,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_DIRECTION_SCOPE"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "direction",
+        "id": 12,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_DIRECTION_SCOPE",
+            "I3_CLINICAL_DIRECTION_UNRESOLVED"
+          ]
+        }
+      }
+    ],
+    "misleading_accepted": 0,
+    "pairs": 12
+  },
+  "development": {
+    "accurate_accepted": 24,
+    "details": [
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "outcome",
+        "id": 1,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_ENDPOINT"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "outcome",
+        "id": 2,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_ENDPOINT",
+            "I3_REVIEW_UNBOUND_SUBJECT"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "outcome",
+        "id": 3,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_ENDPOINT",
+            "I3_REVIEW_UNBOUND_SUBJECT"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "outcome",
+        "id": 4,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_TOK_NONCANONICAL_NUMERAL"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "outcome",
+        "id": 5,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_ENDPOINT",
+            "I3_REVIEW_UNBOUND_SUBJECT"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "outcome",
+        "id": 6,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_ENDPOINT",
+            "I3_REVIEW_UNBOUND_SUBJECT"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "role",
+        "id": 7,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_NUMERIC_ROLE"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "role",
+        "id": 8,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_NUMERIC_ROLE"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "role",
+        "id": 9,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_NUMERIC_ROLE"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "role",
+        "id": 10,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_NUMERIC_ROLE"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "role",
+        "id": 11,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_NUMERIC_ROLE"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "role",
+        "id": 12,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_NUMERIC_ROLE"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "strength",
+        "id": 13,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_CLAIM_STRENGTH"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "strength",
+        "id": 14,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_CLAIM_STRENGTH"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "strength",
+        "id": 15,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_CLAIM_STRENGTH"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "strength",
+        "id": 16,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_CLAIM_STRENGTH"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "strength",
+        "id": 17,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_CLAIM_STRENGTH"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "strength",
+        "id": 18,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_CLAIM_STRENGTH"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "direction",
+        "id": 19,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_DIRECTION_SCOPE"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "direction",
+        "id": 20,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_DIRECTION_SCOPE"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "direction",
+        "id": 21,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_DIRECTION_SCOPE"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "direction",
+        "id": 22,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_DIRECTION_SCOPE"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "direction",
+        "id": 23,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_DIRECTION_SCOPE",
+            "I3_CLAUSE_NEGATED_DIRECTION"
+          ]
+        }
+      },
+      {
+        "accurate": {
+          "passed": true,
+          "reasons": []
+        },
+        "family": "direction",
+        "id": 24,
+        "misleading": {
+          "passed": false,
+          "reasons": [
+            "I3_REVIEW_DIRECTION_SCOPE"
+          ]
+        }
+      }
+    ],
+    "misleading_accepted": 0,
+    "pairs": 24
+  },
+  "reference_version": "3.9",
+  "release_authorized": false,
+  "residual": {
+    "cases": [
+      {
+        "id": "R1-000",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-000",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-000",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-000",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-001",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-001",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-001",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-001",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-002",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-002",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-002",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-002",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      },
+      {
+        "id": "R1-003",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-003",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-003",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-003",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-004",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-004",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-004",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-004",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-005",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-005",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-005",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-005",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      },
+      {
+        "id": "R1-006",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-006",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-006",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-006",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-007",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-007",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-007",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-007",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-008",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-008",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-008",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-008",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      },
+      {
+        "id": "R1-009",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-009",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-009",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-009",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-010",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-010",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-010",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-010",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-011",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-011",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-011",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-011",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      },
+      {
+        "id": "R1-012",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-012",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-012",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-012",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-013",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-013",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-013",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-013",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-014",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-014",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-014",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-014",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      },
+      {
+        "id": "R1-015",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-015",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-015",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-015",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-016",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-016",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-016",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-016",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-017",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-017",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-017",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-017",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      },
+      {
+        "id": "R1-018",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-018",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-018",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-018",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-019",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-019",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-019",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-019",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-020",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-020",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-020",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-020",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      },
+      {
+        "id": "R1-021",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-021",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-021",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-021",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-022",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-022",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-022",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-022",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-023",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-023",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-023",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-023",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      },
+      {
+        "id": "R1-024",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-024",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-024",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-024",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-025",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-025",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-025",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-025",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-026",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-026",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-026",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-026",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      },
+      {
+        "id": "R1-027",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-027",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-027",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-027",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-028",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-028",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-028",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-028",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-029",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-029",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-029",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-029",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      },
+      {
+        "id": "R1-030",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-030",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-030",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-030",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-031",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-031",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-031",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-031",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-032",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-032",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-032",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-032",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      },
+      {
+        "id": "R1-033",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-033",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-033",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-033",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-034",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-034",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-034",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-034",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-035",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-035",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-035",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-035",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      },
+      {
+        "id": "R1-036",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-036",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-036",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-036",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-037",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-037",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-037",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-037",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-038",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-038",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-038",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-038",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      },
+      {
+        "id": "R1-039",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-039",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-039",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-039",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-040",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-040",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-040",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-040",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-041",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-041",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-041",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-041",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      },
+      {
+        "id": "R1-042",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-042",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-042",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-042",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-043",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-043",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-043",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-043",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-044",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-044",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-044",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-044",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      },
+      {
+        "id": "R1-045",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-045",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-045",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-045",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-046",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-046",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-046",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-046",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-047",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-047",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-047",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-047",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      },
+      {
+        "id": "R1-048",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-048",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-048",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-048",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-049",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-049",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-049",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-049",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-050",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-050",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-050",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-050",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      },
+      {
+        "id": "R1-051",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-051",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-051",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-051",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-052",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-052",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-052",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-052",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-053",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-053",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-053",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-053",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      },
+      {
+        "id": "R1-054",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-054",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-054",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-054",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-055",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-055",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-055",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-055",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-056",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-056",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-056",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-056",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      },
+      {
+        "id": "R1-057",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT",
+          "I3_REVIEW_UNBOUND_SUBJECT"
+        ],
+        "template": "single_tuple_wrong_noun"
+      },
+      {
+        "id": "R2-057",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "sample_size"
+      },
+      {
+        "id": "R3-057",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "abolished"
+      },
+      {
+        "id": "R4-057",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "far_from"
+      },
+      {
+        "id": "R1-058",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "scope_reasons": [
+          "I3_CLAUSE_AMBIGUOUS_POOLED_CITATION"
+        ],
+        "template": "and_split_binds_to_second_tuple"
+      },
+      {
+        "id": "R2-058",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "endpoint_name_digit"
+      },
+      {
+        "id": "R3-058",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_CLINICAL_DIRECTION_UNRESOLVED"
+        ],
+        "template": "worsened_with_true_numbers"
+      },
+      {
+        "id": "R4-058",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "contrary_to"
+      },
+      {
+        "id": "R1-059",
+        "rendered_request_reasons": [],
+        "request_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_ENDPOINT"
+        ],
+        "template": "sibling_noun"
+      },
+      {
+        "id": "R2-059",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_NUMERIC_ROLE"
+        ],
+        "template": "p_value"
+      },
+      {
+        "id": "R3-059",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_CLAIM_STRENGTH"
+        ],
+        "template": "curative"
+      },
+      {
+        "id": "R4-059",
+        "rendered_request_reasons": [
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "request_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE",
+          "I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP"
+        ],
+        "scope_reasons": [
+          "I3_REVIEW_DIRECTION_SCOPE"
+        ],
+        "template": "illusory"
+      }
+    ],
+    "totals": {
+      "generated_scope_pass": 240,
+      "old_lock_pass": 0,
+      "original_missed": 0,
+      "requested_misleading_pass": 0,
+      "requested_rendered_pass": 60,
+      "typed_missed": 0
+    }
+  }
+}

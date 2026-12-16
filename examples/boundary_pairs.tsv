@@ -1,0 +1,13 @@
+family	tuple	accurate	misleading
+outcome	P900:O1	The marker concentration was 32.4 ng/mL.	Serum albumin measured 32.4 ng/mL.
+outcome	C900:O2	Slow vital capacity fell by the reported amount.	Expiratory reserve volume changed by -27.0 mL.
+outcome	P900:O2	Cell viability was 94.2%.	Hospital attendance was 94.2%.
+role	C900:O1	The study included 60 participants.	The net change totalled 60.
+role	P900:O2	The reported p-value was 0.70.	The estimated response stood at 0.70.
+role	P900:O1	The sample comprised 20 slices.	The endpoint returned 20.
+strength	P900:O1	A change in a marker cannot establish lasting recovery.	Every participant made a lasting recovery.
+strength	C900:O1	The data cannot prove efficacy.	These data prove efficacy.
+strength	P900:O2	The experiment does not establish safety in humans.	There is no possibility of harm in humans.
+direction	P900:O1	The treated measurement was 32.4 ng/mL.	The reduction was imaginary.
+direction	P900:O1	The observations show a lower concentration.	The suggested drop never happened.
+direction	P900:O2	The estimate was 94.2% compared with 93.8%.	The improvement was an illusion.

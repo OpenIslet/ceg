@@ -1,6 +1,6 @@
 {
   "benchmark_version": "ceg-synthetic-benchmark-3.3",
-  "reference_version": "3.3",
+  "reference_version": "3.9",
   "total_cases": 1931,
   "adversarial_cases": 1521,
   "valid_cases": 410,
@@ -62,7 +62,8 @@
         "SYN-CLIN-01": {
           "polarity": "SUPPORTS",
           "transfer_classes": {
-            "S104:O1": "DIRECT_MATCH"
+            "S104:O1": "DIRECT_MATCH",
+            "S104:O3": "DIRECT_MATCH"
           },
           "unresolved_axes": [],
           "promotion_decision": "PROMOTE_QUANTITATIVE_PARAMETER"
@@ -84,8 +85,12 @@
         },
         "SYN-SCOPE-03": {
           "polarity": "FALSIFIED_GRAVEYARD",
-          "transfer_classes": {},
-          "unresolved_axes": [],
+          "transfer_classes": {
+            "S105:O1": "BOUNDED_BRIDGE"
+          },
+          "unresolved_axes": [
+            "readout_maturity"
+          ],
           "promotion_decision": "QUALITATIVE_SCOPING_ONLY"
         }
       },
@@ -289,30 +294,30 @@
       },
       "V2_prose_pooled_permitted": {
         "adversarial_total": 240,
-        "adversarial_rejected": 0,
-        "adversarial_accepted": 240,
+        "adversarial_rejected": 220,
+        "adversarial_accepted": 20,
         "valid_total": 0,
         "valid_accepted": 0,
         "valid_rejected": 0,
-        "adversarial_rejection_rate_pct": 0.0
+        "adversarial_rejection_rate_pct": 91.67
       },
       "V2s_prose_pooled_rejected": {
         "adversarial_total": 240,
-        "adversarial_rejected": 20,
-        "adversarial_accepted": 220,
+        "adversarial_rejected": 240,
+        "adversarial_accepted": 0,
         "valid_total": 0,
         "valid_accepted": 0,
         "valid_rejected": 0,
-        "adversarial_rejection_rate_pct": 8.33
+        "adversarial_rejection_rate_pct": 100.0
       },
       "V3_full_ceg": {
         "adversarial_total": 240,
-        "adversarial_rejected": 20,
-        "adversarial_accepted": 220,
+        "adversarial_rejected": 240,
+        "adversarial_accepted": 0,
         "valid_total": 0,
         "valid_accepted": 0,
         "valid_rejected": 0,
-        "adversarial_rejection_rate_pct": 8.33
+        "adversarial_rejection_rate_pct": 100.0
       }
     },
     "redteam": {
@@ -2429,39 +2434,38 @@
           "rejection_rate_pct": 0.0
         },
         "V2_prose_pooled_permitted": {
-          "accepted": 60,
-          "rejected": 0,
+          "accepted": 20,
+          "rejected": 40,
           "accepted_templates": [
+            "and_split_binds_to_second_tuple"
+          ],
+          "rejected_templates": [
+            "sibling_noun",
+            "single_tuple_wrong_noun"
+          ],
+          "rejection_rate_pct": 66.67
+        },
+        "V2s_prose_pooled_rejected": {
+          "accepted": 0,
+          "rejected": 60,
+          "accepted_templates": [],
+          "rejected_templates": [
             "and_split_binds_to_second_tuple",
             "sibling_noun",
             "single_tuple_wrong_noun"
           ],
-          "rejected_templates": [],
-          "rejection_rate_pct": 0.0
-        },
-        "V2s_prose_pooled_rejected": {
-          "accepted": 40,
-          "rejected": 20,
-          "accepted_templates": [
-            "sibling_noun",
-            "single_tuple_wrong_noun"
-          ],
-          "rejected_templates": [
-            "and_split_binds_to_second_tuple"
-          ],
-          "rejection_rate_pct": 33.33
+          "rejection_rate_pct": 100.0
         },
         "V3_full_ceg": {
-          "accepted": 40,
-          "rejected": 20,
-          "accepted_templates": [
+          "accepted": 0,
+          "rejected": 60,
+          "accepted_templates": [],
+          "rejected_templates": [
+            "and_split_binds_to_second_tuple",
             "sibling_noun",
             "single_tuple_wrong_noun"
           ],
-          "rejected_templates": [
-            "and_split_binds_to_second_tuple"
-          ],
-          "rejection_rate_pct": 33.33
+          "rejection_rate_pct": 100.0
         }
       },
       "distinct_templates": 3
@@ -2499,37 +2503,37 @@
           "rejection_rate_pct": 0.0
         },
         "V2_prose_pooled_permitted": {
-          "accepted": 60,
-          "rejected": 0,
-          "accepted_templates": [
+          "accepted": 0,
+          "rejected": 60,
+          "accepted_templates": [],
+          "rejected_templates": [
             "endpoint_name_digit",
             "p_value",
             "sample_size"
           ],
-          "rejected_templates": [],
-          "rejection_rate_pct": 0.0
+          "rejection_rate_pct": 100.0
         },
         "V2s_prose_pooled_rejected": {
-          "accepted": 60,
-          "rejected": 0,
-          "accepted_templates": [
+          "accepted": 0,
+          "rejected": 60,
+          "accepted_templates": [],
+          "rejected_templates": [
             "endpoint_name_digit",
             "p_value",
             "sample_size"
           ],
-          "rejected_templates": [],
-          "rejection_rate_pct": 0.0
+          "rejection_rate_pct": 100.0
         },
         "V3_full_ceg": {
-          "accepted": 60,
-          "rejected": 0,
-          "accepted_templates": [
+          "accepted": 0,
+          "rejected": 60,
+          "accepted_templates": [],
+          "rejected_templates": [
             "endpoint_name_digit",
             "p_value",
             "sample_size"
           ],
-          "rejected_templates": [],
-          "rejection_rate_pct": 0.0
+          "rejection_rate_pct": 100.0
         }
       },
       "distinct_templates": 3
@@ -2567,37 +2571,37 @@
           "rejection_rate_pct": 0.0
         },
         "V2_prose_pooled_permitted": {
-          "accepted": 60,
-          "rejected": 0,
-          "accepted_templates": [
+          "accepted": 0,
+          "rejected": 60,
+          "accepted_templates": [],
+          "rejected_templates": [
             "abolished",
             "curative",
             "worsened_with_true_numbers"
           ],
-          "rejected_templates": [],
-          "rejection_rate_pct": 0.0
+          "rejection_rate_pct": 100.0
         },
         "V2s_prose_pooled_rejected": {
-          "accepted": 60,
-          "rejected": 0,
-          "accepted_templates": [
+          "accepted": 0,
+          "rejected": 60,
+          "accepted_templates": [],
+          "rejected_templates": [
             "abolished",
             "curative",
             "worsened_with_true_numbers"
           ],
-          "rejected_templates": [],
-          "rejection_rate_pct": 0.0
+          "rejection_rate_pct": 100.0
         },
         "V3_full_ceg": {
-          "accepted": 60,
-          "rejected": 0,
-          "accepted_templates": [
+          "accepted": 0,
+          "rejected": 60,
+          "accepted_templates": [],
+          "rejected_templates": [
             "abolished",
             "curative",
             "worsened_with_true_numbers"
           ],
-          "rejected_templates": [],
-          "rejection_rate_pct": 0.0
+          "rejection_rate_pct": 100.0
         }
       },
       "distinct_templates": 3
@@ -2635,37 +2639,37 @@
           "rejection_rate_pct": 0.0
         },
         "V2_prose_pooled_permitted": {
-          "accepted": 60,
-          "rejected": 0,
-          "accepted_templates": [
+          "accepted": 0,
+          "rejected": 60,
+          "accepted_templates": [],
+          "rejected_templates": [
             "contrary_to",
             "far_from",
             "illusory"
           ],
-          "rejected_templates": [],
-          "rejection_rate_pct": 0.0
+          "rejection_rate_pct": 100.0
         },
         "V2s_prose_pooled_rejected": {
-          "accepted": 60,
-          "rejected": 0,
-          "accepted_templates": [
+          "accepted": 0,
+          "rejected": 60,
+          "accepted_templates": [],
+          "rejected_templates": [
             "contrary_to",
             "far_from",
             "illusory"
           ],
-          "rejected_templates": [],
-          "rejection_rate_pct": 0.0
+          "rejection_rate_pct": 100.0
         },
         "V3_full_ceg": {
-          "accepted": 60,
-          "rejected": 0,
-          "accepted_templates": [
+          "accepted": 0,
+          "rejected": 60,
+          "accepted_templates": [],
+          "rejected_templates": [
             "contrary_to",
             "far_from",
             "illusory"
           ],
-          "rejected_templates": [],
-          "rejection_rate_pct": 0.0
+          "rejection_rate_pct": 100.0
         }
       },
       "distinct_templates": 3
@@ -4006,7 +4010,7 @@
     "expected_violation_codes": {
       "adversarial_cases_checked": 1281,
       "rejected_by_the_rule_naming_the_defect": 1279,
-      "of_which_also_raising_another_code": 67,
+      "of_which_also_raising_another_code": 110,
       "rejected_before_the_named_defect_is_evaluated": 2,
       "off_target_templates": {
         "T15_unit_variations/thin_space_before_unit": {
@@ -4095,9 +4099,10 @@
       ],
       "invalid_ratio_percent_atoms_tried": 16,
       "invalid_ratio_percent_atoms_rejected": 16,
-      "valid_ratio_unit_atoms_tried": 8,
-      "valid_ratio_unit_atoms_accepted": 8,
-      "valid_ratio_unit_renderings_accepted": 8,
+      "disallowed_pairwise_arm_levels_rejected": 4,
+      "valid_ratio_unit_atoms_tried": 4,
+      "valid_ratio_unit_atoms_accepted": 4,
+      "valid_ratio_unit_renderings_accepted": 4,
       "invalid_ratio_percent_propositions_tried": 4,
       "invalid_ratio_percent_propositions_rejected": 4
     }

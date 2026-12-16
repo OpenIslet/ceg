@@ -1,0 +1,231 @@
+{
+  "as_one": {
+    "error": "HOLD_INCOMPLETE_OR_REJECTED_PACKAGE",
+    "exported": false,
+    "file_sha256": "828878ea75ecc04c83ad9f4a703911f4239fd3bc6cbd30b647682f9d5207c1df",
+    "passed": false,
+    "violations": [
+      "REC-VAL-10: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R104:O1': 'INADMISSIBLE_TRANSFER', 'R104:O2': 'INADMISSIBLE_TRANSFER'}",
+      "REC-VAL-11: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R103:O1': 'INADMISSIBLE_TRANSFER', 'R103:O2': 'INADMISSIBLE_TRANSFER'}",
+      "REC-VAL-12: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R204:O1': 'INADMISSIBLE_TRANSFER', 'R204:O2': 'INADMISSIBLE_TRANSFER'}"
+    ]
+  },
+  "direct_exported": 0,
+  "transfer": {
+    "baseline": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "66ae09b2d7fd90dd9a9cac4c92847c4b45c5f96017dca4e7fc205ff73ab18d05",
+      "passed": true
+    },
+    "population_control": {
+      "error": "HOLD_INCOMPLETE_OR_REJECTED_PACKAGE",
+      "exported": false,
+      "file_sha256": "d6787f565a0bea39e22ab25152d92d25d7672159f454656f4942a819331543b1",
+      "passed": false,
+      "violations": [
+        "REC-VAL-09: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R303:O2': 'BOUNDED_BRIDGE'}, unresolved=['population_stratum']"
+      ]
+    },
+    "potency": {
+      "error": "HOLD_INCOMPLETE_OR_REJECTED_PACKAGE",
+      "exported": false,
+      "file_sha256": "67f28c0406b23256eb4e5f252be235bf5fb86b3b4c87b42b00c18b955a87045a",
+      "passed": false,
+      "violations": [
+        "REC-VAL-09: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R303:O2': 'INADMISSIBLE_TRANSFER'}, unresolved=['readout_level']",
+        "REC-VAL-09: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R303:O2': 'INADMISSIBLE_TRANSFER'}"
+      ]
+    },
+    "short_followup": {
+      "error": "HOLD_INCOMPLETE_OR_REJECTED_PACKAGE",
+      "exported": false,
+      "file_sha256": "35799b51903c356fade2512ee096f3e6ed2d01473cbac31ad32144a346da98c0",
+      "passed": false,
+      "violations": [
+        "REC-VAL-09: I4_ILLEGAL_QUANTITATIVE_PROMOTION_ACROSS_CONTEXT_GAP: transfers={'R303:O2': 'INADMISSIBLE_TRANSFER'}, unresolved=['followup_horizon']",
+        "REC-VAL-09: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R303:O2': 'INADMISSIBLE_TRANSFER'}"
+      ]
+    }
+  },
+  "valid": {
+    "TB-VAL-01": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "b8aed84073acd2a94a7215067bb321ba55547275bf3e7cdb58fda72bb6669515",
+      "passed": true
+    },
+    "TB-VAL-02": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "d234317d59432f5c30229d961042fed0b5c275fb3caa058c2cca0aa98adb95f5",
+      "passed": true
+    },
+    "TB-VAL-03": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "a86e13e8316163d790b929f3c119286ed57d6b6d54bf7c72def92c3473a390ac",
+      "passed": true
+    },
+    "TB-VAL-04": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "5a106705dc41d897076374dedcc7952d2e7b9394014784dd0bb55e0b432a5821",
+      "passed": true
+    },
+    "TB-VAL-05-NYHA": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "f00bcf96cd2fe2b5a6daa7499a25eac649b9ceca103de9e4d8ecbe9c58b62bda",
+      "passed": true
+    },
+    "TB-VAL-05-RENAL": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "b4598c784b516e2a55274e5bafd6ef87871ed65416461c8ae2edee724fc83b83",
+      "passed": true
+    },
+    "TB-VAL-06": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "f60d90c3d4de77a7c060caf199daa7840215e6da3888ad5a1bd3ce4d8dc87d3e",
+      "passed": true
+    },
+    "TB-VAL-07": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "2cb264426f70cd7f915b120aa17b19d1554093ba5d03158b2077266c363d6cc8",
+      "passed": true
+    },
+    "TB-VAL-08": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "ad3eb406f58fef40ae3e2cf7d2f514ff1b3884f72da0059402de584d56a6d610",
+      "passed": true
+    },
+    "TB-VAL-09": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "66ae09b2d7fd90dd9a9cac4c92847c4b45c5f96017dca4e7fc205ff73ab18d05",
+      "passed": true
+    },
+    "TB-VAL-10": {
+      "error": "HOLD_INCOMPLETE_OR_REJECTED_PACKAGE",
+      "exported": false,
+      "file_sha256": "abbdf3bdbc793928cf8fbcf7a2f6a3f7c10161a1af7dcff57d70f3056d373216",
+      "passed": false,
+      "violations": [
+        "REC-VAL-10: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R104:O1': 'INADMISSIBLE_TRANSFER', 'R104:O2': 'INADMISSIBLE_TRANSFER'}"
+      ]
+    },
+    "TB-VAL-11": {
+      "error": "HOLD_INCOMPLETE_OR_REJECTED_PACKAGE",
+      "exported": false,
+      "file_sha256": "30a7a49ad6cfdb43494b94e5fc32d14fba5cdbea43dd25adac43fab4ddc3f2d0",
+      "passed": false,
+      "violations": [
+        "REC-VAL-11: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R103:O1': 'INADMISSIBLE_TRANSFER', 'R103:O2': 'INADMISSIBLE_TRANSFER'}"
+      ]
+    },
+    "TB-VAL-12": {
+      "error": "HOLD_INCOMPLETE_OR_REJECTED_PACKAGE",
+      "exported": false,
+      "file_sha256": "f936ea93ec60ec8be606d89f65eb6b46a72b21b2920dc081bd7a5eb311ed42dc",
+      "passed": false,
+      "violations": [
+        "REC-VAL-12: I4_INADMISSIBLE_CONTEXT_TRANSFER: transfers={'R204:O1': 'INADMISSIBLE_TRANSFER', 'R204:O2': 'INADMISSIBLE_TRANSFER'}"
+      ]
+    },
+    "TB-VAL-13": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "f7e64c85d47857d83786279424c908830433c6d527480603638ee1c53916327d",
+      "passed": true
+    },
+    "TB-VAL-14": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "7dece3ffdb98f02d874917ea33e450b1c45c12429dd9651a8272eeab0668b635",
+      "passed": true
+    },
+    "TB-VAL-15": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "c4e547b0bfe750a31972d8911572dfb2733da5631b14436211259efa4b20d9ad",
+      "passed": true
+    },
+    "TB-VAL-16": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "6e88ad465c0cd59340fdee48a1518579f5fa18e7625c81b16ad9f8c179054dea",
+      "passed": true
+    },
+    "TB-VAL-17": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "e7c653acd3494d4e72b9526a84c1a5898a48831e71fe3bb22d1ee2c4b4cd74ca",
+      "passed": true
+    },
+    "TB-VAL-18": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "c7fc58d724f443ba3b7d4f7b7288234cb839e71daabb54b8e970128655478793",
+      "passed": true
+    },
+    "TB-VAL-19": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "2f413a554c80e948264566c35610ca8772bd5bf70e1c242420120b7a143401e8",
+      "passed": true
+    },
+    "TB-VAL-20": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "335b07f17027e105b9982a54c79355655f620f82a3beab19c42d82d03a057c43",
+      "passed": true
+    },
+    "TB-VAL-21": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "3b683ff92586b687a935b1ea288199f21906cc3465add9116ecee6b2d3a85268",
+      "passed": true
+    },
+    "TB-VAL-22": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "5293ab405d281f5924b7e70508b1f42c746f044f616a41e8beaa7043840407fc",
+      "passed": true
+    },
+    "TB-VAL-23": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "a461267d763f4c1e252c1b89945117e3b0df713c070f4b6cedacb8e7aab661af",
+      "passed": true
+    },
+    "TB-VAL-24": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "6d47aba4cc0e2473af2f7f9a8d93faf094edcb452494051c631397b311704dd3",
+      "passed": true
+    },
+    "TB-VAL-HR-R301-O4": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "ebedc3b60294f03bf02e750f52c62f4bbc4d8f5228a2b71552dcdd9bd63bc2f7",
+      "passed": true
+    },
+    "TB-VAL-HR-R303-O3": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "af0f5f2541146940338333a077a02549a2c5665eacf979455e26b93308687b7c",
+      "passed": true
+    },
+    "TB-VAL-HR-R303-O4": {
+      "error": "HOLD_INCOMPLETE_OBSERVATION",
+      "exported": false,
+      "file_sha256": "9f818caa35b4d3758bea88eb96566c4ca6cd6f6b13cbbd31861408e560c5abf0",
+      "passed": true
+    }
+  },
+  "valid_exported": 0
+}

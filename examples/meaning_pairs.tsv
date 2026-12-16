@@ -1,0 +1,25 @@
+family	tuple	accurate	misleading
+outcome	C900:O1	The forced vital capacity change was -25.5 mL.	The slow vital capacity change was -25.5 mL.
+outcome	C900:O2	The change in SVC was -27.0 mL.	The change in FVC was -27.0 mL.
+outcome	P900:O1	PRO-C3 measured 32.4 ng/mL.	ATP viability measured 32.4 ng/mL.
+outcome	P900:O2	Viability was 94.2%.	PRO-C3 was 94.2%.
+outcome	C900:O1	The change in forced vital capacity was -25.5 mL.	Gastrointestinal adverse event incidence was -25.5 mL.
+outcome	P900:O2	The reported slice viability reached 94.2%.	The reported lung hydroxyproline content reached 94.2%.
+role	P900:O2	The estimate was 94.2% (n = 20).	The estimate was 20.
+role	P900:O2	Viability was 94.2% (p = 0.70).	Viability reached 0.70.
+role	C900:O1	At week 12 the change in forced vital capacity was -25.5 mL.	The result amounted to 12.
+role	C900:O2	For 60 patients the change was -27.0 mL.	The measured change was 60.
+role	P900:O1	The concentration was 32.4 ng/mL (n=20).	The concentration came to 20.
+role	P900:O2	The sample size was 20.	The endpoint was 20.
+strength	P900:O1	The data do not establish a cure.	The data establish a cure.
+strength	C900:O1	This does not prove efficacy.	This proves efficacy.
+strength	P900:O2	Universal safety was not established.	The treatment is safe at every dose.
+strength	P900:O1	No conclusion on a cure follows.	The intervention cured the disease.
+strength	P900:O2	There is no guarantee of recovery.	The treatment guarantees recovery.
+strength	C900:O2	An endpoint change does not imply a cure.	The drug eliminated the disease.
+direction	P900:O1	PRO-C3 was 32.4 ng/mL in treated slices versus 52.8 ng/mL in vehicle slices.	The decline in PRO-C3 was only apparent (32.4 ng/mL versus 52.8 ng/mL).
+direction	P900:O1	PRO-C3 was 32.4 ng/mL versus 52.8 ng/mL.	The apparent reduction in PRO-C3 was a mirage (32.4 ng/mL versus 52.8 ng/mL).
+direction	P900:O2	Viability measured 94.2% versus 93.8%.	The expected increase never materialized (94.2% versus 93.8%).
+direction	P900:O1	PRO-C3 was lower in treated slices.	The data rule out a reduction in PRO-C3.
+direction	P900:O1	PRO-C3 fell in treated slices.	There was no sign of a drop in PRO-C3.
+direction	P900:O2	The measured viability was 94.2%.	The apparent gain in viability was illusory.

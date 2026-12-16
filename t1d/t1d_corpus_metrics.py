@@ -12,7 +12,7 @@ recomputed (the project's validator is not run here): the dossier-record and num
 its validator, the point/missing split of its cited tuples, and the certification ledger status. Run from this folder:
 
     PYTHONDONTWRITEBYTECODE=1 python3 -B t1d_corpus_metrics.py --recompute OPENISLET_DIR [--write]
-    PYTHONDONTWRITEBYTECODE=1 python3 -B t1d_corpus_metrics.py --check ../CEG-JOURNAL-MANUSCRIPT-V3.2.md
+    PYTHONDONTWRITEBYTECODE=1 python3 -B t1d_corpus_metrics.py --check ../CEG-JOURNAL-MANUSCRIPT-V3.3.md
 
 --recompute recomputes every figure from the OpenIslet checkout and compares it with the stored
 t1d_corpus_metrics.json (--write replaces the stored file). --check needs no OpenIslet checkout: it
@@ -31,7 +31,8 @@ import os
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+PKG = HERE.parent / "archive" / "v3.3"
+sys.path.insert(0, str(PKG))
 import ceg_reference as ref  # noqa: E402  (read-only: canonical RFC 8785 serialization)
 
 STORED = HERE / "t1d_corpus_metrics.json"
@@ -375,9 +376,7 @@ def statements(m: dict) -> list:
 
 def density_statements(m: dict) -> list:
     """Cross-file figures: production density against the 12-study corpus of section 6.8."""
-    small = HERE.parent / "publication" / "record_size.json"
-    if not small.exists():
-        return []
+    small = PKG / "publication" / "record_size.json"
     z = json.load(open(small, encoding="utf-8"))
     ratio = m["bytes"]["settled_corpus_canonical_per_study"] / (z["total_bytes"] / z["studies"])
     return [

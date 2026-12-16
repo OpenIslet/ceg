@@ -1,42 +1,21 @@
-# Publication Build (`publication/`)
+# Building the v3.9 manuscript
 
-This folder holds the scripts, Typst template, and vector figures used to typeset `../CEG-JOURNAL-MANUSCRIPT-V3.3.md` into the 36-page PDF (`CEG-JOURNAL-MANUSCRIPT-V3.3.pdf` and `../context-evidence-graph.pdf`).
+[Read the article](CEG-JOURNAL-MANUSCRIPT-V3.9.pdf) or [return to the project](../README.md).
 
-## Contents
+The [build script](build.py) converts the [Markdown manuscript](../CEG-JOURNAL-MANUSCRIPT-V3.9.md) to [Typst](CEG-JOURNAL-MANUSCRIPT-V3.9.typ) with Pandoc. The [template](template.typ) uses fonts bundled with Typst. The script embeds the three preserved vector figures from [figures](figures/) and produces matching PDFs here and in the project root. Figure 3 plots the historical v3.3 benchmark. The current evaluation appears in §6.8.
 
-| File | Purpose |
-| :--- | :--- |
-| `CEG-JOURNAL-MANUSCRIPT-V3.3.pdf` | Typeset article (36 pages, A4). Identical to `../CEG-JOURNAL-MANUSCRIPT-V3.3.pdf` and `../context-evidence-graph.pdf`. |
-| `CEG-JOURNAL-MANUSCRIPT-V3.3.typ` | Generated Typst source. Re-run `build.py` rather than editing by hand. |
-| `build.py` | Converts the Markdown manuscript with `pandoc`, applies layout rules, and compiles with `typst` (Python standard library only). |
-| `template.typ` | Page geometry, typography, table rules, and figure styling. |
-| `make_figures.py` | Generates Figures 1 to 3 as vector graphics (`matplotlib`). |
-| `figures/` | Figures 1 to 3 in PDF (embedded in the article), SVG, and PNG preview formats. |
-| `audit_pdf.py` | Automated layout, font, character, and metadata checks on the compiled PDF (`pymupdf`). |
-| `measure_record_size.py` | Measures the canonical JSON byte size of the 31 `EvidenceAtom` records in the 12-study corpus (§7.3). |
-| `record_size.json` | Stored output of `measure_record_size.py`. |
-| `SHA256SUMS` | SHA-256 digests of the files in this folder. |
+Run this from the project root in a disposable copy with Python 3.12.12, Pandoc 3.10 and Typst 0.15.1 on PATH.
 
-## Rebuild Commands
-
-Run from this folder:
-
-```bash
-PYTHONDONTWRITEBYTECODE=1 python3 -B make_figures.py
-PYTHONDONTWRITEBYTECODE=1 python3 -B build.py
-PYTHONDONTWRITEBYTECODE=1 python3 -B audit_pdf.py
-PYTHONDONTWRITEBYTECODE=1 python3 -B measure_record_size.py
-PYTHONDONTWRITEBYTECODE=1 python3 -B measure_record_size.py --check ../CEG-JOURNAL-MANUSCRIPT-V3.3.md
+```sh
+export PYTHONDONTWRITEBYTECODE=1
+python3 -B publication/build.py
+(cd publication && shasum -a 256 -c SHA256SUMS)
 ```
 
-Toolchain used for the delivered PDF: `pandoc` 3.10, `typst` 0.15.1 (`--ignore-system-fonts`), Python 3.12.12, `matplotlib` 3.11.2, and `pymupdf` 2.2. Bundled fonts only (`New Computer Modern`, `New Computer Modern Math`, and `DejaVu Sans` / `DejaVu Sans Mono`).
+The build replaces the generated Typst and both PDF copies. Compiler versions and platform differences can affect these files. A checksum mismatch requires inspection. The [size measurement](measure_record_size.py) and its [output](record_size_v3.9.json) refer to the canonical JSON for the 34 records in §7.3.
 
-## Automated PDF Checks (`audit_pdf.py`)
+## Repository aliases and historical files
 
-1. **Fonts:** Only bundled text and figure fonts are embedded.
-2. **Geometry:** Zero text lines fall outside the type area across all 37 pages.
-3. **Characters:** Zero replacement, soft-hyphen, or zero-width characters.
-4. **Content & symbols:** Accented author names and mathematical symbols render cleanly.
-5. **Number parity:** Digit runs in the PDF body text match the Markdown source exactly.
-6. **Word parity:** Every prose word of the Markdown source appears at least as often in the PDF body text.
-7. **Metadata:** Title and author (`agent-kev`) set cleanly with zero local filesystem paths.
+The stable [paper link](../context-evidence-graph.pdf) matches the two versioned v3.9 copies. The unversioned [size result](record_size.json) matches [the current result](record_size_v3.9.json). CI checks these aliases. After rebuilding in a disposable copy, compare the result with the stable copy using `cmp context-evidence-graph.pdf CEG-JOURNAL-MANUSCRIPT-V3.9.pdf` from the repository root. The optional layout audit is `python3 -B publication/audit_pdf.py` with Pandoc and PyMuPDF 2.2.
+
+The v3.3 PDF and Typst files remain for historical reference. For an exact v3.3 build use the [original publication tree](https://github.com/OpenIslet/ceg/tree/d5f6dbd15cf02f2b09f465ae662ac2e900b43df8/publication), including its original artwork. Figures 1 and 2 changed in later versions. The historical generator `make_figures.py` reads the retained v3.3 results and writes to `figures-v3.3/` to keep the current inputs intact. It is outside the v3.9 build.

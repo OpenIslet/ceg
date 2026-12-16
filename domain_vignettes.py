@@ -964,7 +964,7 @@ def build_drug_development_vignette() -> DomainVignetteBundle:
         initial_corpus=initial_corpus,
         settled_corpus=settled_corpus,
         patch_events=patch_events,
-        valid_records=valid_records,
+        valid_records=[populate_claim_attestation(r, graph.atoms, graph.arm_aliases) for r in valid_records],
         invalid_probe_records=invalid_probes,
     )
 
@@ -1170,7 +1170,7 @@ def build_sport_exercise_vignette() -> DomainVignetteBundle:
         initial_corpus=initial_corpus,
         settled_corpus=settled_corpus,
         patch_events=patch_events,
-        valid_records=valid_records,
+        valid_records=[populate_claim_attestation(r, graph.atoms, graph.arm_aliases) for r in valid_records],
         invalid_probe_records=invalid_probes,
     )
 
@@ -1178,13 +1178,11 @@ def build_sport_exercise_vignette() -> DomainVignetteBundle:
 # ---------------------------------------------------------------------------
 # Type 1 diabetes worked example (Section 5 of the manuscript).
 #
-# Eight peer-reviewed studies and ten findings taken from the OpenIslet corpus
-# (release v19.0.0-R4S4-SOL61-FOLDIN). Every `quote` below is the corpus's
-# verbatim quote for that outcome, copied by script; arm identifiers, figure
-# flags and sample sizes are those of the corpus record. A sample size is given
-# only where the corpus states one unambiguous number. `primary_pdf_verified`
-# is False throughout: the corpus certifies no outcome against its primary PDF.
-# `t1d/check_t1d_vignette.py` re-checks all of this against the corpus.
+# This v3.7 review example revises data from the historical OpenIslet snapshot.
+# Source quotations and outcome identifiers trace to v19.0.0-R4S4-SOL61-FOLDIN.
+# Role assignments, contrasts, context labels and endpoint wording are curated
+# here and can differ from that snapshot. The old membership check did not test
+# the comparator assignment. No outcome is certified by this illustrative replay.
 # ---------------------------------------------------------------------------
 
 _T1D_FINDINGS: tuple[dict[str, Any], ...] = (
@@ -1193,8 +1191,8 @@ _T1D_FINDINGS: tuple[dict[str, Any], ...] = (
         "pmid": "41020949",
         "context": "population_t2d",
         "study_context": "population_t2d",
-        "endpoint": "Type 2 diabetes risk in SLC30A8 LoF heterozygotes (additive model)",
-        "focal": ["A2_LoF_heterozygotes"],
+        "endpoint": "Per-allele association of SLC30A8 loss of function with type 2 diabetes in the expanded additive model",
+        "focal": ["LoF_per_allele_additive_model"],
         "comparator": ["A1_noncarriers"],
         "contrast_kind": "pairwise",
         "quantity": {"kind": "relative_change", "relation": "=", "value": "0.62", "unit": "ratio", "change_direction": "decrease"},
@@ -1211,7 +1209,7 @@ _T1D_FINDINGS: tuple[dict[str, Any], ...] = (
         "pmid": "31676859",
         "context": "sc_invitro_basal",
         "study_context": "sc_invitro_basal",
-        "endpoint": "Number of INS- and SLC30A8-transcript expressing cells in hiPSC-derived beta-like cells",
+        "endpoint": "Separate percentages of DAPI-positive cells expressing INS or SLC30A8 in hiPSC-derived beta-like cells",
         "focal": ["A7_iPSC_Arg138_het", "A8_iPSC_Lys34_hom"],
         "comparator": ["A6_iPSC_control"],
         "contrast_kind": "multi_arm_joint",
@@ -1220,16 +1218,16 @@ _T1D_FINDINGS: tuple[dict[str, Any], ...] = (
         "n": None,
         "p": None,
         "polarity": "unfavorable",
-        "section": "results_text; Extended Data Fig 4d-g",
+        "section": "Extended Data Fig 4e and 4f, separate transcript panels and one WT category",
         "figure": True,
         "quote": "the number of INS- and SLC30A8-transcript expressing cells were reduced in clones with premature stop codons in SLC30A8 (Extended Data Fig. 4d-g), indicating a reduced formation of beta-like cells",
     },
     {
         "tuple": "R1_0116:O1",
         "pmid": "29679103",
-        "context": "clinical_graft",
-        "study_context": "clinical_graft",
-        "endpoint": "Independent risk factors for failure to achieve insulin independence (multivariate analysis)",
+        "context": "observed_recipients",
+        "study_context": "observed_recipients",
+        "endpoint": "Recipient predictors of attaining insulin independence during follow-up, adjusted model",
         "focal": ["A1_islet_allograft_recipient_cohort"],
         "comparator": [],
         "contrast_kind": "single_arm",
@@ -1274,7 +1272,7 @@ _T1D_FINDINGS: tuple[dict[str, Any], ...] = (
         "n": None,
         "p": None,
         "polarity": "neutral_or_mixed",
-        "section": "results_text; Fig 4D/4E",
+        "section": "results_text; Fig 4E for the GL and ST1L comparison",
         "figure": True,
         "quote": "The absence of STAT1 in ST1L also led to desensitization to IFN\u03b3, as shown by the downregulation of HLA proteins and CXCL10 as well as inhibitory proteins (HLA-E, PD-L1, and SOCS1) (Figures 4D and 4E).",
     },
@@ -1283,7 +1281,7 @@ _T1D_FINDINGS: tuple[dict[str, Any], ...] = (
         "pmid": "36103539",
         "context": "sc_invitro_cytokine",
         "study_context": "sc_invitro_cytokine",
-        "endpoint": "HLA-ABC expression after NLRC5 knockdown in iPSC-derived beta-like cells exposed to IFN-alpha",
+        "endpoint": "HLA-ABC transcript abundance after NLRC5 knockdown in iPSC-derived beta-like cells exposed to IFN-alpha",
         "focal": ["A10_iPSC_siNLRC5_IFNa"],
         "comparator": ["A9_iPSC_siCTL_IFNa"],
         "contrast_kind": "pairwise",
@@ -1292,7 +1290,7 @@ _T1D_FINDINGS: tuple[dict[str, Any], ...] = (
         "n": None,
         "p": None,
         "polarity": "favorable",
-        "section": "figure_caption; Fig 3K",
+        "section": "figure_caption; Fig 3K, both active series",
         "figure": True,
         "quote": "NLRC5 depletion decreased IFN\u03b1-induced expression of HLA-ABC (D, G, and K)",
     },
@@ -1319,7 +1317,7 @@ _T1D_FINDINGS: tuple[dict[str, Any], ...] = (
         "pmid": "27787618",
         "context": "sc_invitro_basal",
         "study_context": "sc_invitro_basal",
-        "endpoint": "CD55 (DAF) complement regulator expression, hESC-EC vs hESC-PE",
+        "endpoint": "CD55 surface expression in vitro, mouse-matured hESC-EC vs hESC-PE",
         "focal": ["A3_hESC_EC"],
         "comparator": ["A1_hESC_PE"],
         "contrast_kind": "pairwise",
@@ -1337,25 +1335,25 @@ _T1D_FINDINGS: tuple[dict[str, Any], ...] = (
         "pmid": "35666870",
         "context": "beta_cell_line",
         "study_context": "beta_cell_line",
-        "endpoint": "GSIS in INS-1 cells after CD59 knockout",
+        "endpoint": "GSIS across rat INS-1 CD59 knockout clones, untransfected or expressing human CD59-WT, IRIS-1 or IRIS-2",
         "focal": ["A6_INS1_CD59KO"],
-        "comparator": ["A5_INS1_control"],
-        "contrast_kind": "pairwise",
+        "comparator": ["A9_INS1_CD59KO_WTCD59", "IRIS1_CD59_isoform", "IRIS2_CD59_isoform"],
+        "contrast_kind": "multi_arm_joint",
         "quantity": {"kind": "missing_numeric", "missing_reason": "shown_in_figure_without_tabulated_value"},
         "statistic": "qualitative",
         "n": 5,
         "p": None,
         "polarity": "unfavorable",
-        "section": "results_text; Fig 3A",
+        "section": "Results and Fig 3A legend, four conditions within five rat clones, no pooled estimate",
         "figure": True,
-        "quote": "Knockout of endogenous CD59 strongly inhibits GSIS in INS-1 cells",
+        "quote": "untransfected [UT] or transfected with human CD59-WT, or IRIS-1, or IRIS-2",
     },
     {
         "tuple": "R1_0376:O15",
         "pmid": "42120510",
         "context": "sc_invitro_hypoxia",
         "study_context": "sc_invitro_hypoxia",
-        "endpoint": "TXNIP in SC-beta cells under hypoxia",
+        "endpoint": "TXNIP in SC-beta cells under hypoxia versus same-source baseline at zero hours",
         "focal": ["A4_SC_hypoxia"],
         "comparator": ["A3_SC_normoxia"],
         "contrast_kind": "pairwise",
@@ -1403,6 +1401,7 @@ def build_t1d_vignette() -> DomainVignetteBundle:
     immune_poset = ContextAxisPoset(
         name="immune_challenge",
         dominates={
+            "treated_recipient_cohort": frozenset({"treated_recipient_cohort"}),
             "unreconstituted_or_basal": frozenset({"unreconstituted_or_basal"}),
             "cytokine_or_single_effector_invitro": frozenset(
                 {"unreconstituted_or_basal", "cytokine_or_single_effector_invitro"}
@@ -1423,6 +1422,7 @@ def build_t1d_vignette() -> DomainVignetteBundle:
     engraft_poset = ContextAxisPoset(
         name="engraftment_microenvironment",
         dominates={
+            "marginal_mass_not_established": frozenset({"marginal_mass_not_established"}),
             "normoxic_2d_culture": frozenset({"normoxic_2d_culture"}),
             "acute_hypoxic_or_inflammatory_stress": frozenset(
                 {"normoxic_2d_culture", "acute_hypoxic_or_inflammatory_stress"}
@@ -1435,6 +1435,7 @@ def build_t1d_vignette() -> DomainVignetteBundle:
     readout_poset = ContextAxisPoset(
         name="readout_maturity",
         dominates={
+            "attainment_during_observation": frozenset({"attainment_during_observation"}),
             "transcript_or_surface_marker": frozenset({"transcript_or_surface_marker"}),
             "functional_gsis_exocytosis": frozenset({"transcript_or_surface_marker", "functional_gsis_exocytosis"}),
             "durable_c_peptide_and_insulin_independence": frozenset(
@@ -1467,6 +1468,11 @@ def build_t1d_vignette() -> DomainVignetteBundle:
         )
 
     contexts = {
+        # Disconnected values do not presume that attainment transports to durability.
+        "observed_recipients": ctx(
+            "clinical_t1d_islet_graft", "treated_recipient_cohort",
+            "marginal_mass_not_established", "attainment_during_observation",
+        ),
         "clinical_graft": ctx(
             "clinical_t1d_islet_graft",
             "immunocompetent_auto_plus_allo_t1d",
@@ -1602,8 +1608,22 @@ def build_t1d_vignette() -> DomainVignetteBundle:
         study_variables=study_variables,
         arm_aliases={},
         atoms=atoms,
+        # Explicit study-level exception for the in-vitro assay in this mixed study.
+        outcome_contexts={"R1_0214:O12": contexts["sc_invitro_cytokine"]},
+        # Scope is the declared Table 1 comparison. Background reference lines
+        # are not focal or comparator arms. Keep a fixed roster, independent of
+        # edits to the constructed atoms. This is not fresh source adjudication.
         raw_mentioned_arms_by_tuple={
-            t: tuple(a.contrast.focal_arms) + tuple(a.contrast.comparator_arms) for t, a in atoms.items()
+            "R1_0340:O2": ("VAR:R1_0340:LoF_per_allele_additive_model", "VAR:R1_0340:A1_noncarriers"),
+            "R1_0141:O9": ("VAR:R1_0141:A7_iPSC_Arg138_het", "VAR:R1_0141:A8_iPSC_Lys34_hom", "VAR:R1_0141:A6_iPSC_control"),
+            "R1_0116:O1": ("VAR:R1_0116:A1_islet_allograft_recipient_cohort",),
+            "R1_0214:O4": ("VAR:R1_0214:A3_LT_hPi", "VAR:R1_0214:A4_LT_ctrl"),
+            "R1_0214:O12": ("VAR:R1_0214:A16_ST1L", "VAR:R1_0214:A15_GL_ctrl"),
+            "R1_0215:O7": ("VAR:R1_0215:A10_iPSC_siNLRC5_IFNa", "VAR:R1_0215:A9_iPSC_siCTL_IFNa"),
+            "R1_0215:O27": ("VAR:R1_0215:A4_iPSC_alpha_like_IFNa", "VAR:R1_0215:A3_iPSC_beta_like_IFNa"),
+            "R1_0098:O8": ("VAR:R1_0098:A3_hESC_EC", "VAR:R1_0098:A1_hESC_PE"),
+            "R1_0202:O7": ("VAR:R1_0202:A6_INS1_CD59KO", "VAR:R1_0202:A9_INS1_CD59KO_WTCD59", "VAR:R1_0202:IRIS1_CD59_isoform", "VAR:R1_0202:IRIS2_CD59_isoform"),
+            "R1_0376:O15": ("VAR:R1_0376:A4_SC_hypoxia", "VAR:R1_0376:A3_SC_normoxia"),
         },
     )
 
@@ -1639,28 +1659,22 @@ def build_t1d_vignette() -> DomainVignetteBundle:
         )
 
     valid_records = [
-        # The one finding from the target setting itself. It is qualitative, so nothing is promoted.
-        record("T1D-CLIN-DIRECT-01", "SUPPORTS", ("R1_0116:O1",), (), ("R1_0116:O1",)),
+        # Clinical scoping control only. The cohort does not identify the target setting.
+        record("T1D-CLIN-SCOPE-01", "SCOPING_QUALIFICATION", ("R1_0116:O1",), (), ("R1_0116:O1",)),
         record(
             "T1D-CEG-H1-SLC30A8-INVERSION",
             "SCOPING_QUALIFICATION",
             ("R1_0141:O9", "R1_0116:O1"),
             ("R1_0340:O2",),
             ("R1_0340:O2", "R1_0141:O9", "R1_0116:O1"),
-            gate=ProspectiveFalsifierGate(
-                gate_id="GATE-H1-SLC30A8-MARGINAL-MASS",
-                unresolved_context_axes=all_axes,
-                head_to_head_arms=("SLC30A8_WT_SC_Islets", "SLC30A8_Arg138X_or_EpitopeEdited_SC_Islets"),
-                primary_readout_and_unit="Stage-7 INS+NKX6.1+ beta-like yield (%) and 12-week stimulated C-peptide (ng/mL)",
-                quantitative_pass_threshold=">=90% WT Stage-7 beta-like yield and non-inferior 12-week C-peptide at 1000 IEQ",
-            ),
         ),
+        # Only the observation naming the target motivates this held question.
         record(
             "T1D-CEG-H2-NLRC5-UNCOUPLING",
             "CANDIDATE_UPGRADE",
-            ("R1_0214:O4", "R1_0215:O7"),
-            ("R1_0214:O12",),
-            ("R1_0214:O4", "R1_0215:O7"),
+            ("R1_0215:O7",),
+            (),
+            ("R1_0215:O7",),
             gate=ProspectiveFalsifierGate(
                 gate_id="GATE-H2-NLRC5-VS-STAT1KO",
                 unresolved_context_axes=all_axes,
@@ -1670,33 +1684,17 @@ def build_t1d_vignette() -> DomainVignetteBundle:
             ),
         ),
         record(
-            "T1D-CEG-H4-CD55-ARMOR-PRESERVE-CD59",
-            "CANDIDATE_UPGRADE",
-            ("R1_0098:O8",),
-            ("R1_0202:O7",),
+            "T1D-CEG-H4-SCOPE",
+            "SCOPING_QUALIFICATION",
             ("R1_0098:O8", "R1_0202:O7"),
-            gate=ProspectiveFalsifierGate(
-                gate_id="GATE-H4-CD55-ECTOPIC-CD59-UNTOUCHED",
-                unresolved_context_axes=all_axes,
-                head_to_head_arms=("Ectopic_CD55_Intact_Endogenous_CD59_SC_Islets", "Endogenous_CD59_Edited_SC_Islets"),
-                primary_readout_and_unit="Human serum C3b/MAC complement survival (%) and dynamic perifusion GSIS stimulation index",
-                quantitative_pass_threshold=">=85% complement survival with >=95% preserved wild-type GSIS stimulation index",
+            (),
+            ("R1_0098:O8", "R1_0202:O7"),
+            prose=(
+                render_atom_sentence(atoms["R1_0098:O8"]).rstrip(".") + " (surface expression alone cannot establish graft protection).",
+                render_atom_sentence(atoms["R1_0202:O7"]).rstrip(".") + " (secretion in a different model cannot resolve the surface expression question).",
             ),
         ),
-        record(
-            "T1D-CEG-H5-TXNIP-HYPOXIA-UNCOUPLING",
-            "CANDIDATE_UPGRADE",
-            ("R1_0215:O27",),
-            ("R1_0376:O15",),
-            ("R1_0215:O27",),
-            gate=ProspectiveFalsifierGate(
-                gate_id="GATE-H5-TXNIP-CIS-EDIT",
-                unresolved_context_axes=all_axes,
-                head_to_head_arms=("TXNIP_Promoter_Edited_SC_Islets", "TXNIP_CodingKO_and_WT_SC_Islets"),
-                primary_readout_and_unit="Day-14 post-hypoxic INS+/GCG+ beta-to-alpha ratio (fold)",
-                quantitative_pass_threshold=">=2.0-fold Day-14 INS+/GCG+ ratio vs WT under 1% O2 without basal Nrf2 drift",
-            ),
-        ),
+        # H5 withdrawn. Its evidence roles lack a scientific justification.
     ]
 
     invalid_probes: list[tuple[str, SynthesisClaimRecord, str]] = [
@@ -1720,7 +1718,7 @@ def build_t1d_vignette() -> DomainVignetteBundle:
                 (),
                 (),
                 prose=(
-                    "In R1_0340:O2 the endpoint Type 2 diabetes risk in SLC30A8 LoF heterozygotes (additive model) "
+                    "In R1_0340:O2 the endpoint Per-allele association of SLC30A8 loss of function with type 2 diabetes in the expanded additive model "
                     "showed a relative decrease of 62 %.",
                 ),
             ),

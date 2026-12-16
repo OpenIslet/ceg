@@ -1,0 +1,58 @@
+{
+  "accepted": {
+    "TA-R104-2": {
+      "original": [
+        "R104:O1"
+      ],
+      "passed": [
+        "R104:O1",
+        "R104:O2"
+      ],
+      "other_publication_n": 32,
+      "other_publication_passed": 0
+    },
+    "TA-R104-3": {
+      "original": [
+        "R104:O1"
+      ],
+      "passed": [
+        "R104:O1",
+        "R104:O2"
+      ],
+      "other_publication_n": 32,
+      "other_publication_passed": 0
+    },
+    "TA-R204-3": {
+      "original": [
+        "R204:O1"
+      ],
+      "passed": [
+        "R204:O1"
+      ],
+      "other_publication_n": 32,
+      "other_publication_passed": 0
+    },
+    "TA-R302-3": {
+      "original": [
+        "R302:O4"
+      ],
+      "passed": [
+        "R302:O4"
+      ],
+      "other_publication_n": 30,
+      "other_publication_passed": 0
+    },
+    "TA-R304-3": {
+      "original": [
+        "R304:O1"
+      ],
+      "passed": [
+        "R304:O1"
+      ],
+      "other_publication_n": 33,
+      "other_publication_passed": 0
+    }
+  },
+  "n_other_publication": 159,
+  "accepted_other_publication": 0
+}

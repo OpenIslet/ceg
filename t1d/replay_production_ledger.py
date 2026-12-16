@@ -17,7 +17,7 @@ Two independent replays, then tamper controls, all over the full 1,151-study cor
 Run from this folder (about two minutes):
 
     PYTHONDONTWRITEBYTECODE=1 python3 -B replay_production_ledger.py --recompute OPENISLET_DIR [--write]
-    PYTHONDONTWRITEBYTECODE=1 python3 -B replay_production_ledger.py --check ../CEG-JOURNAL-MANUSCRIPT-V3.2.md
+    PYTHONDONTWRITEBYTECODE=1 python3 -B replay_production_ledger.py --check ../CEG-JOURNAL-MANUSCRIPT-V3.3.md
 
 The OpenIslet checkout is read, never written. ceg_reference.py is imported unmodified. The output
 holds no timing and no absolute path, so a rerun reproduces it byte for byte. Standard library only.
@@ -33,7 +33,7 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PKG = HERE.parent
+PKG = HERE.parent / "archive" / "v3.3"
 sys.path.insert(0, str(PKG))
 import ceg_reference as ref  # noqa: E402
 
