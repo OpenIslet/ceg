@@ -1,4 +1,4 @@
-"""Recreate the v3.9 evaluations and run the test suite in two clean temporary trees."""
+"""Recreate the recorded evaluations and run the test suite in two clean temporary trees."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
@@ -24,7 +24,7 @@ EXERCISES = {
     "export_probes": "export_probes",
     "sensitivity": "sensitivity",
 }
-STEM = "CEG-JOURNAL-MANUSCRIPT-V3.9"
+STEM = "CEG-JOURNAL-MANUSCRIPT-V4"
 
 
 def require(ok, message):
@@ -46,6 +46,13 @@ def files():
                 and name == f.resolve().relative_to(ROOT).as_posix()
                 and not f.is_symlink() and f.is_file() and digest(f) == checksum, name)
         pins[name] = checksum
+    for src, alias in [
+            (STEM + ".md", "manuscript.md"), (STEM + ".pdf", "context-evidence-graph.pdf"),
+            (STEM + ".pdf", "publication/" + STEM + ".pdf"),
+            ("benchmark_results_v3.9.json", "benchmark_results.json"),
+            ("real_text_results_v3.9.json", "real_text_results.json"),
+            ("publication/record_size_v3.9.json", "publication/record_size.json")]:
+        require(src in pins and pins[src] == pins.get(alias), "alias mismatch: " + alias)
     require(pins.get("reproduce.py") == digest(Path(__file__)), "unlisted reproduction code")
     return pins
 
@@ -54,7 +61,10 @@ def replay(pins, optimize, build_pdf):
     flags = ["-B", "-O"] if optimize else ["-B"]
     generated = set(GENERATORS) | {f"audit/{k}.json" for k in EXERCISES}
     if build_pdf:
-        generated |= {f"{STEM}.pdf", f"publication/{STEM}.pdf", f"publication/{STEM}.typ"}
+        generated |= {f"{STEM}.pdf", f"publication/{STEM}.pdf", f"publication/{STEM}.typ",
+                      "publication/figures/fig3_empirical_summary.pdf",
+                      "publication/figures/fig3_empirical_summary.png",
+                      "publication/figures/fig3_empirical_summary.svg"}
     require(generated <= set(pins), "missing result pins")
     with tempfile.TemporaryDirectory() as folder:
         scratch = Path(folder)
@@ -95,7 +105,7 @@ def replay(pins, optimize, build_pdf):
         if build_pdf:
             print(run("publication/build.py").stdout.strip(), flush=True)
             for name in sorted(generated):
-                if name.endswith((".pdf", ".typ")):
+                if name.endswith((".pdf", ".typ", ".svg", ".png")):
                     check(name)
         log = run("-m", "unittest", "discover", "-s", "tests").stderr
         print(*flags, log.strip(), flush=True)

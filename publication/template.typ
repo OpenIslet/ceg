@@ -19,6 +19,7 @@
 // pandoc writes typographic quotes itself; Typst must not re-guess them
 // (it would turn the apostrophe after a digit into a prime mark).
 #set smartquote(enabled: false)
+#show link: set text(fill: rgb("#125270"))
 #set par(justify: true, leading: 0.62em, spacing: 0.9em)
 #show math.equation: set text(font: math-font)
 #show math.equation.where(block: true): set block(above: 1em, below: 1em)
@@ -91,8 +92,8 @@
 })
 
 #let references(body) = {
-  set text(size: 8.6pt)
-  set par(justify: false, leading: 0.47em)
+  set text(size: 9pt)
+  set par(justify: false, leading: 0.51em)
   set enum(numbering: "1.", body-indent: 0.6em, spacing: 0.51em)
   body
 }

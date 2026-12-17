@@ -11,7 +11,7 @@ check fails. The checks are:
 2. Geometry: no text extends outside the type area of any page.
 3. Characters: no replacement, soft-hyphen or zero-width character in the text,
    and no prime mark standing in for an apostrophe.
-4. Required content: author placeholders, reference count, accented names and
+4. Required content: no author placeholders, complete reference numbering, accented names and
    scientific symbols are present.
 5. Number parity: the multiset of digit runs in the PDF body text equals that
    of the Markdown source (figure artwork and page numbers excluded).
@@ -31,7 +31,7 @@ from pathlib import Path
 import pymupdf
 
 HERE = Path(__file__).resolve().parent
-STEM = "CEG-JOURNAL-MANUSCRIPT-V3.9"
+STEM = "CEG-JOURNAL-MANUSCRIPT-V4"
 MM = 72 / 25.4
 LEFT, RIGHT, TOP, BOTTOM = 22 * MM, 22 * MM, 22 * MM, 25 * MM
 TOL = 1.0
@@ -55,7 +55,7 @@ def main() -> None:
 
     fonts = sorted({f[3].split("+")[-1] for p in doc for f in p.get_fonts()})
     # STIX is the matplotlib-bundled fallback for one script letter in Figure 2.
-    allowed = ("NewCM", "DejaVuSans", "STIX")
+    allowed = ("NewCM", "DejaVuSans", "STIX", "LibertinusSerif")
     check("fonts", all(f.startswith(allowed) for f in fonts), f"{len(fonts)} embedded: {', '.join(fonts)}")
 
     body_text: list[str] = []
@@ -64,9 +64,9 @@ def main() -> None:
     for pno, page in enumerate(doc, start=1):
         w, h = page.rect.width, page.rect.height
         lines = [l for b in page.get_text("rawdict")["blocks"] for l in b.get("lines", [])]
-        # Figure artwork is the only place the proportional DejaVu Sans face is used.
+        # Figure artwork is the only place a proportional DejaVu Sans or Libertinus Serif face is used.
         art = [pymupdf.Rect(s["bbox"]) for l in lines for s in l["spans"]
-               if s["font"].split("+")[-1].startswith("DejaVuSans") and "Mono" not in s["font"]
+               if s["font"].split("+")[-1].startswith(("DejaVuSans", "LibertinusSerif")) and "Mono" not in s["font"]
                and "".join(c["c"] for c in s["chars"]).strip()]
         fig = None
         if art:
@@ -106,7 +106,7 @@ def main() -> None:
                 overflow.append(f"p{pno} drawing x=({r.x0:.1f},{r.x1:.1f})")
     check("geometry", not overflow, f"{len(overflow)} items outside the type area on {len(doc)} pages"
           + ("; first: " + "; ".join(overflow[:6]) if overflow else ""))
-    print(f"       figure artwork found on pages {figure_pages}")
+    check("figure artwork", len(figure_pages) == 3, f"found on pages {figure_pages}")
 
     full = "\n".join(p.get_text() for p in doc)
     bad = {hex(ord(c)): full.count(c) for c in "\ufffd\u00ad\u200b\u200c\u200d\u2060\ufeff\ufffc" if c in full}
@@ -114,13 +114,20 @@ def main() -> None:
     primes = len(re.findall("[0-9A-Za-z]\u2032s\\b", full))
     check("characters", not bad and not primes, f"forbidden characters: {bad or 'none'}; prime used as apostrophe: {primes}")
 
-    required = ["Königshoff", "Schünemann", "Rodríguez-Abreu", "Csőszi", "Fülöp", "±", "×", "–", "µ", "≤", "≥", "β", "Version 3.9 · 17 December 2026"]
-    missing = [t for t in required if t not in full]
+    required = ["Königshoff", "Schünemann", "Rodríguez-Abreu", "Csőszi", "Fülöp", "×", "–", "μ", "≤", "≥", "β", "Context–Evidence Graph", "Full verification"]
+    missing = [t for t in required if norm(t) not in norm(full)]
     n_ph = len(re.findall(r"\[AUTHOR\s+PLACEHOLDER", full))
     n_ph_md = md.count("[AUTHOR PLACEHOLDER")
-    check("required content", not missing and n_ph == n_ph_md,
+    check("required content", not missing and n_ph == n_ph_md == 0,
           f"missing: {missing or 'none'}; author placeholders {n_ph} (source {n_ph_md})")
 
+    refs = norm(full).rsplit("References", 1)[-1]
+    numbers = [int(n) for n in re.findall(r"(?m)^\s*(\d+)\.\s+(?=[A-Z]|van |von )", refs)]
+    check("references", numbers == list(range(1, 55)), f"{len(numbers)} numbered references")
+    urls = {link.get("uri", "") for page in doc for link in page.get_links() if "uri" in link}
+    expected = set(re.findall(r"\]\((https://[^)]+)\)", md))
+    check("article links", expected <= urls and not any(u.lower().startswith("doi:") for u in urls),
+          f"{len(expected)} expected, missing {sorted(expected - urls)}")
     # ---- parity against the Markdown source --------------------------------
     src = re.sub(r"```mermaid.*?```", "", md, flags=re.S)
     # TeX row-spacing arguments such as \\[4pt] are layout, not content.

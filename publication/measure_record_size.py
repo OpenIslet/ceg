@@ -4,7 +4,7 @@
 Run from this folder:
 
     PYTHONDONTWRITEBYTECODE=1 python3 -B measure_record_size.py
-    PYTHONDONTWRITEBYTECODE=1 python3 -B measure_record_size.py --check ../CEG-JOURNAL-MANUSCRIPT-V3.9.md
+    PYTHONDONTWRITEBYTECODE=1 python3 -B measure_record_size.py --check ../CEG-JOURNAL-MANUSCRIPT-V4.md
 
 The first form writes record_size_v3.9.json. The second form recomputes the figures and
 verifies that the record-size sentences of section 7.3 of the manuscript state them.
@@ -68,7 +68,7 @@ NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
 def manuscript_claims(m: dict) -> list:
     per_study_kb = m["total_bytes"] / m["studies"] / 1000
     return [
-        f"In v{ref.REFERENCE_VERSION} the {m['atoms']} revised atoms occupied {m['total_bytes']:,} bytes in total, "
+        f"The {m['atoms']} atoms occupied {m['total_bytes']:,} bytes in total, "
         f"with a median of {m['median_bytes_per_atom']:,} bytes and a range of "
         f"{m['min_bytes_per_atom']:,} to {m['max_bytes_per_atom']:,}.",
         f"The {m['studies']} sampled studies contributed {NUMBER_WORDS[m['atoms_per_study_min']]} "
@@ -77,13 +77,13 @@ def manuscript_claims(m: dict) -> list:
 
 
 def claims_match(text: str, m: dict) -> bool:
-    """Require both measurements together in §7.3, excluding historical claims."""
+    """Require both measurements together in §7.3, excluding duplicate statements."""
     sections = re.findall(r"^### 7\.3[ \t].*?(?=^#{1,3}[ \t]|\Z)", text, re.M | re.S)
     if len(sections) != 1:
         return False
     block = " ".join(sections[0].split())
     expected = " ".join(manuscript_claims(m))
-    starts = re.findall(rf"In v{re.escape(ref.REFERENCE_VERSION)} the [\d,]+ revised atoms occupied ", block)
+    starts = re.findall(r"The [\d,]+ atoms occupied ", block)
     return block.count(expected) == 1 and len(starts) == 1
 
 
@@ -92,7 +92,7 @@ def main() -> int:
     if len(sys.argv) == 3 and sys.argv[1] == "--check":
         text = Path(sys.argv[2]).read_text(encoding="utf-8")
         if json.loads(RESULT_FILE.read_text(encoding="utf-8")) != m:
-            print("RECORD SIZE MISMATCH: stored measurement differs from revised corpus")
+            print("RECORD SIZE MISMATCH: stored measurement differs from measured corpus")
             return 1
         if not claims_match(text, m):
             print("RECORD SIZE MISMATCH: expected exactly once in §7.3:", *manuscript_claims(m))

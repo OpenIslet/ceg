@@ -4,13 +4,12 @@
 Run from this directory:
     PYTHONDONTWRITEBYTECODE=1 python3 -B build.py
 
-Reads   ../CEG-JOURNAL-MANUSCRIPT-V3.9.md   (never modified)
-Writes  ./CEG-JOURNAL-MANUSCRIPT-V3.9.typ   (generated Typst source)
-        ./CEG-JOURNAL-MANUSCRIPT-V3.9.pdf
-        ../CEG-JOURNAL-MANUSCRIPT-V3.9.pdf  (copy)
+Reads   ../CEG-JOURNAL-MANUSCRIPT-V4.md   (never modified)
+Writes  ./CEG-JOURNAL-MANUSCRIPT-V4.typ   (generated Typst source)
+        ./CEG-JOURNAL-MANUSCRIPT-V4.pdf
+        ../CEG-JOURNAL-MANUSCRIPT-V4.pdf  (copy)
 
-Requires the `pandoc` and `typst` executables on PATH and ./figures/*.pdf
-supplied as pre-rendered assets. Only the Python standard library is used here.
+Requires Pandoc and Typst on PATH, the two fixed vector diagrams and the source of Figure 3. Only the Python standard library is used here.
 
 The manuscript text is converted mechanically by pandoc. This script changes
 presentation only: it replaces the two Mermaid blocks and adds Figure 3 as
@@ -27,7 +26,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-STEM = "CEG-JOURNAL-MANUSCRIPT-V3.9"
+STEM = "CEG-JOURNAL-MANUSCRIPT-V4"
 SOURCE = HERE.parent / f"{STEM}.md"
 FIGURES = {
     1: "figures/fig1_context_poset_hasse.pdf",
@@ -190,9 +189,9 @@ def postprocess(typ: str, colspecs: list[str]) -> str:
     # a.\\mathrm{ep}: no gap between the member dot and the upright name.
     n_dot = typ.count(' . upright("')
     typ = typ.replace(' . upright("', '.#h(0pt)upright("')
-    if n_rel != 22 or n_mu != 2 or n_dot != 4:
+    if n_rel != 21 or n_mu != 2 or n_dot != 4:
         fail(f"math touch-ups matched {n_rel} relation subscripts, {n_mu} unit prefixes and {n_dot} member dots; "
-             "expected 22, 2 and 4")
+             "expected 21, 2 and 4")
 
     # A display equation that is a long tuple of code names does not fit on one
     # line. Break it after the comma nearest the middle and align both lines
@@ -257,6 +256,14 @@ def main() -> None:
     for tool in ("pandoc", "typst"):
         if shutil.which(tool) is None:
             fail(f"`{tool}` not found on PATH")
+    # Preserve the diagram inputs. Regenerate all chart formats from one source.
+    for ext in ("pdf", "svg", "png"):
+        proc = subprocess.run(
+            ["typst", "compile", "--ignore-system-fonts", "fig3.typ", f"fig3_empirical_summary.{ext}"],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=HERE / "figures",
+        )
+        if proc.returncode != 0 or proc.stderr.strip():
+            fail("Figure 3: " + proc.stderr.decode("utf-8", "replace"))
     for path in FIGURES.values():
         if not (HERE / path).is_file():
             fail(f"missing {path}. Restore the asset listed in publication/SHA256SUMS.")

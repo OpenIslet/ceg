@@ -31,7 +31,8 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(LEDGER["v3_6_new_references_added"], 1)
         self.assertEqual(LEDGER["v2_references_audited"] + added, LEDGER["total_references"])
         self.assertEqual(len(LEDGER["references"]), LEDGER["total_references"])
-        self.assertEqual(LEDGER["manuscript"], build.SOURCE.name)
+        self.assertTrue((PAPER / LEDGER["manuscript"]).is_file())
+        self.assertEqual(build.SOURCE.read_bytes(), (PAPER / "manuscript.md").read_bytes())
 
     def test_doi_targets_and_labels(self):
         # The generated source already exists in this proof. No PDF tooling is
@@ -53,7 +54,7 @@ class PublicationTests(unittest.TestCase):
         self.assertTrue(size.claims_match(text, m))
         claims = " ".join(size.manuscript_claims(m))
         for wrong in ("### 6.8 Evaluation\n" + claims, "### 7.3 Test\n" + claims * 2,
-                      "### 7.3 Test\n" + claims.replace("v3.9", "v3.6")):
+                      "### 7.3 Test\n" + claims.replace("34 atoms", "35 atoms")):
             self.assertFalse(size.claims_match(wrong, m))
         for key in ("total_bytes", "median_bytes_per_atom", "max_bytes_per_atom", "studies"):
             with self.subTest(changed=key):

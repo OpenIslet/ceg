@@ -35,7 +35,9 @@ jobs:
           sha256sum -c SHA256SUMS
           (cd t1d && sha256sum -c SHA256SUMS)
           (cd publication && sha256sum -c SHA256SUMS)
-          cmp CEG-JOURNAL-MANUSCRIPT-V3.9.pdf context-evidence-graph.pdf
+          cmp CEG-JOURNAL-MANUSCRIPT-V4.md manuscript.md
+          cmp CEG-JOURNAL-MANUSCRIPT-V4.pdf context-evidence-graph.pdf
+          cmp CEG-JOURNAL-MANUSCRIPT-V4.pdf publication/CEG-JOURNAL-MANUSCRIPT-V4.pdf
           cmp CEG-JOURNAL-MANUSCRIPT-V3.9.pdf publication/CEG-JOURNAL-MANUSCRIPT-V3.9.pdf
           cmp CEG-JOURNAL-MANUSCRIPT-V3.3.pdf publication/CEG-JOURNAL-MANUSCRIPT-V3.3.pdf
           cmp benchmark_results_v3.9.json benchmark_results.json
@@ -77,7 +79,7 @@ jobs:
           python -B ceg_real_text_evaluation.py
           python -B evaluate39.py
           python -B publication/measure_record_size.py
-          python -B publication/measure_record_size.py --check CEG-JOURNAL-MANUSCRIPT-V3.9.md
+          python -B publication/measure_record_size.py --check CEG-JOURNAL-MANUSCRIPT-V4.md
           for probe in anchor_probe export_probes negative_replay sensitivity final_pairs; do
             result="$probe"
             if [ "$probe" = final_pairs ]; then result=final-pairs; fi

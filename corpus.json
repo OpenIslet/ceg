@@ -1,0 +1,88 @@
+{
+  "bibliography": 10671,
+  "byte_count": 43370012,
+  "classes": {
+    "computational_model_or_simulation": 4,
+    "correspondence_or_secondary_summary": 4,
+    "empirical_primary_study": 1260,
+    "literature_report": 1589,
+    "regulatory_or_guidance_document": 7,
+    "superseded_preprint_duplicate": 3,
+    "trial_registry_protocol": 11
+  },
+  "core": {
+    "arms": 8023,
+    "edges": 2632,
+    "outcomes": 14458,
+    "studies": 1289
+  },
+  "counts": {
+    "arms": 9612,
+    "edges": 4221,
+    "outcomes": 18776,
+    "studies": 2878
+  },
+  "descriptive_collection": {
+    "arms": 1589,
+    "edges": 1589,
+    "outcomes": 4318,
+    "studies": 1589
+  },
+  "endpoint_status": {
+    "descriptive": 4249,
+    "restricted": 69
+  },
+  "outcomes_per_record": [
+    1,
+    2.0,
+    4.0,
+    6.0,
+    36
+  ],
+  "reports_with_descriptions": 1567,
+  "sha256": "027e4b70e069919e5ca5c8676e1a5be5282aef93849722c0ebab4cdd0893183a",
+  "sources": {
+    "abstract": 3184,
+    "abstract_and_figure": 4,
+    "abstract_and_fulltext_methods_discussion": 1,
+    "abstract_and_table": 4,
+    "clinicaltrials_gov": 1,
+    "clinicaltrials_gov_v2_api": 1,
+    "figure": 11,
+    "figure_caption": 729,
+    "figure_legend": 2,
+    "fulltext_fig3_abstract_tcell_and_discussion": 1,
+    "fulltext_results": 15,
+    "fulltext_results_and_fig1": 2,
+    "fulltext_results_and_methods": 3,
+    "literature_report": 4318,
+    "methods_text": 88,
+    "publisher_figure": 1,
+    "results_text": 10018,
+    "sponsor_press_release": 1,
+    "table": 4,
+    "table_grid": 364,
+    "title_or_citation_metadata_only": 21,
+    "trial_registry_results": 2,
+    "trial_registry_status": 1
+  },
+  "statistics": {
+    "adjusted_difference_95ci": 5,
+    "change_from_baseline_mean_sem_and_wilcoxon_p": 1,
+    "descriptive": 4249,
+    "descriptive_scalar": 1075,
+    "fold_change": 762,
+    "hazard_or_odds_ratio": 75,
+    "mean_sd": 407,
+    "mean_sem": 525,
+    "mean_unspecified_spread": 314,
+    "median_iqr": 57,
+    "median_no_iqr": 68,
+    "proportion_or_rate": 2106,
+    "qualitative_no_pvalue": 117,
+    "qualitative_statement_only": 65,
+    "qualitative_with_pvalue": 8562,
+    "restricted": 69,
+    "threshold_or_limit": 319
+  }
+}
